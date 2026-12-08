@@ -31,8 +31,12 @@ def dosya(y: int, m: int) -> pd.DataFrame | None:
     if r.status_code != 200 or "spreadsheet" not in r.headers.get("content-type", ""):
         return None
     d = pd.read_excel(io.BytesIO(r.content), header=None)
-    # başlık: 4. satırda ULKE; sütunlar: ay (geçen yıl, bu yıl, değişim), önceki ay (bu yıl, değişim), YB (geçen, bu, değişim)
-    d = d.iloc[4:, [0, 1, 2, 6, 7]]
+    # başlık (3. satır) dönem adları: "1 - 31 ARALIK" (ay), "1 OCAK - 31 ARALIK" (yılbaşından bu yana); eski dosyalarda
+    # başta ayrıca "31 ARALIK" (son gün) bloğu vardır. Sütunlar başlıktan bulunur: her blokta önce geçen yıl, sonra bu yıl.
+    bas = [str(v).upper() for v in d.iloc[2].tolist()]
+    yb = next(i for i, v in enumerate(bas) if "OCAK" in v)
+    ay_ = next(i for i, v in enumerate(bas) if v.strip().startswith("1 -") and i < yb)
+    d = d.iloc[4:, [0, ay_, ay_ + 1, yb, yb + 1]]
     d.columns = ["ulke", "ay_once", "ay_bu", "yb_once", "yb_bu"]
     d["ulke"] = d["ulke"].astype(str).str.strip()
     d = d[d["ulke"].ne("") & d["ulke"].ne("nan") & ~d["ulke"].str.upper().str.contains("TOPLAM")]
@@ -72,8 +76,35 @@ def main() -> pd.DataFrame:
     out = out.sort_values("son12", ascending=False)
     out.index.name = "ulke"
     out.to_csv(DATA / "tim_ulke_ihracat.csv")
+    try:
+        yillik(y, m, bu if m == 12 else dosya(y, m))
+    except Exception as e:
+        print("  TİM yıllık HATA:", e)
     print(f"  tim_ulke_ihracat.csv: {len(out)} ülke, dönem {y}-{m:02d}, "
           f"toplam son 12 ay {out['son12'].sum() / 1e6:,.1f} mlr $")
+    return out
+
+
+def yillik(y_son: int, m_son: int, bu: pd.DataFrame, bas: int = 2019) -> pd.DataFrame:
+    """Ülkelere göre yıllık ihracat (1000 $): Aralık dosyalarından tam yıllar (bas … y_son-1) ve son dosyadan
+    y_son yılının yılbaşından m_son. aya kadar toplamı ile önceki yılın aynı dönemi -> data/tim_ulke_yillik.csv"""
+    satir = []
+    for y in range(bas + 1, y_son):           # (y, 12) dosyası: y ve y-1 yılları
+        d = dosya(y, 12)
+        if d is None:
+            continue
+        for u, r in d.iterrows():
+            satir.append((u, y, "yil", 12, r["yb_bu"]))
+            if y == bas + 1:
+                satir.append((u, y - 1, "yil", 12, r["yb_once"]))
+    if m_son < 12:
+        for u, r in bu.iterrows():
+            satir.append((u, y_son, "ytd", m_son, r["yb_bu"]))
+            satir.append((u, y_son - 1, "ytd", m_son, r["yb_once"]))
+    out = pd.DataFrame(satir, columns=["ulke", "yil", "kapsam", "ay", "deger"])
+    out["serbest_bolge"] = out["ulke"].str.upper().str.contains(r"SERBEST B|SERB\.\s*BÖL", regex=True)
+    out.to_csv(DATA / "tim_ulke_yillik.csv", index=False)
+    print(f"  tim_ulke_yillik.csv: {out['yil'].min()}–{out['yil'].max()}, {out['ulke'].nunique()} ülke")
     return out
 
 

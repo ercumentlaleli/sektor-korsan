@@ -869,6 +869,22 @@ def coklu_cizgi_grafigi(sl, x, y, w, h, kategoriler, seriler, yazi=8, son_etiket
         ser.format.line.width = Pt(s.get("kalinlik", 1.75))
         if s.get("kesik"):
             ser.format.line.dash_style = MSO_LINE_DASH_STYLE.DASH
+        if s.get("isaret"):
+            ser.marker.style = XL_MARKER_STYLE.CIRCLE
+            ser.marker.size = 5
+            ser.marker.format.fill.solid()
+            ser.marker.format.fill.fore_color.rgb = rgb(s.get("renk", R["NAVY"]))
+            ser.marker.format.line.color.rgb = rgb(s.get("renk", R["NAVY"]))
+        for i, et in enumerate(s.get("etiketler") or []):
+            if et:
+                dl = ser.points[i].data_label
+                dl.text_frame.text = et
+                dl.text_frame._txBody.find(qn("a:bodyPr")).set("wrap", "none")
+                for p in dl.text_frame.paragraphs:
+                    for r_ in p.runs:
+                        r_.font.size = Pt(yazi)
+                        r_.font.color.rgb = rgb(s.get("renk", R["NAVY"]))
+                dl.position = XL_LABEL_POSITION.ABOVE
     if son_etiket:
         ser = ch.plots[0].series[0]
         v0 = [_temiz(v) for v in seriler[0]["degerler"]]
@@ -882,6 +898,44 @@ def coklu_cizgi_grafigi(sl, x, y, w, h, kategoriler, seriler, yazi=8, son_etiket
                 r_.font.bold = True
                 r_.font.color.rgb = rgb(seriler[0].get("renk", R["NAVY"]))
         dl.position = XL_LABEL_POSITION.RIGHT
+    return ch
+
+
+def pasta_grafigi(sl, x, y, w, h, kategoriler, degerler, renkler, ad="Değer", yazi=9):
+    """Pasta grafiği: dilim renkleri, yüzde etiketleri, sağda lejant."""
+    cd = CategoryChartData()
+    cd.categories = kategoriler
+    cd.add_series(ad, [_temiz(v) for v in degerler])
+    gf = sl.shapes.add_chart(XL_CHART_TYPE.PIE, Inches(x), Inches(y), Inches(w), Inches(h), cd)
+    ch = gf.chart
+    ch.has_title = False
+    ch.font.name, ch.font.size = FONT, Pt(yazi)
+    ch.has_legend = True
+    ch.legend.position = XL_LEGEND_POSITION.RIGHT
+    ch.legend.include_in_layout = False
+    ch.legend.font.size = Pt(yazi - .5)
+    pl = ch.plots[0]
+    pl.vary_by_categories = True
+    pl.has_data_labels = True
+    dl = pl.data_labels
+    dl.show_percentage, dl.show_value, dl.show_category_name = False, False, False
+    dl.font.size, dl.font.color.rgb = Pt(yazi), rgb("#FFFFFF")
+    ser = pl.series[0]
+    top = sum(_temiz(v) or 0 for v in degerler) or 1
+    for i, r_ in enumerate(renkler):
+        pt = ser.points[i]
+        pt.format.fill.solid()
+        pt.format.fill.fore_color.rgb = rgb(r_ or R["NAVY"])
+        pt.format.line.color.rgb = rgb("#FFFFFF")
+        pay = (_temiz(degerler[i]) or 0) / top * 100
+        if pay >= 3:   # Türkçe biçim (%43,4); küçük dilimlerde etiket yok
+            d_ = pt.data_label
+            d_.text_frame.text = "%" + f"{pay:.1f}".replace(".", ",")
+            d_.text_frame._txBody.find(qn("a:bodyPr")).set("wrap", "none")
+            for p in d_.text_frame.paragraphs:
+                for r2 in p.runs:
+                    r2.font.size, r2.font.color.rgb, r2.font.bold = Pt(yazi), rgb("#FFFFFF"), True
+            d_.position = XL_LABEL_POSITION.INSIDE_END
     return ch
 
 
@@ -1097,6 +1151,11 @@ def _grafik_ekle(sl, fig, x, y, w, h, veri_adi=""):
     """Çubuk, yığılmış çubuk, çubuk + nokta, çubuk + çizgi (ikincil eksen), çizgi(ler), alan."""
     izler = list(fig.data)
     lay = fig.layout
+    pastalar = [t for t in izler if t.type == "pie"]
+    if pastalar:
+        t = pastalar[0]
+        rk = list(t.marker.colors) if t.marker and t.marker.colors is not None else [None] * len(t.labels)
+        return pasta_grafigi(sl, x, y, w, h, [duz(k) for k in t.labels], list(t.values), rk, ad=veri_adi or "Değer")
     cubuk = [t for t in izler if t.type == "bar"]
     cizgiler = [t for t in izler if t.type == "scatter" and "lines" in (t.mode or "lines")]
     isaretler = [t for t in izler if t.type == "scatter" and (t.mode or "") == "markers"]
@@ -1188,8 +1247,11 @@ def _grafik_ekle(sl, fig, x, y, w, h, veri_adi=""):
         kat = [duz(v) for v in cizgiler[0].x]
         return coklu_cizgi_grafigi(sl, x, y, w, h, kat, [dict(
             ad=duz(t.name or ""), degerler=list(t.y), renk=t.line.color or R["NAVY"],
-            kesik=(t.line.dash or "") in ("dash", "dot", "dashdot", "longdash"), kalinlik=float(t.line.width or 2) * .8)
-            for t in cizgiler], veri_adi=veri_adi)
+            kesik=(t.line.dash or "") in ("dash", "dot", "dashdot", "longdash"), kalinlik=float(t.line.width or 2) * .8,
+            isaret="markers" in (t.mode or ""),
+            etiketler=[duz(e) for e in t.text] if "text" in (t.mode or "") and t.text is not None
+            and not isinstance(t.text, str) else None)
+            for t in cizgiler], veri_adi=veri_adi, son_etiket=not any("text" in (t.mode or "") for t in cizgiler))
     if cizgiler:
         t = cizgiler[0]
         alan = (t.fill or "") in ("tozeroy", "tonexty")

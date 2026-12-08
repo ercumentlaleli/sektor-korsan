@@ -6,6 +6,7 @@ Kullanım:
     python scripts/guncelle.py --tuik     # yalnızca TÜİK
     python scripts/guncelle.py --tim      # yalnızca TİM ülkelere göre ihracat
     python scripts/guncelle.py --bddk     # yalnızca BDDK sektörel kredi dağılımı (aylık)
+    python scripts/guncelle.py --imf      # yalnızca IMF dış ticaret (yükselen piyasalar karşılaştırması)
     python scripts/guncelle.py --iso      # yalnızca İSO 500 (yılda bir, yeni liste çıkınca)
     python scripts/guncelle.py --urun     # yalnızca ürün verileri (yıllık; yeni PRODTR dosyası gelince)
     python scripts/guncelle.py --kesfet ticaret   # TÜİK veri akışlarını listeler (dosya yazmaz)
@@ -242,6 +243,14 @@ def main(argv: list[str]) -> int:
             meta["bddk"] = datetime.now().isoformat(timespec="minutes")
         except Exception as e:
             print("BDDK HATA:", e)
+    # IMF dış ticaret (aylık; anahtar gerekmez)
+    if hepsi or "--imf" in argv:
+        try:
+            import imf
+            imf.main()
+            meta["imf"] = datetime.now().isoformat(timespec="minutes")
+        except Exception as e:
+            print("IMF HATA:", e)
     # İSO 500 yılda bir yayımlandığı için günlük çalışmaya dahil değil; yalnızca --iso ile çalışır
     if "--iso" in argv:
         try:

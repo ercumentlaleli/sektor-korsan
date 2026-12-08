@@ -2132,6 +2132,22 @@ def bddk_kredi(surum: float = 0) -> pd.DataFrame:
 
 
 @st.cache_data(show_spinner=False)
+def tim_ulke_yillik(surum: float = 0) -> pd.DataFrame:
+    """TİM ülkelere göre yıllık ihracat (1000 $): tam yıllar ve son yılın yılbaşından bugüne; scripts/tim.py üretir."""
+    from pathlib import Path
+    f = Path(__file__).parent / "data" / "tim_ulke_yillik.csv"
+    return pd.read_csv(f) if f.exists() else pd.DataFrame()
+
+
+@st.cache_data(show_spinner=False)
+def imf_dis_ticaret(surum: float = 0) -> pd.DataFrame:
+    """IMF ITG: seçili yükselen piyasaların aylık mal ihracatı ve ithalatı ($); scripts/imf.py üretir."""
+    from pathlib import Path
+    f = Path(__file__).parent / "data" / "imf_dis_ticaret.csv"
+    return pd.read_csv(f) if f.exists() else pd.DataFrame()
+
+
+@st.cache_data(show_spinner=False)
 def tim_ulke(surum: float = 0) -> pd.DataFrame:
     """TİM ülkelere göre ihracat: son 12 ay ve önceki 12 ay (1000 $); scripts/tim.py üretir."""
     from pathlib import Path
@@ -2649,10 +2665,259 @@ with tab_sunum:
                 f"kullanım oranı, EVDS · 10 yıllık ortalama: son 120 ay ({ay(k10.index[0])}–{ay(p3)})")
         slayt_ayrac()
 
-    # ---------------------------------------------------------- slayt 4: ülkelere göre ihracat (TİM)
+    # ---------------------------------------------------------- slayt 4: imalat sanayii dış ticareti, 2019– (2×2 düzen)
+    if "ihracat" in TS and "ithalat" in TS:
+        with st.container(key="slayt_4"):
+            exC, imC = TS["ihracat"]["C"].dropna(), TS["ithalat"]["C"].dropna()
+            p4 = min(exC.index[-1], imC.index[-1])
+            y4, m4 = p4.year, p4.month
+            ytd4 = m4 < 12
+
+            def yil_toplam(s_: pd.Series, ay_son: int = 12) -> pd.Series:
+                """2018 … son yıl: tam yıllar ve son yılda Ocak–ay_son toplamı (bin $)."""
+                out = {}
+                for yl in range(2018, y4 + 1):
+                    a = s_[(s_.index.year == yl) & (s_.index.month <= (ay_son if yl == y4 else 12))]
+                    if len(a) == (ay_son if yl == y4 else 12):
+                        out[yl] = a.sum()
+                return pd.Series(out)
+
+            ex_t, im_t = yil_toplam(exC, m4), yil_toplam(imC, m4)
+            # değişim: tam yıllarda önceki yıla, son yılda geçen yılın aynı dönemine göre
+            ex_once = exC[(exC.index.year == y4 - 1) & (exC.index.month <= m4)].sum()
+            im_once = imC[(imC.index.year == y4 - 1) & (imC.index.month <= m4)].sum()
+            ex_d = (ex_t / ex_t.shift(1) - 1) * 100
+            im_d = (im_t / im_t.shift(1) - 1) * 100
+            if ytd4:
+                ex_d[y4] = (ex_t[y4] / ex_once - 1) * 100
+                im_d[y4] = (im_t[y4] / im_once - 1) * 100
+            yl4 = [y for y in ex_t.index if y >= 2019]
+            dn4 = f"Oca–{AYLAR_KISA_[m4 - 1]}"
+            kat4 = [str(y) if not (ytd4 and y == y4) else f"{y}<br>{dn4}" for y in yl4]
+
+            def cubuk2(degerler: list[tuple], yuzde: bool, h=300) -> go.Figure:
+                f_ = go.Figure()
+                for ad_, v_, pos, neg in degerler:
+                    v_ = list(v_)
+                    f_.add_bar(x=kat4, y=v_, name=ad_, marker_color=[pos if x >= 0 else neg for x in v_],
+                               text=[(pct(x, sign=True) if yuzde else num(x, 1)) for x in v_], textposition="outside",
+                               cliponaxis=False, textfont=dict(size=9, color=INK),
+                               hovertemplate="%{x}: %{y:.1f}<extra>" + ad_ + "</extra>")
+                tum_ = [x for _, v_, _, _ in degerler for x in v_]
+                lo_, hi_ = min(min(tum_), 0), max(max(tum_), 0)
+                f_.update_layout(height=h, barmode="group", bargap=.25, bargroupgap=.05, showlegend=True,
+                                 legend=dict(orientation="h", y=1.1, x=0, font=dict(size=10, color=INK)),
+                                 margin=dict(l=4, r=8, t=30, b=8), paper_bgcolor="rgba(0,0,0,0)",
+                                 plot_bgcolor="rgba(0,0,0,0)", font=dict(family=FONT, size=10, color=MUTED))
+                f_.update_xaxes(type="category", showgrid=False, linecolor=LINE, tickfont=dict(color=INK, size=10))
+                f_.update_yaxes(visible=False, range=[lo_ - (hi_ - lo_) * .15 if lo_ < 0 else 0, hi_ + (hi_ - lo_) * .15])
+                return f_
+
+            f4a = cubuk2([("İhracat (%)", ex_d[yl4].values, NAVY, RED),
+                          ("İthalat (%)", im_d[yl4].values, OCHRE, "#E6B9B8")], True)
+            f4b = cubuk2([("İhracat (milyar $)", (ex_t[yl4] / 1e6).values, NAVY, RED),
+                          ("İthalat (milyar $)", (im_t[yl4] / 1e6).values, OCHRE, "#E6B9B8")], False)
+
+            # karşılama oranı: imalat sanayii (TÜİK) + IMF'den yükselen piyasalar (toplam mal ticareti)
+            IMF = imf_dis_ticaret(_SURUM)
+            from_imf = {}
+            m_ort = m4
+            if not IMF.empty:
+                IMF = IMF.assign(p=pd.PeriodIndex(IMF["donem"], freq="M"))
+                son_ay = IMF.dropna(subset=["ihracat", "ithalat"]).groupby("ulke")["p"].max()
+                son_ay = son_ay[son_ay.dt.year == y4]
+                if len(son_ay):
+                    m_ort = min(m4, int(son_ay.dt.month.min()))
+            kat4c = [str(y) if not (ytd4 and y == y4) else f"{y}<br>Oca–{AYLAR_KISA_[m_ort - 1]}" for y in yl4]
+
+            def kars(ex_s: pd.Series, im_s: pd.Series) -> list:
+                out = []
+                for yl in yl4:
+                    am = m_ort if (ytd4 and yl == y4) else 12
+                    e_ = ex_s[(ex_s.index.year == yl) & (ex_s.index.month <= am)]
+                    i_ = im_s[(im_s.index.year == yl) & (im_s.index.month <= am)]
+                    out.append(e_.sum() / i_.sum() * 100 if len(e_) == am and len(i_) == am and i_.sum() else np.nan)
+                return out
+
+            k_imalat = kars(exC, imC)
+            f4c = go.Figure()
+            f4c.add_scatter(x=kat4c, y=k_imalat, mode="lines+markers+text", name="Türkiye, imalat sanayii",
+                            line=dict(color=NAVY, width=3), marker=dict(size=6),
+                            text=[pct(v, 0) if pd.notna(v) else "" for v in k_imalat], textposition="top center",
+                            textfont=dict(size=9, color=NAVY), hovertemplate="%{x}: %{y:.0f}%<extra>İmalat</extra>")
+            IMF_RENK = {"TUR": "#7F7F7F", "MEX": "#2E8B57", "POL": "#C0504D", "IND": "#E69F00", "BRA": "#56B4E9",
+                        "IDN": "#8064A2", "ZAF": "#4BACC6"}
+            IMF_AD = {"TUR": "Türkiye, toplam mal", "MEX": "Meksika", "POL": "Polonya", "IND": "Hindistan",
+                      "BRA": "Brezilya", "IDN": "Endonezya", "ZAF": "Güney Afrika"}
+            k_imf = {}
+            if not IMF.empty:
+                for kod_, g_ in IMF.groupby("ulke"):
+                    g_ = g_.set_index("p")
+                    k_imf[kod_] = kars(g_["ihracat"].dropna(), g_["ithalat"].dropna())
+                    f4c.add_scatter(x=kat4c, y=k_imf[kod_], mode="lines", name=IMF_AD.get(kod_, kod_),
+                                    line=dict(color=IMF_RENK.get(kod_, MUTED), width=1.6,
+                                              dash="dash" if kod_ == "TUR" else None),
+                                    hovertemplate="%{x}: %{y:.0f}%<extra>" + IMF_AD.get(kod_, kod_) + "</extra>")
+            f4c.update_layout(height=300, showlegend=True, margin=dict(l=4, r=8, t=40, b=8),
+                              legend=dict(orientation="h", y=1.18, x=0, font=dict(size=9, color=INK)),
+                              paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+                              font=dict(family=FONT, size=10, color=MUTED))
+            f4c.update_xaxes(type="category", showgrid=False, linecolor=LINE, tickfont=dict(color=INK, size=10))
+            f4c.update_yaxes(gridcolor="#E7E6E6", ticksuffix="%")
+
+            slayt_baslik(4, "İmalat sanayii dış ticareti")
+            # değerlendirme (4. kutu)
+            son_tam4 = y4 - 1
+            kap_son = ex_t[y4] / im_t[y4] * 100
+            yorum = [
+                f"İmalat sanayii ihracatı {son_tam4} yılında {num(ex_t[son_tam4] / 1e6, 1)} milyar $ olarak "
+                f"gerçekleşmiş ve önceki yıla göre {deg_fiil(ex_d[son_tam4])}; ithalat {num(im_t[son_tam4] / 1e6, 1)} "
+                f"milyar $ ile {deg_fiil(im_d[son_tam4])}.",
+                f"{y4} yılının Ocak–{AYLAR_[m4 - 1]} döneminde ihracat geçen yılın aynı dönemine göre "
+                f"{deg_fiil(ex_d[y4])}, ithalat ise {deg_fiil(im_d[y4])}. Bu dönemde ihracatın ithalatı karşılama oranı "
+                f"%{num(kap_son, 0)} düzeyindedir." if ytd4 else "",
+                f"2019–{son_tam4} döneminde ihracat {num(ex_t[2019] / 1e6, 1)} milyar $ düzeyinden "
+                f"{num(ex_t[son_tam4] / 1e6, 1)} milyar $ düzeyine yükselmiş; karşılama oranı en yüksek "
+                f"%{num(np.nanmax(k_imalat[:-1] if ytd4 else k_imalat), 0)} ile "
+                f"{yl4[int(np.nanargmax(k_imalat[:-1] if ytd4 else k_imalat))]} yılında gerçekleşmiştir.",
+            ]
+            if k_imf:
+                son_i = -1
+                kars_son = {IMF_AD.get(k, k): v[son_i] for k, v in k_imf.items() if pd.notna(v[son_i]) and k != "TUR"}
+                if kars_son:
+                    ust_ = [a for a, v in kars_son.items() if v > (k_imalat[son_i] or 0)]
+                    yorum.append(
+                        f"Karşılaştırılan yükselen piyasalarda {kat4c[son_i].replace('<br>', ' ')} itibarıyla toplam mal "
+                        f"ticaretinde karşılama oranı %{num(min(kars_son.values()), 0)} ile "
+                        f"%{num(max(kars_son.values()), 0)} arasında değişmektedir"
+                        + (f"; {', '.join(ust_)} Türkiye imalat sanayiinin karşılama oranının üzerindedir." if ust_ else
+                           "; karşılaştırılan ülkelerin tamamı Türkiye imalat sanayiinin karşılama oranının altındadır.")
+                        + f" Türkiye'nin toplam mal ticaretinde oran %{num(k_imf.get('TUR', [np.nan])[son_i], 0)} "
+                          f"düzeyindedir.")
+            yorum_html = " ".join(y for y in yorum if y)
+            st.markdown(f'<div class="sub" style="margin:.1rem 0 .4rem 0">2019–{y4} · {y4}: Ocak–{AYLAR_[m4 - 1]}, '
+                        f'değişimler geçen yılın aynı dönemine göre</div>', unsafe_allow_html=True)
+            r1a, r1b = st.columns(2, gap="large")
+            r1a.markdown('<div class="eyebrow" style="margin:.2rem 0">İhracat ve ithalat, yıllık değişim (%)</div>',
+                         unsafe_allow_html=True)
+            r1a.plotly_chart(f4a, width="stretch", config=CFG, key="sunum_s4_deg")
+            r1b.markdown('<div class="eyebrow" style="margin:.2rem 0">İhracat ve ithalat (milyar $)</div>',
+                         unsafe_allow_html=True)
+            r1b.plotly_chart(f4b, width="stretch", config=CFG, key="sunum_s4_tutar")
+            r2a, r2b = st.columns(2, gap="large")
+            r2a.markdown('<div class="eyebrow" style="margin:.2rem 0">İhracatın ithalatı karşılama oranı (%) · '
+                         'yükselen piyasalarla karşılaştırma</div>', unsafe_allow_html=True)
+            r2a.plotly_chart(f4c, width="stretch", config=CFG, key="sunum_s4_kars")
+            r2b.markdown(f'<div class="eyebrow" style="margin:.2rem 0">Değerlendirme</div>'
+                         f'<div class="secd" style="font-size:.95rem">{yorum_html}</div>', unsafe_allow_html=True)
+            if PS is not None:
+                PS.satir([[("eyebrow", "İhracat ve ithalat, yıllık değişim (%)"), ("fig", f4a)],
+                          [("eyebrow", "İhracat ve ithalat (milyar $)"), ("fig", f4b)]])
+                PS.satir([[("eyebrow", "İhracatın ithalatı karşılama oranı (%) · yükselen piyasalarla karşılaştırma"),
+                           ("fig", f4c)],
+                          [("eyebrow", "Değerlendirme"), ("metin", yorum_html, 10)]])
+            src(f"TÜİK, ISIC Rev.4'e göre imalat sanayii dış ticareti (TCMB EVDS üzerinden) · karşılaştırma: IMF, "
+                f"International Trade in Goods (mal ihracatı FOB, ithalatı CIF; toplam mal ticareti) · {y4}: değişim ve "
+                f"tutarlar Ocak–{AYLAR_[m4 - 1]}, karşılama oranları ülkeler arası karşılaştırma için Ocak–"
+                f"{AYLAR_[m_ort - 1]}")
+        slayt_ayrac()
+
+    # ---------------------------------------------------------- slayt 5: bölgelere göre ihracat (TİM)
+    TY = tim_ulke_yillik(_SURUM)
+    TIM5 = tim_ulke(_SURUM)
+    if not TY.empty and not TIM5.empty:
+        with st.container(key="slayt_5"):
+            from bolgeler import BOLGE
+            from ulkeler import ISO3
+
+            def bolge_bul(u: str) -> str:
+                return BOLGE.get(ISO3.get(u), "Serbest bölgeler ve diğer")
+            TY = TY.assign(bolge=[bolge_bul(u) for u in TY["ulke"]])
+            y5 = int(TY["yil"].max())
+            ytd5 = (TY[TY["yil"] == y5]["kapsam"] == "ytd").any()
+            m5 = int(TY[(TY["yil"] == y5)]["ay"].iloc[0])
+            tam = TY[(TY["kapsam"] == "yil") & (TY["yil"] >= 2019)]
+            yt = TY[(TY["kapsam"] == "ytd") & (TY["yil"] == y5)]
+            tablo5 = pd.concat([tam, yt]).pivot_table(index="yil", columns="bolge", values="deger", aggfunc="sum") / 1e6
+            sira5 = tablo5.iloc[-1].sort_values(ascending=False).index.tolist()
+            sira5 = [b for b in sira5 if b != "Serbest bölgeler ve diğer"] + ["Serbest bölgeler ve diğer"]
+            tablo5 = tablo5[sira5]
+            BOLGE_RENK = {"Avrupa Birliği": NAVY, "Diğer Avrupa": "#4472C4", "Orta Doğu": "#8EA9DB",
+                          "Afrika": "#C0504D", "Asya ve Okyanusya": "#E69F00", "Kuzey Amerika": "#2E8B57",
+                          "Kafkasya ve Orta Asya": "#8064A2", "Orta ve Güney Amerika": "#4BACC6",
+                          "Serbest bölgeler ve diğer": "#A6A6A6"}
+            kat5 = [str(y) if not (ytd5 and y == y5) else f"{y}<br>Oca–{AYLAR_KISA_[m5 - 1]}" for y in tablo5.index]
+            f5a = go.Figure()
+            for b_ in sira5:
+                v_ = tablo5[b_].values
+                top_ = tablo5.sum(axis=1).values
+                f5a.add_bar(x=kat5, y=v_, name=b_, marker_color=BOLGE_RENK.get(b_, MUTED),
+                            text=[num(x, 0) if x / t >= .08 else "" for x, t in zip(v_, top_)], textposition="inside",
+                            insidetextanchor="middle", textfont=dict(size=9, color="#FFFFFF"),
+                            hovertemplate="%{x}: %{y:.1f} mlr $<extra>" + b_ + "</extra>")
+            f5a.add_scatter(x=kat5, y=tablo5.sum(axis=1).values, mode="text",
+                            text=[num(v, 1) for v in tablo5.sum(axis=1).values], textposition="top center",
+                            textfont=dict(size=10, color=INK), showlegend=False, hoverinfo="skip", cliponaxis=False)
+            f5a.update_layout(height=380, barmode="stack", bargap=.3, showlegend=True,
+                              legend=dict(orientation="h", y=1.15, x=0, font=dict(size=9, color=INK)),
+                              margin=dict(l=4, r=8, t=50, b=8), paper_bgcolor="rgba(0,0,0,0)",
+                              plot_bgcolor="rgba(0,0,0,0)", font=dict(family=FONT, size=10, color=MUTED))
+            f5a.update_xaxes(type="category", showgrid=False, linecolor=LINE, tickfont=dict(color=INK, size=10))
+            f5a.update_yaxes(visible=False, range=[0, tablo5.sum(axis=1).max() * 1.12])
+
+            # son 12 ay: bölgelerin payı
+            p5 = pd.Period(TIM5["donem"].iloc[0], "M")
+            s12 = TIM5.assign(bolge=[bolge_bul(u) for u in TIM5.index]).groupby("bolge")["son12"].sum() / 1e6
+            s12 = s12.reindex(sira5).dropna()
+            pay12 = s12 / s12.sum() * 100
+            f5b = go.Figure(go.Pie(labels=s12.index, values=s12.values, sort=False, direction="clockwise",
+                                   marker=dict(colors=[BOLGE_RENK.get(b, MUTED) for b in s12.index],
+                                               line=dict(color="#FFFFFF", width=1)),
+                                   text=[("%" + f"{v:.1f}".replace(".", ",")) if v >= 3 else "" for v in s12 / s12.sum() * 100],
+                                   textinfo="text", textfont=dict(size=10), hole=.0,
+                                   hovertemplate="%{label}: %{value:.1f} mlr $ (%{percent})<extra></extra>"))
+            f5b.update_layout(height=380, showlegend=True, legend=dict(font=dict(size=9, color=INK)),
+                              margin=dict(l=4, r=4, t=10, b=8), paper_bgcolor="rgba(0,0,0,0)",
+                              font=dict(family=FONT, size=10, color=INK))
+
+            slayt_baslik(5, "Bölgelere göre ihracat")
+            buy5 = (tablo5.sum(axis=1) / tablo5.sum(axis=1).shift(1) - 1) * 100
+            ab_son = pay12.get("Avrupa Birliği", np.nan)
+            ilk_iki = pay12.drop(index="Serbest bölgeler ve diğer", errors="ignore").nlargest(2)
+            tam_y = [y for y in tablo5.index if y < y5 or not ytd5]
+            ilk_y, son_y = tam_y[0], tam_y[-1]
+            pay_ilk = tablo5.loc[ilk_y] / tablo5.loc[ilk_y].sum() * 100
+            pay_sony = tablo5.loc[son_y] / tablo5.loc[son_y].sum() * 100
+            dg = (pay_sony - pay_ilk).drop(index="Serbest bölgeler ve diğer", errors="ignore")
+            y5_txt = (f"{y5} yılının Ocak–{AYLAR_[m5 - 1]} döneminde ihracat "
+                      f"{num(tablo5.loc[y5].sum(), 1)} milyar $ olarak gerçekleşmiştir. ") if ytd5 else ""
+            yorum5 = (f"Türkiye'nin ihracatı {ilk_y} yılında {num(tablo5.loc[ilk_y].sum(), 1)} milyar $ iken {son_y} "
+                      f"yılında {num(tablo5.loc[son_y].sum(), 1)} milyar $ düzeyine ulaşmıştır. {y5_txt}"
+                      f"Son 12 ayda ({ay(p5)} itibarıyla) ihracatın %{num(ab_son)} kadarı Avrupa Birliği ülkelerine "
+                      f"yapılmış olup en büyük iki pazar bölgesi {ilk_iki.index[0]} (%{num(ilk_iki.iloc[0])}) ve "
+                      f"{ilk_iki.index[1]} (%{num(ilk_iki.iloc[1])}) olmuştur. {ilk_y}–{son_y} döneminde payı en çok "
+                      f"artan bölge {dg.idxmax()} ({num(dg.max(), 1)} puan), en çok azalan bölge {dg.idxmin()} "
+                      f"({num(abs(dg.min()), 1)} puan) olmuştur.")
+            c5a, c5b = st.columns([1.5, 1], gap="large")
+            c5a.markdown(f'<div class="eyebrow" style="margin:.2rem 0">Bölgelere göre ihracat (milyar $) · 2019–{y5}'
+                         f'</div>', unsafe_allow_html=True)
+            c5a.plotly_chart(f5a, width="stretch", config=CFG, key="sunum_s5_bolge")
+            c5b.markdown(f'<div class="eyebrow" style="margin:.2rem 0">Son 12 ay, bölgelerin payı (%) · {ay(p5)}</div>',
+                         unsafe_allow_html=True)
+            c5b.plotly_chart(f5b, width="stretch", config=CFG, key="sunum_s5_pasta")
+            if PS is not None:
+                PS.satir([[("eyebrow", f"Bölgelere göre ihracat (milyar $) · 2019–{y5}"), ("fig", f5a)],
+                          [("eyebrow", f"Son 12 ay, bölgelerin payı (%) · {ay(p5)}"), ("fig", f5b)]], [1.5, 1])
+            secd_yaz(yorum5)
+            src("TİM, ülkelere göre konsolide ihracat (ihracatçı birliklerine kayıtlı ihracat; Aralık dosyalarından yıllık, "
+                f"son dosyadan yılbaşından bugüne ve son 12 ay) · bölgeler: AB-27, Natural Earth kıta/alt bölge sınıflaması "
+                f"(bolgeler.py) · {y5}: Ocak–{AYLAR_[m5 - 1]}")
+        slayt_ayrac()
+
+    # ---------------------------------------------------------- slayt 6: ülkelere göre ihracat (TİM)
     TIM = tim_ulke(_SURUM)
     if not TIM.empty:
-        with st.container(key="slayt_4"):
+        with st.container(key="slayt_6"):
             t_p = pd.Period(TIM["donem"].iloc[0], "M")
             ulk = TIM[~TIM["serbest_bolge"]].nlargest(20, "son12").copy()
             ulk["deg"] = (ulk["son12"] / ulk["onceki12"] - 1) * 100
@@ -2674,7 +2939,7 @@ with tab_sunum:
                 fb.update_yaxes(autorange="reversed", showgrid=False, ticks="", automargin=True)
                 return fb
 
-            slayt_baslik(4, "Ülkelere göre ihracat")
+            slayt_baslik(6, "Ülkelere göre ihracat")
             _u1, _u2, _u3 = (ulk.iloc[i] for i in range(3))
             secd_yaz(f'Son 12 ayda ({ay(t_p)} itibarıyla) en çok ihracat yapılan 20 ülkenin '
                      f'toplam ihracat içindeki payı %{num(pay20, 0)} düzeyindedir. {_u1["ad"]} '
@@ -2687,25 +2952,42 @@ with tab_sunum:
                         unsafe_allow_html=True)
             k1.markdown('<div style="height:1.6rem"></div>', unsafe_allow_html=True)
             k1.plotly_chart(ihracat_haritasi(TIM, 410), width="stretch", config=CFG, key="sunum_s4_harita")
-            k2.markdown('<div class="eyebrow" style="margin:.2rem 0">İlk 20 ülke · tutar ve yıllık değişim (milyar $, %)</div>',
+            k2.markdown('<div class="eyebrow" style="margin:.2rem 0">İlk 20 ülke · son 12 ay</div>',
                         unsafe_allow_html=True)
-            f4 = ulke_bar(ulk["son12"] / 1e6, [f"{num(v / 1e6, 1)} · {pct(d, sign=True)}"
-                                               for v, d in zip(ulk["son12"], ulk["deg"])], [NAVY] * len(ulk), h4)
-            k2.plotly_chart(f4, width="stretch", config=CFG, key="sunum_s4_tutar")
+            th6 = (f'<th style="text-align:{{a}};font-size:.68rem;color:{MUTED};font-weight:700;border:none;'
+                   f'padding:.15rem .25rem;border-bottom:1.5px solid {LINE};line-height:1.2;vertical-align:bottom">{{t}}</th>')
+            td6 = f'padding:.12rem .25rem;border:none;border-bottom:1px solid {LINE};font-size:.76rem;white-space:nowrap'
+            tb6 = ("<table style='width:100%;border-collapse:collapse;border:none;margin:0'><tr>"
+                   + th6.format(a="left", t="Ülke") + th6.format(a="right", t="Tutar<br>(milyar $)")
+                   + th6.format(a="right", t="Yıllık<br>değişim") + th6.format(a="right", t="Pay") + "</tr>")
+            satir6 = []
+            for i_, (u_, r_) in enumerate(ulk.iterrows(), start=1):
+                rk_ = TEAL if r_["deg"] >= 0 else RED
+                tb6 += (f"<tr><td style='{td6}'><b style='color:{MUTED}'>{i_}.</b> {r_['ad']}</td>"
+                        f"<td style='{td6};text-align:right;font-weight:600'>{num(r_['son12'] / 1e6, 1)}</td>"
+                        f"<td style='{td6};text-align:right;color:{rk_}'>{pct(r_['deg'], sign=True)}</td>"
+                        f"<td style='{td6};text-align:right'>{pct(r_['son12'] / top_s * 100)}</td></tr>")
+                satir6.append([f"<b>{i_}.</b> {r_['ad']}", f"<b>{num(r_['son12'] / 1e6, 1)}</b>",
+                               f'<span style="color:{rk_}">{pct(r_["deg"], sign=True)}</span>',
+                               pct(r_["son12"] / top_s * 100)])
+            k2.markdown(tb6 + "</table>", unsafe_allow_html=True)
             if PS is not None:
                 from ulkeler import ISO3
                 d4 = TIM[~TIM["serbest_bolge"]]
                 PS.satir([[("eyebrow", f"İhracat, son 12 ay · {ay(t_p)}"),
                            ("harita", "dunya", {ISO3[u]: v for u, v in d4["son12"].items() if u in ISO3 and v > 0},
                             None, 0, True, {"TUR": DARK})],
-                          [("eyebrow", "İlk 20 ülke · tutar ve yıllık değişim (milyar $, %)"), ("fig", f4)]], [1.75, 1])
+                          [("eyebrow", "İlk 20 ülke · son 12 ay"),
+                           ("tablo", ["Ülke", "Tutar (milyar $)", "Yıllık değişim", "Pay"], satir6,
+                            ["l", "r", "r", "r"], [2.2, 1.1, 1.1, .9], 8)]], [1.75, 1])
             src("TİM, ülkelere göre konsolide ihracat (ihracatçı birliklerine kayıtlı ihracat; TÜİK genel ihracat "
-                "toplamından düşüktür) · serbest bölgeler hariç · son 12 ay toplamı, bir önceki 12 aya göre")
+                "toplamından düşüktür) · serbest bölgeler hariç · son 12 ay toplamı; yıllık değişim bir önceki 12 aya "
+                "göre; pay: son 12 ay toplam ihracat (serbest bölgeler dahil) içinde")
         slayt_ayrac()
 
-    # ---------------------------------------------------------- slayt 5: ücretli çalışan, ciro ve KKO, sektörlere göre
+    # ---------------------------------------------------------- slayt 7: ücretli çalışan, ciro ve KKO, sektörlere göre
     if "ucretli_calisan" in TS and "ciro" in TS:
-        with st.container(key="slayt_5"):
+        with st.container(key="slayt_7"):
             def sek_son(df: pd.DataFrame) -> pd.DataFrame:
                 d = df.drop(columns="C", errors="ignore")
                 return d[[c for c in d.columns if c in ADLAR]]
@@ -2751,7 +3033,7 @@ with tab_sunum:
             if not kk.empty:
                 ust_ += (f' Kapasite kullanım oranı {ay(kko.dropna().index[-1])} itibarıyla '
                          f'%{num(kko.dropna().iloc[-1])} olarak gerçekleşmiştir.')
-            slayt_baslik(5, "İstihdam, ciro ve kapasite kullanımı")
+            slayt_baslik(7, "İstihdam, ciro ve kapasite kullanımı")
             secd_yaz(ust_)
             kol5 = []
             g1, g2, g3 = st.columns(3, gap="medium")
@@ -2790,12 +3072,12 @@ with tab_sunum:
                 "TCMB EVDS, sektörlere göre kapasite kullanım oranı")
         slayt_ayrac()
 
-    # ---------------------------------------------------------- slayt 6: sanayi ürün istatistikleri ve yurt içi pazar
+    # ---------------------------------------------------------- slayt 8: sanayi ürün istatistikleri ve yurt içi pazar
     if U is not None and (U.bilgi["nace"] == sn_kod).any():
-        with st.container(key="slayt_6"):
+        with st.container(key="slayt_8"):
             y10 = PAZAR_YILI
             oz = urun_ozet(sn_kod, y10)
-            slayt_baslik(6, f"{sn_ad} sanayii ürün istatistikleri, {y10}")
+            slayt_baslik(8, f"{sn_ad} sanayii ürün istatistikleri, {y10}")
             usd10 = USD_YIL.get(y10, np.nan)
             sol10, sag10 = st.columns([1, 1.6], gap="large")
             with sol10:
@@ -2912,12 +3194,12 @@ with tab_sunum:
         slayt_ayrac()
 
     # ---------------------------------------------------------- slayt 7: seçili sektör (slayt 1'in sektör sürümü)
-    uretim_slayti(7, sn_kod, sn_ad, bant=True)
+    uretim_slayti(9, sn_kod, sn_ad, bant=True)
     slayt_ayrac()
 
-    # ---------------------------------------------------------- slayt 8: seçili sektörün alt sektörleri
-    with st.container(key="slayt_8"):
-        slayt_baslik(8, "Alt sektörler")
+    # ---------------------------------------------------------- slayt 10: seçili sektörün alt sektörleri
+    with st.container(key="slayt_10"):
+        slayt_baslik(10, "Alt sektörler")
         N4s, NADI4s = load_nace34(_SURUM)
         alt7 = [c for c in N4s.columns if len(c) == 5 and c.startswith(sn_kod)] if not N4s.empty else []
         if not alt7:
@@ -3032,9 +3314,9 @@ with tab_sunum:
                 f"TÜİK sanayi ürün istatistikleri ({sy7 if U is not None else ''})")
         slayt_ayrac()
 
-    # ---------------------------------------------------------- slayt 9: seçili sektörün dış ticareti
+    # ---------------------------------------------------------- slayt 11: seçili sektörün dış ticareti
     if "ihracat" in TS and "ithalat" in TS and sn_kod in TS["ihracat"] and sn_kod in TS["ithalat"]:
-        with st.container(key="slayt_9"):
+        with st.container(key="slayt_11"):
             ex8, im8 = TS["ihracat"][sn_kod].dropna(), TS["ithalat"][sn_kod].dropna()
             p8 = min(ex8.index[-1], im8.index[-1])
             ex8, im8 = ex8[ex8.index <= p8], im8[im8.index <= p8]
@@ -3043,7 +3325,7 @@ with tab_sunum:
             i12y = (i12.iloc[-1] / i12.get(p8 - 12, np.nan) - 1) * 100
             kap8 = e12.iloc[-1] / i12.iloc[-1] * 100
             den8 = e12.iloc[-1] - i12.iloc[-1]
-            slayt_baslik(9, f"Dış ticaret · {sn_ad}")
+            slayt_baslik(11, f"Dış ticaret · {sn_ad}")
             secd_yaz(f'Son 12 ayda ({ay(p8)} itibarıyla) {sn_ad} sektörünün ihracatı '
                      f'<b>{num(e12.iloc[-1] / 1e6, 1)} milyar $</b> olarak gerçekleşmiş ve önceki 12 aya göre '
                      f'{deg_fiil(e12y)}. Aynı dönemde ithalat <b>{num(i12.iloc[-1] / 1e6, 1)} milyar $</b> olarak '
@@ -3112,10 +3394,10 @@ with tab_sunum:
                 "dönemine aittir")
         slayt_ayrac()
 
-    # ---------------------------------------------------------- slayt 10: seçili sektörün kredileri
+    # ---------------------------------------------------------- slayt 12: seçili sektörün kredileri
     kr9 = int(KR["yil"].max()) if not KR.empty else None
     if kr9 and pd.notna(kredi_deger(sn_kod, kr9)):
-        with st.container(key="slayt_10"):
+        with st.container(key="slayt_12"):
             n9 = kredi_deger(sn_kod, kr9)
             b9 = kredi_buyume(sn_kod, kr9)
             tf9 = M["tufe"].dropna()
@@ -3148,7 +3430,7 @@ with tab_sunum:
                     tpay9 = alt_.loc[grp9, "takipteki"] / top_["takipteki"] * 100
                     tsira9 = int(alt_["takipteki"].rank(ascending=False)[grp9])
 
-            slayt_baslik(10, f"Kredi · {sn_ad}")
+            slayt_baslik(12, f"Kredi · {sn_ad}")
             ac9 = (f"{sn_ad} sektörünün nakdi kredisi {kr9} yılında {deg_fiil(b9).replace('mıştır', 'mış')} ve "
                    f"{num(n9 / 1e6, 1)} milyar TL düzeyine ulaşmıştır. Aralık ayı TÜFE artışı {pct(tdec9)} olduğundan "
                    f"kredilerdeki reel değişim {pct(reel9, sign=True)} olarak gerçekleşmiştir. {kr9} yıl sonunda tahsili "
@@ -3235,7 +3517,7 @@ with tab_sunum:
                 "BDDK, aylık bülten, sektörel kredi dağılımı (bankacılık sektörü, bddkdata kütüphanesi ile)")
         slayt_ayrac()
 
-    # ---------------------------------------------------------- slayt 11: İSO 1000 firmaları (İSO 500 + İkinci 500)
+    # ---------------------------------------------------------- slayt 13: İSO 1000 firmaları (İSO 500 + İkinci 500)
     F11 = load_iso500(_SURUM)
     if not F11.empty:
         y11 = int(F11["yil"].max())
@@ -3243,7 +3525,7 @@ with tab_sunum:
         Fs["sira1000"] = Fs["sira"] + np.where(Fs["liste"] == 2, 500, 0)
         cur11, prev11 = Fs[Fs["yil"] == y11], Fs[Fs["yil"] == y11 - 1]
         if not cur11.empty:
-            with st.container(key="slayt_11"):
+            with st.container(key="slayt_13"):
                 top11 = cur11["uretimden_satislar"].sum()
                 ort11 = cur11.merge(prev11[["firma_id", "uretimden_satislar"]], on="firma_id", suffixes=("", "_once"))
                 buy11 = (ort11["uretimden_satislar"].sum() / ort11["uretimden_satislar_once"].sum() - 1) * 100 \
@@ -3262,7 +3544,7 @@ with tab_sunum:
                 iho11 = (ih11["ihracat_bin_usd"].sum() * 1000 * usd11) / ih11["net_satislar"].sum() * 100 if len(ih11) else np.nan
                 cal11 = cur11["calisan"].dropna()
 
-                slayt_baslik(11, f"{sn_ad} sektöründe İSO 1000 firmaları, {y11}")
+                slayt_baslik(13, f"{sn_ad} sektöründe İSO 1000 firmaları, {y11}")
                 l11, r11 = st.columns([1, 1.6], gap="large")
                 l11.markdown(f'<p style="margin:.2rem 0 .1rem 0;font-weight:600;font-size:.88rem">Üretimden satışlar, toplam (₺)</p>'
                              f'<div class="big neu" style="font-size:2.3rem">{tl_buyuk(top11)}</div>',
@@ -3335,17 +3617,17 @@ with tab_sunum:
                     f"TCMB kur")
             slayt_ayrac()
 
-            # ------------------------------------------------------ slayt 12: İSO 1000 firmalarının illere göre dağılımı
+            # ------------------------------------------------------ slayt 14: İSO 1000 firmalarının illere göre dağılımı
             il12 = cur11.groupby("il").agg(satis=("uretimden_satislar", "sum"), firma=("unvan", "count"))
             fv_12 = cur11.dropna(subset=["favok", "net_satislar"])
             fv_12 = fv_12[fv_12["net_satislar"] > 0]
             il12["favok"] = fv_12.groupby("il")["favok"].sum() / fv_12.groupby("il")["net_satislar"].sum() * 100
             il12 = il12.drop(index="Belirtilmemiş", errors="ignore").sort_values("satis", ascending=False)
             if not il12.empty:
-                with st.container(key="slayt_12"):
+                with st.container(key="slayt_14"):
                     il12["fbu"] = il12["satis"] / il12["firma"]
                     ipay12 = il12["satis"] / top11 * 100
-                    slayt_baslik(12, f"{sn_ad} sektöründe İSO 1000 firmalarının illere göre dağılımı, {y11}")
+                    slayt_baslik(14, f"{sn_ad} sektöründe İSO 1000 firmalarının illere göre dağılımı, {y11}")
                     en_f = il12["firma"].idxmax()
                     fbu_ok = il12[il12["firma"] >= 2]
                     c12 = (f"Sektörün İSO 1000 listesindeki firmaları {len(il12)} ilde yer almaktadır. Üretimden satışlarda "
@@ -3415,7 +3697,7 @@ with tab_sunum:
                         "sayısı · il sınırları: Turkey-Maps-GeoJSON (Apache-2.0) · gri: listede firma yok")
                 slayt_ayrac()
 
-    # ---------------------------------------------------------- slayt 13: seçili kaynaklardan haberler ve raporlar
+    # ---------------------------------------------------------- slayt 15: seçili kaynaklardan haberler ve raporlar
     from data import KAYNAK_EN, KAYNAK_TR, secili_kaynak_haberleri
     gun13 = 90
     hb13 = secili_kaynak_haberleri(sn_kod, gun13)
@@ -3436,8 +3718,8 @@ with tab_sunum:
             i += 1
         return sorted(sec, key=lambda x: x["tarih"] or pd.Timestamp(0, tz="UTC"), reverse=True)
 
-    with st.container(key="slayt_13"):
-        slayt_baslik(13, f"{sn_ad} · haberler ve raporlar")
+    with st.container(key="slayt_15"):
+        slayt_baslik(15, f"{sn_ad} · haberler ve raporlar")
         tr13 = [h for h in hb13 if h["dil"] == "tr"]
         en13 = [h for h in hb13 if h["dil"] == "en"]
         n_en = min(len(en13), 16)
@@ -3499,10 +3781,10 @@ with tab_sunum:
               "365 gün · kaynak başına dengeli seçim, en yeni üstte")
     slayt_ayrac()
 
-    # ---------------------------------------------------------- slayt 14: sektöre ilişkin riskler
+    # ---------------------------------------------------------- slayt 16: sektöre ilişkin riskler
     from riskler import RISKLER
-    with st.container(key="slayt_14"):
-        slayt_baslik(14, f"Sektöre ilişkin riskler · {sn_ad}")
+    with st.container(key="slayt_16"):
+        slayt_baslik(16, f"Sektöre ilişkin riskler · {sn_ad}")
         rs = RISKLER.get(sn_kod, [])
         if not rs:
             secd_yaz(f'{sn_ad} sektörü için risk değerlendirmesi henüz tanımlanmamıştır.')
@@ -3539,8 +3821,8 @@ with tab_sunum:
         PS.ara_baslik("Ek slaytlar")
     slayt_ayrac()
 
-    # ---------------------------------------------------------- slayt 15: sektör haritası, yılbaşından bugüne
-    with st.container(key="slayt_15"):
+    # ---------------------------------------------------------- slayt 17: sektör haritası, yılbaşından bugüne
+    with st.container(key="slayt_17"):
         ytd_yil, ytd_ay = int(sue.dropna().index[-1].year), int(sue.dropna().index[-1].month)
         ytd_ad = f"Ocak–{AYLAR_[ytd_ay - 1]} {ytd_yil}" if ytd_ay > 1 else f"Ocak {ytd_yil}"
 
@@ -3554,7 +3836,7 @@ with tab_sunum:
             return (cur.mean() / prev.mean() - 1) * 100
 
         pz_yil = PAZAR_YILI
-        slayt_baslik(15, "Sektör haritası")
+        slayt_baslik(17, "Sektör haritası")
         aa, bb = st.columns([3, 1])
         sek_kodlar = sorted([k for k in S.columns if k in ADLAR], key=lambda k: int(k[1:]))
         karolar2 = [("C", "C · toplam", "İmalat sanayii", ytd_degisim(sue))] + [
@@ -3593,9 +3875,9 @@ with tab_sunum:
             f"(TÜİK, ISIC Rev.4 dış ticaret) · kurulum ve onarımda dış ticaret olmadığından pazar = satış")
     slayt_ayrac()
 
-    # ---------------------------------------------------------- slayt 16: dış ticaret, sektörlere göre (ihracat ve ithalat)
+    # ---------------------------------------------------------- slayt 18: dış ticaret, sektörlere göre (ihracat ve ithalat)
     if "ihracat" in TS and "ithalat" in TS:
-        with st.container(key="slayt_16"):
+        with st.container(key="slayt_18"):
             def dt12(df: pd.DataFrame) -> tuple:
                 """Son 12 ay: sektörlerin yıllık değişimi, imalat içindeki payı, imalat toplamı, dönem,
                 sektör tutarları (bin $)."""
@@ -3650,7 +3932,7 @@ with tab_sunum:
                     fb.update_xaxes(range=[0, hi * 1.5])
                 return fb
 
-            slayt_baslik(16, "Dış ticaret")
+            slayt_baslik(18, "Dış ticaret")
             secd_yaz(f'Son 12 ayda ({ay(ex_p)} itibarıyla) imalat sanayii ihracatı '
                      f'<b>{num(ex_top.iloc[-1] / 1e6, 1)} milyar $</b> olarak gerçekleşmiş ve önceki 12 aya göre '
                      f'{deg_fiil(ex_yg)}. Aynı dönemde ithalat <b>{num(im_top.iloc[-1] / 1e6, 1)} milyar $</b> '
