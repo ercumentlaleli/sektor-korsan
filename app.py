@@ -2514,7 +2514,7 @@ with tab_sunum:
         s_kod = "C"
     ss_ad = "İmalat sanayii" if s_kod == "C" else ADLAR[s_kod][1]
 
-    # Sektör seçimi: 11–20. slaytlar ve 23. ek slayt bu sektörün verisini gösterir. Seçim kutusu sunuma girmez
+    # Sektör seçimi: 11–20. slaytlar ve 24. ek slayt bu sektörün verisini gösterir. Seçim kutusu sunuma girmez
     # (PPTX ilk slaytın '.eyebrow' satırından başlar; bkz. sunum_js.py).
     sek_ops = sorted([k for k in S.columns if k in ADLAR and S[k].notna().any()], key=lambda k: int(k[1:]))
     sc_, _ = st.columns([1.3, 3])
@@ -4363,8 +4363,93 @@ with tab_sunum:
                 "TCMB EVDS, sektörlere göre kapasite kullanım oranı")
         slayt_ayrac()
 
-    # ---------------------------------------------------------- slayt 23: seçili sektör (slayt 1'in sektör sürümü)
-    uretim_slayti(23, sn_kod, sn_ad, bant=True)
+    # ---------------------------------------------------------- slayt 23: kilit sektörler (girdi-çıktı bağlantıları)
+    with st.container(key="slayt_23"):
+        from pathlib import Path as _P23
+        io23 = pd.read_csv(_P23(__file__).parent / "data" / "girdi_cikti_2023_baglanti.csv")
+        io23["g"] = io23["geri"] / io23["geri"].mean()      # normalize geri bağlantı endeksi (ortalama = 1)
+        io23["i"] = io23["ileri"] / io23["ileri"].mean()    # normalize ileri bağlantı endeksi
+        GRUP23 = [("Kilit sektörler", RED, lambda r: r.g > 1 and r.i > 1),
+                  ("Geri bağlantısı güçlü", NAVY, lambda r: r.g > 1 >= r.i),
+                  ("İleri bağlantısı güçlü", OCHRE, lambda r: r.i > 1 >= r.g),
+                  ("Bağlantısı zayıf", "#A6A6A6", lambda r: r.g <= 1 and r.i <= 1)]
+        io23["grup"] = [next(ad for ad, _, f in GRUP23 if f(r)) for r in io23.itertuples()]
+        kilit23 = io23[io23["grup"] == "Kilit sektörler"].sort_values("g", ascending=False)
+        slayt_baslik(23, "Kilit sektörler: girdi-çıktı tablolarına göre ileri ve geri bağlantılar, 2023")
+        adlar23 = kilit23["kisa"].tolist()
+        secd_yaz(f'2023 girdi-çıktı tablolarından türetilen bağlantı katsayılarına göre hem geri hem ileri bağlantı '
+                 f'endeksi ortalamanın üzerinde olan {len(kilit23)} kilit sektör bulunmaktadır: '
+                 + ", ".join(f"<b>{a.lower() if a != 'Enerji' else 'enerji (elektrik, gaz, buhar)'}</b>" for a in adlar23[:-1])
+                 + f" ve <b>{adlar23[-1].lower()}</b>. Bu sektörlerdeki talep artışı hem girdi aldığı hem de girdi sağladığı "
+                 f'sektörlerde üretimi ortalamadan daha güçlü biçimde uyarmaktadır. Tekstil, basım ve inşaat geri '
+                 f'bağlantısı güçlü sektörler arasında yer alırken ana metaller, kok ve rafine petrol ile kimya ileri '
+                 f'bağlantısı en güçlü sektörlerdir.')
+        f23 = go.Figure()
+        # aynı noktaya düşen sektörler tek etikette; sıkışık noktaların etiketi sola / alta
+        KONUM23 = {"Gıda": "bottom right", "Kağıt": "top right", "Kurulum ve onarım": "middle left",
+                   "Eczacılık": "middle left", "Metal dışı mineral": "bottom center", "Tekstil": "top right",
+                   "Elektrikli teçhizat": "middle left", "Elektronik": "middle left", "Motorlu taşıtlar": "bottom center"}
+        for ad, renk, _ in GRUP23:
+            d_ = io23[io23["grup"] == ad].copy()
+            d_["k"] = d_[["g", "i"]].round(3).astype(str).agg("|".join, axis=1)
+            d_ = d_.groupby("k", sort=False).agg(g=("g", "first"), i=("i", "first"), geri=("geri", "first"),
+                                                  ileri=("ileri", "first"), ilk=("kisa", "first"),
+                                                  kisa=("kisa", lambda v: ", ".join(
+                                                      [v.iloc[0]] + [e[0].lower() + e[1:] for e in v.iloc[1:]])))
+            f23.add_trace(go.Scatter(x=d_["g"], y=d_["i"], mode="markers+text", name=ad, text=d_["kisa"],
+                                     textposition=[KONUM23.get(k, "middle right") for k in d_["ilk"]],
+                                     textfont=dict(size=9.5, color=INK),
+                                     marker=dict(size=10, color=renk, line=dict(color="#FFFFFF", width=1)),
+                                     customdata=d_[["geri", "ileri"]],
+                                     hovertemplate="%{text}<br>geri: %{x:.2f} (katsayı %{customdata[0]})<br>"
+                                                   "ileri: %{y:.2f} (katsayı %{customdata[1]})<extra></extra>"))
+        xr23, yr23 = [.65, 1.65], [.45, 3.3]
+        for x0, y0, x1, y1 in ((1, yr23[0], 1, yr23[1]), (xr23[0], 1, xr23[1], 1)):
+            f23.add_shape(type="line", x0=x0, y0=y0, x1=x1, y1=y1,
+                          line=dict(color=MUTED, width=1, dash="dash"))
+        f23.update_layout(height=430, margin=dict(l=4, r=4, t=4, b=4), font=dict(family=FONT, size=10.5, color=INK),
+                          legend=dict(orientation="h", y=-.14, x=0), plot_bgcolor="#FFFFFF",
+                          meta=dict(xy=True, y_log=True, x_ad="Geri bağlantı endeksi (ortalama = 1)",
+                                    y_ad="İleri bağlantı endeksi (ortalama = 1, logaritmik ölçek)",
+                                    cizgiler=[(1, yr23[0], 1, yr23[1]), (xr23[0], 1, xr23[1], 1)]),
+                          hoverlabel=dict(bgcolor="#FFFFFF"))
+        f23.update_xaxes(range=xr23, title="Geri bağlantı endeksi (ortalama = 1)", showgrid=False, zeroline=False,
+                         tickformat=".1f", linecolor="#BFBFBF")
+        f23.update_yaxes(type="log", range=[np.log10(yr23[0]), np.log10(yr23[1])], tickvals=[.5, .75, 1, 1.5, 2, 3],
+                         title="İleri bağlantı endeksi (ortalama = 1, logaritmik ölçek)", showgrid=False, zeroline=False,
+                         tickformat=".1f", linecolor="#BFBFBF")
+        tb23 = io23.sort_values(["grup", "g"], key=lambda c: c.map({a: i for i, (a, _, _) in enumerate(GRUP23)})
+                                if c.name == "grup" else -c)
+        satir23 = [[f'<b><span style="color:{dict((a, r_) for a, r_, _ in GRUP23)[r.grup]}">●</span></b> {r.kisa}',
+                    num(r.geri, 2), num(r.g, 2), num(r.ileri, 2), num(r.i, 2)] for r in tb23.itertuples()]
+        a23, b23 = st.columns([1.55, 1], gap="medium")
+        with a23:
+            st.plotly_chart(f23, width="stretch", config=CFG, key="sunum_s23_io")
+        with b23:
+            st.markdown('<div class="eyebrow" style="margin:.2rem 0">Bağlantı katsayıları ve endeksler</div>',
+                        unsafe_allow_html=True)
+            st.markdown(
+                '<table style="width:100%;border-collapse:collapse;font-size:.68rem;border:none">'
+                + '<tr>' + "".join(f'<th style="text-align:{"left" if j == 0 else "right"};border:none;border-bottom:'
+                                   f'1px solid {LINE};color:{MUTED};padding:.1rem .2rem">{h}</th>'
+                                   for j, h in enumerate(["Sektör", "Geri", "Endeks", "İleri", "Endeks"])) + '</tr>'
+                + "".join('<tr>' + "".join(
+                    f'<td style="text-align:{"left" if j == 0 else "right"};padding:.05rem .2rem;border:none;'
+                    f'border-bottom:1px solid #EFEFEF">{c}</td>'
+                    for j, c in enumerate(rw)) + '</tr>' for rw in satir23) + '</table>', unsafe_allow_html=True)
+        if PS is not None:
+            PS.satir([[("fig", f23)],
+                      [("eyebrow", "Bağlantı katsayıları ve endeksler"),
+                       ("tablo", ["Sektör", "Geri", "Endeks", "İleri", "Endeks"], satir23,
+                        ["l", "r", "r", "r", "r"], [2.2, .7, .8, .7, .8], 7, True)]],
+                     [1.55, 1])
+        src("TÜİK, Girdi-Çıktı Tabloları 2023 (A64, ürün × ürün) üzerinden hesaplanan geri ve ileri bağlantı "
+            "katsayıları · endeks: sektörün katsayısı / gösterilen 26 sektörün ortalaması · kilit sektör: her iki endeks "
+            "de 1'in üzerinde")
+    slayt_ayrac()
+
+    # ---------------------------------------------------------- slayt 24: seçili sektör (slayt 1'in sektör sürümü)
+    uretim_slayti(24, sn_kod, sn_ad, bant=True)
     slayt_ayrac()
 
     # düzenlenebilir PPTX: dosya, düğmeye basılınca kayıttan üretilir (python-pptx; görüntü yakalama yok)

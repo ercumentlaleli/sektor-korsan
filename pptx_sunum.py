@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 
 from pptx import Presentation
-from pptx.chart.data import CategoryChartData
+from pptx.chart.data import CategoryChartData, XyChartData
 from pptx.dml.color import RGBColor
 from pptx.enum.chart import (XL_CHART_TYPE, XL_LABEL_POSITION, XL_LEGEND_POSITION, XL_MARKER_STYLE,
                             XL_TICK_LABEL_POSITION, XL_TICK_MARK)
@@ -1047,6 +1047,80 @@ def pasta_grafigi(sl, x, y, w, h, kategoriler, degerler, renkler, ad="Değer", y
     return ch
 
 
+def xy_grafigi(sl, x, y, w, h, seriler, x_ad, y_ad, x_rng, y_rng, cizgiler=(), yazi=8, y_log=False):
+    from pptx.enum.dml import MSO_LINE_DASH_STYLE
+    """Dağılım (XY) grafiği: seriler [dict(ad, xs, ys, etiketler, renk)], her noktanın etiketi (ör. sektör adı)
+    noktanın yanına yazılır. cizgiler [(x0, y0, x1, y1)]: kesikli eşik çizgileri (ör. 1 düzeyi)."""
+    cd = XyChartData()
+    for s_ in seriler:
+        sr = cd.add_series(s_["ad"])
+        for a, b in zip(s_["xs"], s_["ys"]):
+            sr.add_data_point(a, b)
+    for i, (x0, y0, x1, y1) in enumerate(cizgiler):
+        sr = cd.add_series(f"Eşik {i + 1}")
+        sr.add_data_point(x0, y0)
+        sr.add_data_point(x1, y1)
+    gf = sl.shapes.add_chart(XL_CHART_TYPE.XY_SCATTER, Inches(x), Inches(y), Inches(w), Inches(h), cd)
+    ch = gf.chart
+    ch.has_title = False
+    ch.font.name, ch.font.size = FONT, Pt(yazi)
+    ch.has_legend = True
+    ch.legend.position = XL_LEGEND_POSITION.BOTTOM
+    ch.legend.include_in_layout = False
+    ch.legend.font.size = Pt(yazi)
+    pl = ch.plots[0]
+    for i, s_ in enumerate(seriler):
+        ser = pl.series[i]
+        ser.format.line.fill.background()
+        ser.marker.style = XL_MARKER_STYLE.CIRCLE
+        ser.marker.size = 8
+        ser.marker.format.fill.solid()
+        ser.marker.format.fill.fore_color.rgb = rgb(s_["renk"])
+        ser.marker.format.line.color.rgb = rgb("#FFFFFF")
+        for j, et in enumerate(s_.get("etiketler") or []):
+            d_ = ser.points[j].data_label
+            d_.text_frame.text = et
+            d_.text_frame._txBody.find(qn("a:bodyPr")).set("wrap", "none")
+            for p_ in d_.text_frame.paragraphs:
+                for r_ in p_.runs:
+                    r_.font.size, r_.font.color.rgb = Pt(yazi - .5), rgb(R["INK"])
+            kn = (s_.get("konumlar") or [""] * (j + 1))[j] or "middle right"
+            d_.position = (XL_LABEL_POSITION.LEFT if kn.endswith("left") else XL_LABEL_POSITION.ABOVE
+                           if kn.startswith("top") else XL_LABEL_POSITION.BELOW if kn.startswith("bottom")
+                           else XL_LABEL_POSITION.RIGHT)
+    for k in range(len(cizgiler)):
+        ser = pl.series[len(seriler) + k]
+        ser.marker.style = XL_MARKER_STYLE.NONE
+        ser.format.line.color.rgb = rgb(R["MUTED"])
+        ser.format.line.width = Pt(1)
+        ser.format.line.dash_style = MSO_LINE_DASH_STYLE.DASH
+        ser.smooth = False
+        # eşik serileri lejantta görünmez
+        leg = ch.legend._element
+        le = leg.makeelement(qn("c:legendEntry"), {})
+        idx = le.makeelement(qn("c:idx"), {"val": str(len(seriler) + k)})
+        de = le.makeelement(qn("c:delete"), {"val": "1"})
+        le.append(idx)
+        le.append(de)
+        leg.insert(1, le)
+    for eks, ad, rng in ((ch.category_axis, x_ad, x_rng), (ch.value_axis, y_ad, y_rng)):
+        eks.minimum_scale, eks.maximum_scale = rng
+        eks.has_major_gridlines = False
+        eks.tick_labels.font.size = Pt(yazi)
+        eks.tick_labels.number_format, eks.tick_labels.number_format_is_linked = "0.0", False
+        eks.format.line.color.rgb = rgb("#BFBFBF")
+        eks.has_title = True
+        eks.axis_title.text_frame.text = ad
+        for p_ in eks.axis_title.text_frame.paragraphs:
+            for r_ in p_.runs:
+                r_.font.size, r_.font.bold, r_.font.color.rgb = Pt(yazi), False, rgb(R["INK"])
+    if y_log:
+        sc = ch.value_axis._element.find(qn("c:scaling"))
+        lb = sc.makeelement(qn("c:logBase"), {"val": "2"})   # işaretler 0,5 · 1 · 2
+        sc.insert(0, lb)
+    return ch
+
+
 def kitap_notu(ch, veri_adi: str, kaynak: str):
     """Grafiğin gömülü Excel sayfasına verinin adını ve kaynağını yazar (A1: başlık, verinin altında not)."""
     try:
@@ -1259,6 +1333,18 @@ def _grafik_ekle(sl, fig, x, y, w, h, veri_adi=""):
     """Çubuk, yığılmış çubuk, çubuk + nokta, çubuk + çizgi (ikincil eksen), çizgi(ler), alan."""
     izler = list(fig.data)
     lay = fig.layout
+    if lay.meta and isinstance(lay.meta, dict) and lay.meta.get("xy"):
+        m = lay.meta
+        seriler = [dict(ad=duz(t.name or ""), xs=list(t.x), ys=list(t.y), renk=t.marker.color,
+                        etiketler=[duz(e) for e in (t.text if t.text is not None else [])],
+                        konumlar=list(t.textposition) if t.textposition is not None
+                        and not isinstance(t.textposition, str) else None)
+                   for t in izler if t.type == "scatter" and "markers" in (t.mode or "")]
+        yr = list(lay.yaxis.range)
+        if m.get("y_log"):
+            yr = [10 ** v for v in yr]
+        return xy_grafigi(sl, x, y, w, h, seriler, m["x_ad"], m["y_ad"], list(lay.xaxis.range), yr,
+                          m.get("cizgiler", ()), y_log=bool(m.get("y_log")))
     pastalar = [t for t in izler if t.type == "pie"]
     if pastalar:
         t = pastalar[0]
