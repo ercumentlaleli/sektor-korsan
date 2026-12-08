@@ -2646,19 +2646,24 @@ with tab_sunum:
             secd_yaz(c3)
             x3 = [ay_kisa(p) for p in k10.index]
             f3a = go.Figure()
-            f3a.add_scatter(x=x3, y=k10.values, mode="lines", name="Kapasite kullanım oranı (%)",
-                            line=dict(color=NAVY, width=2), hovertemplate="%{x}: %{y:.1f}%<extra></extra>")
-            f3a.add_scatter(x=x3, y=ort12.reindex(k10.index).values, mode="lines", name="12 aylık ortalama (%)",
-                            line=dict(color=OCHRE, width=2, dash="dash"), hovertemplate="%{x}: %{y:.1f}%<extra></extra>")
-            f3a.add_scatter(x=x3, y=[ort10] * len(x3), mode="lines", name=f"10 yıllık ortalama (%{num(ort10)})",
-                            line=dict(color=RED, width=1.5), hoverinfo="skip")
-            f3a.add_annotation(x=x3[-1], y=float(k10.iloc[-1]), text=f"%{num(k10.iloc[-1])}", showarrow=False,
-                               xanchor="left", xshift=4, font=dict(size=10, color=NAVY))
-            f3a.update_layout(height=380, margin=dict(l=4, r=40, t=30, b=8), showlegend=True,
+            def son_et(v_):   # yalnızca son veriye etiket
+                v_ = list(v_)
+                return [""] * (len(v_) - 1) + [f"%{num(v_[-1])}"]
+            o12_ = ort12.reindex(k10.index).values
+            f3a.add_scatter(x=x3, y=k10.values, mode="lines+text", name="Kapasite kullanım oranı (%)",
+                            line=dict(color=NAVY, width=2), text=son_et(k10.values), textposition="middle right",
+                            textfont=dict(size=10, color=NAVY), hovertemplate="%{x}: %{y:.1f}%<extra></extra>")
+            f3a.add_scatter(x=x3, y=o12_, mode="lines+text", name="12 aylık ortalama (%)",
+                            line=dict(color=OCHRE, width=2, dash="dash"), text=son_et(o12_), textposition="bottom right",
+                            textfont=dict(size=10, color="#4472C4"), hovertemplate="%{x}: %{y:.1f}%<extra></extra>")
+            f3a.add_scatter(x=x3, y=[ort10] * len(x3), mode="lines+text", name="10 yıllık ortalama (%)",
+                            line=dict(color=RED, width=1.5), text=son_et([ort10] * len(x3)), textposition="top right",
+                            textfont=dict(size=10, color=RED), hoverinfo="skip")
+            f3a.update_layout(height=400, margin=dict(l=4, r=50, t=30, b=8), showlegend=True,
                               legend=dict(orientation="h", y=1.08, x=0, font=dict(size=10, color=INK)),
                               paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                               font=dict(family=FONT, size=10, color=MUTED), hovermode="x unified")
-            f3a.update_xaxes(showgrid=False, linecolor=LINE, nticks=11, tickangle=0)
+            f3a.update_xaxes(showgrid=False, linecolor=LINE, nticks=20, tickangle=-90)
             f3a.update_yaxes(gridcolor="#E7E6E6", ticksuffix="%")
             g1_, g2_ = st.columns([1.5, 1], gap="large")
             with g1_:
@@ -3631,60 +3636,84 @@ with tab_sunum:
             if len(uf7):
                 ac7 += (f" Üretici fiyatlarında yıllık en yüksek artış {pct(uf7.max())} ile {kad(uf7.idxmax())}, "
                         f"en düşük artış {pct(uf7.min())} ile {kad(uf7.idxmin())} alt sektöründe gerçekleşmiştir.")
+                alt3_ = int((uf7 < uk.iloc[-36:].mean().reindex(uf7.index)).sum())
+                ac7 += (f" {len(uf7)} alt sektörün {alt3_} tanesinde yıllık fiyat artışı son üç yılın ortalamasının "
+                        f"altında seyretmektedir.")
             secd_yaz(ac7)
             kol7 = []
 
-            def bar7(vals: pd.Series, alt_satir: dict, renk_pos: str, renk_neg: str, imza: bool) -> go.Figure:
-                srt = vals.sort_values()
-                fb = go.Figure(go.Bar(
-                    x=srt.values, orientation="h",
-                    y=[f"{kad(c)}<br><span style='font-size:10px;color:{MUTED}'>{alt_satir.get(c, '')}</span>"
-                       for c in srt.index],
-                    marker_color=[renk_pos if v >= 0 else renk_neg for v in srt.values],
-                    text=[pct(v, sign=imza) for v in srt.values], textposition="outside",
-                    textfont=dict(size=11, color=INK), cliponaxis=False,
-                    customdata=[NADI4s.get(c, c) for c in srt.index],
-                    hovertemplate="<b>%{customdata}</b><br>%{x:.1f}%<extra></extra>"))
-                lo_, hi_ = min(srt.min(), 0), max(srt.max(), 0)
-                pad_ = (hi_ - lo_) * .3 or 1
-                fb.update_layout(height=max(220, 44 * len(srt) + 16), margin=dict(l=4, r=40, t=4, b=4),
-                                 paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-                                 font=dict(family=FONT, size=12, color=INK), bargap=.45,
-                                 hoverlabel=dict(bgcolor="#FFFFFF"))
-                fb.update_xaxes(visible=False, range=[lo_ - (pad_ * 1.6 if lo_ < 0 else pad_ * .15), hi_ + pad_])
-                fb.update_yaxes(showgrid=False, ticks="", automargin=True)
-                return fb
+            # üretim: 2022'den bu yana yıllık (yıllık ortalama endekse göre) ve son yılın yılbaşından bugüne büyümesi
+            yil7 = [y for y in range(2022, y7)]
+            byil7 = {y: {} for y in yil7}
+            for c in alt7:
+                yo_ = yil_ort(a7[c])
+                for y in yil7:
+                    if y in yo_.index and y - 1 in yo_.index and yo_[y - 1]:
+                        byil7[y][c] = (yo_[y] / yo_[y - 1] - 1) * 100
+            sira7 = list(ytd_v.sort_values(ascending=False).index)
+            ad7 = [kad(c) for c in sira7]
+            MAVI7 = ["#C9D6EE", "#9FB6E0", "#5B7FC4", NAVY]
+            KIRMIZI7 = ["#F4CCCC", "#E6A1A0", "#D46A68", RED]
+            seri7 = [(str(y), [byil7[y].get(c, np.nan) for c in sira7], MAVI7[-len(yil7):][k], KIRMIZI7[-len(yil7):][k])
+                     for k, y in enumerate(yil7)]
+            seri7.append((ytd_ad7, [ytd_v.get(c, np.nan) for c in sira7], "#E69F00", "#8B1A1A"))
+            f7a = go.Figure()
+            for ad_, v_, pos, neg in seri7:
+                f7a.add_bar(x=ad7, y=v_, name=ad_, showlegend=False,
+                            marker_color=[pos if (pd.notna(x) and x >= 0) else neg for x in v_],
+                            text=[num(x, 1) if pd.notna(x) else "" for x in v_], textposition="inside",
+                            insidetextanchor="start", textangle=-90, constraintext="none",
+                            textfont=dict(size=8, color=INK if pos in ("#C9D6EE", "#9FB6E0", "#E69F00") else "#FFFFFF"),
+                            hovertemplate="%{x}: %{y:.1f}%<extra>" + ad_ + "</extra>")
+                f7a.add_bar(x=[None], y=[None], name=ad_, marker_color=pos, showlegend=True, hoverinfo="skip")
+            f7a.update_layout(height=330, barmode="group", bargap=.2, bargroupgap=.04, showlegend=True,
+                              legend=dict(orientation="h", y=1.1, x=0, font=dict(size=10, color=INK)),
+                              margin=dict(l=4, r=8, t=30, b=8), paper_bgcolor="rgba(0,0,0,0)",
+                              plot_bgcolor="rgba(0,0,0,0)", font=dict(family=FONT, size=10, color=MUTED))
+            f7a.update_xaxes(type="category", showgrid=False, linecolor=LINE, tickfont=dict(color=INK, size=10))
+            f7a.update_yaxes(gridcolor="#E7E6E6", ticksuffix="%", zeroline=True, zerolinecolor="#A6A6A6")
+            st.markdown(f'<div class="eyebrow" style="margin:.2rem 0">Üretim, yıllık değişim (%) · '
+                        f'{yil7[0]}–{yil7[-1]} ve {ytd_ad7}</div>', unsafe_allow_html=True)
+            st.plotly_chart(f7a, width="stretch", config=CFG, key=f"sunum_s13_uretim_{sn_kod}")
+            kol7 = [("eyebrow", f"Üretim, yıllık değişim (%) · {yil7[0]}–{yil7[-1]} ve {ytd_ad7}"), ("fig", f7a)]
 
-            q1, q2 = st.columns(2, gap="large")
-            with q1:
-                st.markdown(f'<div class="eyebrow" style="margin:.2rem 0">Üretim, {ytd_ad7} · geçen yılın aynı '
-                            f'dönemine göre</div>', unsafe_allow_html=True)
-                alt_s7 = {c: ((f"satışların %{num(pay7.get(c), 0)} · " if pay7.get(c) >= .5 else "satışların %1'den azı · ")
-                              if c in pay7.index else "")
-                          + f"{AYLAR_[m7 - 1]} {pct(son_v.get(c, np.nan), sign=True)}" for c in ytd_v.index}
-                f7a = bar7(ytd_v, alt_s7, TEAL, RED, True)
-                st.plotly_chart(f7a, width="stretch", config=CFG, key=f"sunum_s7_uretim_{sn_kod}")
-                kol7.append([("eyebrow", f"Üretim, {ytd_ad7} · geçen yılın aynı dönemine göre"), ("fig", f7a)])
-            with q2:
-                if len(uf7):
-                    st.markdown(f'<div class="eyebrow" style="margin:.2rem 0">Üretici fiyatları, yıllık · '
-                                f'{ay(p_uf7)}</div>', unsafe_allow_html=True)
-                    alt_f7 = {c: f"yurt dışı satış fiyatı {pct(yd7[c])}" for c in uf7.index if c in yd7.index}
-                    f7b = bar7(uf7, alt_f7, OCHRE, TEAL, False)
-                    st.plotly_chart(f7b, width="stretch", config=CFG, key=f"sunum_s7_fiyat_{sn_kod}")
-                    kol7.append([("eyebrow", f"Üretici fiyatları, yıllık · {ay(p_uf7)}"), ("fig", f7b)])
-                else:
-                    st.caption("Bu alt sektörler için üretici fiyat endeksi yayımlanmıyor.")
+            # üretici fiyatları: son ayın yıllık değişimi (sütun) ve son 3 yılın ortalaması (yatay çizgi)
+            if len(uf7):
+                uk3 = uk.iloc[-36:].mean()
+                sira7f = list(uf7.sort_values(ascending=False).index)
+                f7b = go.Figure()
+                f7b.add_bar(x=[kad(c) for c in sira7f], y=uf7[sira7f].values, name=f"{ay(p_uf7)} (%)",
+                            marker_color=[OCHRE if v >= 0 else RED for v in uf7[sira7f].values],
+                            text=[pct(v) for v in uf7[sira7f].values], textposition="outside", cliponaxis=False,
+                            textfont=dict(size=10, color=INK), hovertemplate="%{x}: %{y:.1f}%<extra></extra>")
+                f7b.add_scatter(x=[kad(c) for c in sira7f], y=uk3.reindex(sira7f).values, mode="markers",
+                                name="Son 3 yılın ortalaması (%)",
+                                marker=dict(symbol="line-ew-open", size=34, color=NAVY, line=dict(width=3, color=NAVY)),
+                                hovertemplate="%{x}: %{y:.1f}% (son 3 yıl ort.)<extra></extra>")
+                hi7 = float(max(uf7.max(), uk3.reindex(sira7f).max()))
+                f7b.update_layout(height=300, bargap=.4, showlegend=True,
+                                  legend=dict(orientation="h", y=1.12, x=0, font=dict(size=10, color=INK)),
+                                  margin=dict(l=4, r=8, t=30, b=8), paper_bgcolor="rgba(0,0,0,0)",
+                                  plot_bgcolor="rgba(0,0,0,0)", font=dict(family=FONT, size=10, color=MUTED))
+                f7b.update_xaxes(type="category", showgrid=False, linecolor=LINE, tickfont=dict(color=INK, size=10))
+                f7b.update_yaxes(visible=False, range=[min(0, float(uf7.min())) * 1.2, hi7 * 1.18])
+                st.markdown(f'<div class="eyebrow" style="margin:.6rem 0 .2rem 0">Üretici fiyatları, yıllık değişim (%) · '
+                            f'{ay(p_uf7)}</div>', unsafe_allow_html=True)
+                st.plotly_chart(f7b, width="stretch", config=CFG, key=f"sunum_s13_fiyat_{sn_kod}")
+                kol7 += [("eyebrow", f"Üretici fiyatları, yıllık değişim (%) · {ay(p_uf7)}"), ("fig", f7b)]
+            else:
+                st.caption("Bu alt sektörler için üretici fiyat endeksi yayımlanmıyor.")
             not7 = f"Üretimde en güncel veri {ay(p7)}"
             if p_uf7 is not None:
                 not7 += f", üretici fiyatlarında {ay(p_uf7)}"
-            not7h = (f'<b>Not:</b> {not7} dönemine aittir. Üretim grafiğinde alt sektör adının altında son yıl satış '
-                     f'payı ve son ayın yıllık değişimi yer almaktadır.')
+            not7h = (f'<b>Not:</b> {not7} dönemine aittir. Üretimde yıllık değişim yıllık ortalama endekse göre, {y7} '
+                     f'değeri {ytd_ad7} ortalamasının geçen yılın aynı dönemine göre değişimidir. Üretici fiyatlarında '
+                     f'yatay çizgi, son 36 ayın yıllık değişimlerinin ortalamasıdır.')
             st.markdown(f'<div class="sub" style="margin-top:.2rem">{not7h}</div>', unsafe_allow_html=True)
             if PS is not None:
-                PS.satir(kol7)
+                PS.satir([kol7])
                 PS.not_(not7h)
-            src("TÜİK, sanayi üretim endeksi (NACE 4'lü, 2021=100), Yİ-ÜFE ve YD-ÜFE (NACE 4'lü); satış payları: "
+            src("TÜİK, sanayi üretim endeksi (NACE 4'lü, 2021=100) ve Yİ-ÜFE (NACE 4'lü); metindeki satış payları: "
                 f"TÜİK sanayi ürün istatistikleri ({sy7 if U is not None else ''})")
         slayt_ayrac()
 

@@ -797,15 +797,15 @@ def _renk_el(E, renk):
     return sf
 
 
-def _isaret_spPr(E, renk):
-    """Çizgisiz, yalnızca işaretli seri biçimi: (spPr, marker)."""
+def _isaret_spPr(E, renk, sembol="diamond", boyut=7):
+    """Çizgisiz, yalnızca işaretli seri biçimi: (spPr, marker). sembol: diamond, circle, dash (yatay çizgi) …"""
     spPr = E("c:spPr")
     ln = spPr.makeelement(qn("a:ln"), {})
     ln.append(ln.makeelement(qn("a:noFill"), {}))
     spPr.append(ln)
     marker = E("c:marker")
-    marker.append(E("c:symbol", val="diamond"))
-    marker.append(E("c:size", val=7))
+    marker.append(E("c:symbol", val=sembol))
+    marker.append(E("c:size", val=boyut))
     m = E("c:spPr")
     m.append(_renk_el(lambda t: m.makeelement(qn(t), {}), renk))
     mln = m.makeelement(qn("a:ln"), {})
@@ -815,7 +815,7 @@ def _isaret_spPr(E, renk):
     return spPr, marker
 
 
-def noktalari_ekle_dikey(ch, n_nokta, renkler):
+def noktalari_ekle_dikey(ch, n_nokta, renkler, semboller=None):
     """Çubuk grafiğindeki son n_nokta seriyi, aynı eksenleri kullanan yalnızca işaretli çizgi serisine taşır."""
     plotArea = ch._chartSpace.chart.plotArea
     bar = plotArea.find(qn("c:barChart"))
@@ -825,12 +825,13 @@ def noktalari_ekle_dikey(ch, n_nokta, renkler):
     line = E("c:lineChart")
     line.append(E("c:grouping", val="standard"))
     line.append(E("c:varyColors", val=0))
-    for ser_el, renk in zip(sers, renkler):
+    semboller = semboller or [("diamond", 7)] * len(sers)
+    for ser_el, renk, (smb, byt) in zip(sers, renkler, semboller):
         bar.remove(ser_el)
         for tag in ("c:invertIfNegative", "c:shape", "c:dLbls", "c:dPt", "c:spPr", "c:pictureOptions"):
             for el in ser_el.findall(qn(tag)):
                 ser_el.remove(el)
-        spPr, marker = _isaret_spPr(E, renk)
+        spPr, marker = _isaret_spPr(E, renk, smb, byt)
         tx = ser_el.find(qn("c:tx"))
         (tx if tx is not None else ser_el.find(qn("c:order"))).addnext(spPr)
         spPr.addnext(marker)
@@ -900,7 +901,7 @@ def noktalari_ekle_yatay(ch, n_kat, renk, eksen_araligi):
 
 
 def coklu_cizgi_grafigi(sl, x, y, w, h, kategoriler, seriler, yazi=8, son_etiket=True, veri_adi="Değer",
-                        eksen_gizli=False, rng=None, lejant=True):
+                        eksen_gizli=False, rng=None, lejant=True, dikey_etiket=False):
     """Birden çok çizgi serisi (kesikli/düz, kalınlık) — ör. KKO, 12 aylık ortalama, 10 yıllık ortalama."""
     from pptx.enum.dml import MSO_LINE_DASH_STYLE
     cd = CategoryChartData()
@@ -929,7 +930,14 @@ def coklu_cizgi_grafigi(sl, x, y, w, h, kategoriler, seriler, yazi=8, son_etiket
     va.tick_labels.number_format = '"%"0'
     va.tick_labels.number_format_is_linked = False
     ca = ch.category_axis._element
-    adim = max(len(kategoriler) // 10, 1)
+    if dikey_etiket:   # kategori (tarih) etiketleri dikey
+        txPr = ca.find(qn("c:txPr"))
+        if txPr is None:
+            ch.category_axis.tick_labels.font.size = Pt(yazi)
+            txPr = ca.find(qn("c:txPr"))
+        txPr.find(qn("a:bodyPr")).set("rot", "-5400000")
+        txPr.find(qn("a:bodyPr")).set("vert", "horz")
+    adim = max(len(kategoriler) // (20 if dikey_etiket else 10), 1)
     for tag in ("c:tickLblSkip", "c:tickMarkSkip"):
         el = ca.makeelement(qn(tag), {"val": str(adim)})
         ca.append(el)
@@ -957,7 +965,8 @@ def coklu_cizgi_grafigi(sl, x, y, w, h, kategoriler, seriler, yazi=8, son_etiket
                     for r_ in p.runs:
                         r_.font.size = Pt(yazi)
                         r_.font.color.rgb = rgb(s.get("renk", R["NAVY"]))
-                dl.position = XL_LABEL_POSITION.ABOVE
+                # serinin son değeri sağa, diğerleri üste
+                dl.position = XL_LABEL_POSITION.RIGHT if i == len(s["degerler"]) - 1 else XL_LABEL_POSITION.ABOVE
     if son_etiket:
         ser = ch.plots[0].series[0]
         v0 = [_temiz(v) for v in seriler[0]["degerler"]]
@@ -1281,13 +1290,17 @@ def _grafik_ekle(sl, fig, x, y, w, h, veri_adi=""):
             n_kat = len(kategoriler)
             yazi = 8 if n_kat <= 12 else (7 if n_kat <= 20 else 6.5)
             kk = [duz(k) for k in kat_kaynak]
-            ekler, renkler = [], []
+            ekler, renkler, semboller = [], [], []
             for t in isaretler:
+                smb_ = str(t.marker.symbol or "diamond")
+                semboller.append(("dash", 20) if smb_.startswith("line-ew") else
+                                 ("circle", 7) if smb_.startswith("circle") else ("diamond", 7))
                 eksen_v = list(t.x if yatay else t.y)
                 eksen_k = [duz(k) for k in (t.y if yatay else t.x)]
                 es = dict(zip(eksen_k, eksen_v))
                 ekler.append(dict(ad=duz(t.name or ""), degerler=[es.get(k) for k in kk]))
-                renkler.append(t.marker.color if isinstance(t.marker.color, str) else R["RED"])
+                renkler.append(t.marker.color if isinstance(t.marker.color, str) else
+                               (t.marker.line.color if t.marker.line and isinstance(t.marker.line.color, str) else R["RED"]))
             if yatay:            # dağılım serisi için kategori ortası konumları
                 ekler = ekler[:1] + [dict(ad="Konum (grafik yardımcı sütunu)", degerler=[i + .5 for i in range(n_kat)],
                                           konum=True)]
@@ -1297,7 +1310,7 @@ def _grafik_ekle(sl, fig, x, y, w, h, veri_adi=""):
             if yatay:
                 noktalari_ekle_yatay(ch, n_kat, renkler[0], ch._eksen_araligi or [0, 100])
             else:
-                noktalari_ekle_dikey(ch, len(ekler), renkler)
+                noktalari_ekle_dikey(ch, len(ekler), renkler, semboller)
             return ch
         cy, chh = y, h
         if cizgiler:  # çubuk + çizgi: çizgi üst bantta ayrı (düzenlenebilir) bir çizgi grafiği olarak
@@ -1334,7 +1347,8 @@ def _grafik_ekle(sl, fig, x, y, w, h, veri_adi=""):
             etiketler=[duz(e) for e in t.text] if "text" in (t.mode or "") and t.text is not None
             and not isinstance(t.text, str) else None)
             for t in cz], veri_adi=veri_adi, son_etiket=not any("text" in (t.mode or "") for t in cz),
-            eksen_gizli=gizli, rng=rng, lejant=lay.showlegend is not False)
+            eksen_gizli=gizli, rng=rng, lejant=lay.showlegend is not False,
+            dikey_etiket=(lay.xaxis.tickangle in (-90, 270)))
     if cizgiler:
         t = cizgiler[0]
         alan = (t.fill or "") in ("tozeroy", "tonexty")
