@@ -408,8 +408,10 @@ class Slayt:
 
     def _grup_tablo(self, b, y, h):
         ust, alt, sat = b["ust"], b["alt"], b["satirlar"]
-        n_k, n_s = len(alt), len(sat) + 2
-        h_tab = min(h, .42 + .42 + .3 * len(sat))
+        n_bas = 2 if alt else 1                       # başlık satırı sayısı
+        n_k = len(alt) if alt else sum(sp for _, sp in ust)
+        n_s = len(sat) + n_bas
+        h_tab = min(h, .42 * n_bas + .32 * len(sat))
         gf = self.sl.shapes.add_table(n_s, n_k, Inches(ML), Inches(y), Inches(W), Inches(h_tab))
         tbl = gf.table
         tblPr = tbl._tbl.tblPr
@@ -420,13 +422,15 @@ class Slayt:
             sid = tblPr.makeelement(qn("a:tableStyleId"), {})
             tblPr.append(sid)
         sid.text = "{2D5ABB26-0587-4C30-8999-92F81FD0307C}"
-        gen = [2.3] + [1.0 if (j - 1) % 4 < 2 else 1.05 for j in range(1, n_k)]
+        gen = ([2.3] + [1.0 if (j - 1) % 4 < 2 else 1.05 for j in range(1, n_k)]) if alt else \
+            ([2.9] + [1.0] * (n_k - 1))
         top = sum(gen)
         for j, g in enumerate(gen):
             tbl.columns[j].width = Inches(W * g / top)
-        tbl.rows[0].height, tbl.rows[1].height = Inches(.42), Inches(.42)
-        for i in range(2, n_s):
-            tbl.rows[i].height = Inches((h_tab - .84) / len(sat))
+        for i in range(n_bas):
+            tbl.rows[i].height = Inches(.42)
+        for i in range(n_bas, n_s):
+            tbl.rows[i].height = Inches((h_tab - .42 * n_bas) / len(sat))
 
         def hucre(c, metin, boy, renk, kalin, dolgu, hiza, html=True):
             c.margin_left = c.margin_right = Inches(.04)
@@ -448,12 +452,18 @@ class Slayt:
                 c.merge(tbl.cell(0, j + span - 1))
             hucre(c, metin, 9, "#FFFFFF", True, R["NAVY"], "c", html=False)
             j += span
-        for j, metin in enumerate(alt):
+        for j, metin in enumerate(alt or []):
             hucre(tbl.cell(1, j), metin, 7.5, R["INK"], True, "#E7E6E6", "c", html=False)
-        for i, s_ in enumerate(sat, start=2):
-            for j, (metin, renk, dolgu) in enumerate(s_):
-                hucre(tbl.cell(i, j), metin, 8.5, renk or R["INK"], False, dolgu or ("#F2F2F2" if j == 0 else None),
-                      "l" if j == 0 else "r", html=False)
+        for i, s_ in enumerate(sat, start=n_bas):
+            for j, hc in enumerate(s_):
+                metin, renk, dolgu = hc[:3]
+                kalin = hc[3] if len(hc) > 3 else False
+                if alt:
+                    hucre(tbl.cell(i, j), metin, 8.5, renk or R["INK"], kalin, dolgu or ("#F2F2F2" if j == 0 else None),
+                          "l" if j == 0 else "r", html=False)
+                else:   # tek başlıklı tablo (ör. büyüme tahminleri): ortalı, ilk sütun gri
+                    hucre(tbl.cell(i, j), metin, 9.5, renk or R["INK"], kalin, dolgu or ("#E7E6E6" if j == 0 else None),
+                          "c", html=False)
 
     def _karolar(self, b, y, h):
         og, n = b["ogeler"], b["sutun"]

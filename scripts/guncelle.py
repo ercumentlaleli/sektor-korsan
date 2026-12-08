@@ -248,6 +248,8 @@ def main(argv: list[str]) -> int:
         try:
             import imf
             imf.main()
+            imf.ithalat_ulke()
+            imf.weo()
             meta["imf"] = datetime.now().isoformat(timespec="minutes")
         except Exception as e:
             print("IMF HATA:", e)
