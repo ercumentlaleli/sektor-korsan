@@ -4202,39 +4202,19 @@ with tab_sunum:
               "kaynak başına dengeli seçim, en yeni üstte")
     slayt_ayrac()
 
-    # ---------------------------------------------------------- slayt 19: sektöre ilişkin riskler
-    from riskler import RISKLER
-    with st.container(key="slayt_19"):
-        slayt_baslik(19, f"Sektöre ilişkin riskler · {sn_ad}")
-        rs = RISKLER.get(sn_kod, [])
-        if not rs:
-            secd_yaz(f'{sn_ad} sektörü için risk değerlendirmesi henüz tanımlanmamıştır.')
-        else:
-            n_f = sum(1 for r in rs if r[1] == "Fırsat")
-            secd_yaz(f'Sektörün kârlılığı, dış talebi ve rekabet gücü üzerinde etkili olabilecek '
-                     f'{len(rs) - n_f} risk unsuru' + (f' ve {n_f} fırsat' if n_f else '') + ' aşağıda özetlenmiştir.')
+    # ---------------------------------------------------------- slayt 19 ve 20: içi boş 16 kutu
+    def bos_kutu_slayti(no: int) -> None:
+        with st.container(key=f"slayt_{no}"):
+            slayt_baslik(no, f"Sektöre ilişkin riskler · {sn_ad}")
             if PS is not None:
-                PS.riskler(rs)
-            ETR = {"Fırsat": ("#E3EFE9", "#2E6B4F")}
-            kart_h = []
-            for i, (bas, etk, mtn) in enumerate(rs, start=1):
-                bg, fg = ETR.get(etk, (PALE, NAVY))
-                kart_bg = "#F3F8F5" if etk == "Fırsat" else CARD
-                kart_h.append(
-                    f'<div style="background:{kart_bg};border-radius:8px;padding:.55rem .65rem;height:100%;'
-                    f'box-sizing:border-box">'
-                    f'<div style="display:flex;justify-content:space-between;align-items:center;gap:.4rem">'
-                    f'<span style="font-weight:700;font-size:.8rem;color:{INK}">'
-                    f'<span style="color:{RED if etk != "Fırsat" else fg}">{i:02d}</span> {bas}</span>'
-                    f'<span style="background:{bg};color:{fg};font-weight:700;font-size:.58rem;padding:.05rem .35rem;'
-                    f'border-radius:3px;white-space:nowrap;text-transform:uppercase">{etk}</span></div>'
-                    f'<div style="font-size:.72rem;line-height:1.38;color:{INK};margin-top:.3rem">{mtn}</div></div>')
-            st.markdown(f'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem">'
-                        + "".join(kart_h) + '</div>', unsafe_allow_html=True)
-            src("Sektör değerlendirmesi · konkordato: 2025 yılında verilen geçici mühlet kararları · ESPR: AB Sürdürülebilir "
-                "Ürünler İçin Eko-Tasarım Tüzüğü · PEM: Pan-Avrupa-Akdeniz menşe kümülasyonu · SKDM: AB Sınırda Karbon "
-                "Düzenleme Mekanizması")
-    slayt_ayrac()
+                PS.bos_kutular(16, 4)
+            st.markdown('<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem">'
+                        + "".join(f'<div style="background:{CARD};border-radius:8px;height:120px"></div>'
+                                  for _ in range(16)) + '</div>', unsafe_allow_html=True)
+        slayt_ayrac()
+
+    bos_kutu_slayti(19)
+    bos_kutu_slayti(20)
 
     # ---------------------------------------------------------- ek slaytlar
     st.markdown('<div class="ek-baslik">Ek slaytlar</div>', unsafe_allow_html=True)
@@ -4242,8 +4222,8 @@ with tab_sunum:
         PS.ara_baslik("Ek slaytlar")
     slayt_ayrac()
 
-    # ---------------------------------------------------------- slayt 20: sektör haritası, yılbaşından bugüne
-    with st.container(key="slayt_20"):
+    # ---------------------------------------------------------- slayt 21: sektör haritası, yılbaşından bugüne
+    with st.container(key="slayt_21"):
         ytd_yil, ytd_ay = int(sue.dropna().index[-1].year), int(sue.dropna().index[-1].month)
         ytd_ad = f"Ocak–{AYLAR_[ytd_ay - 1]} {ytd_yil}" if ytd_ay > 1 else f"Ocak {ytd_yil}"
 
@@ -4257,7 +4237,7 @@ with tab_sunum:
             return (cur.mean() / prev.mean() - 1) * 100
 
         pz_yil = PAZAR_YILI
-        slayt_baslik(20, "Sektör haritası")
+        slayt_baslik(21, "Sektör haritası")
         aa, bb = st.columns([3, 1])
         sek_kodlar = sorted([k for k in S.columns if k in ADLAR], key=lambda k: int(k[1:]))
         karolar2 = [("C", "C · toplam", "İmalat sanayii", ytd_degisim(sue))] + [
@@ -4296,9 +4276,9 @@ with tab_sunum:
             f"(TÜİK, ISIC Rev.4 dış ticaret) · kurulum ve onarımda dış ticaret olmadığından pazar = satış")
     slayt_ayrac()
 
-    # ---------------------------------------------------------- slayt 21: ücretli çalışan, ciro ve KKO, sektörlere göre
+    # ---------------------------------------------------------- slayt 22: ücretli çalışan, ciro ve KKO, sektörlere göre
     if "ucretli_calisan" in TS and "ciro" in TS:
-        with st.container(key="slayt_21"):
+        with st.container(key="slayt_22"):
             def sek_son(df: pd.DataFrame) -> pd.DataFrame:
                 d = df.drop(columns="C", errors="ignore")
                 return d[[c for c in d.columns if c in ADLAR]]
@@ -4344,7 +4324,7 @@ with tab_sunum:
             if not kk.empty:
                 ust_ += (f' Kapasite kullanım oranı {ay(kko.dropna().index[-1])} itibarıyla '
                          f'%{num(kko.dropna().iloc[-1])} olarak gerçekleşmiştir.')
-            slayt_baslik(21, "İstihdam, ciro ve kapasite kullanımı")
+            slayt_baslik(22, "İstihdam, ciro ve kapasite kullanımı")
             secd_yaz(ust_)
             kol5 = []
             g1, g2, g3 = st.columns(3, gap="medium")
@@ -4383,8 +4363,8 @@ with tab_sunum:
                 "TCMB EVDS, sektörlere göre kapasite kullanım oranı")
         slayt_ayrac()
 
-    # ---------------------------------------------------------- slayt 22: seçili sektör (slayt 1'in sektör sürümü)
-    uretim_slayti(22, sn_kod, sn_ad, bant=True)
+    # ---------------------------------------------------------- slayt 23: seçili sektör (slayt 1'in sektör sürümü)
+    uretim_slayti(23, sn_kod, sn_ad, bant=True)
     slayt_ayrac()
 
     # düzenlenebilir PPTX: dosya, düğmeye basılınca kayıttan üretilir (python-pptx; görüntü yakalama yok)

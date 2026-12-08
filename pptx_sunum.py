@@ -248,6 +248,10 @@ class Sunum:
     def riskler(self, ogeler: list[tuple], sutun: int = 4):
         return self._ekle(tur="riskler", ogeler=ogeler, sutun=sutun)
 
+    def bos_kutular(self, n: int = 16, sutun: int = 4):
+        """İçi boş, düzenlenmeye hazır kutular ızgarası."""
+        return self._ekle(tur="bos_kutular", n=n, sutun=sutun)
+
     def ara_baslik(self, metin: str):
         """Bölüm ayırıcı slayt (ör. "Ek slaytlar")."""
         self.slaytlar.append(dict(no=None, baslik=metin, bloklar=[], ara=True))
@@ -502,6 +506,14 @@ class Slayt:
                          f'<span style="color:{"#2E6B4F" if firsat else R["RED"]}">{i + 1:02d}</span> {bas}', 9,
                          R["INK"], True)
             metin_kutusu(self.sl, x + .1, yy + .45, kw - .2, kh - .5, mtn, 7.6, R["INK"], satir=1.1, html=False)
+
+    def _bos_kutular(self, b, y, h):
+        n, sut = b["n"], b["sutun"]
+        satir_n = math.ceil(n / sut)
+        ara = .1
+        kw, kh = (W - ara * (sut - 1)) / sut, (h - ara * (satir_n - 1)) / satir_n
+        for i in range(n):
+            kutu(self.sl, ML + (i % sut) * (kw + ara), y + (i // sut) * (kh + ara), kw, kh, R["CARD"], yuvarlak=.05)
 
     def _satir(self, b, y, h):
         if b.get("genislik_cm"):        # sabit genişlikler: ilk kolon sola, son kolon sağa dayalı
