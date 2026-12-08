@@ -1,27 +1,65 @@
-no,sektor,kisa,geri,ileri
-5,"Gıda, içecekler ve tütün ürünleri",Gıda,2.1,2.1
-6,"Tekstil, giyim eşyası, deri ve ilgili ürünler",Tekstil,2.2,1.9
-7,"Kereste, ağaç ürünleri ve mantar ürünleri (mobilya hariç)",Ağaç,2.1,1.5
-8,Kağıt ve kağıt ürünleri,Kağıt,2.1,2.2
-9,Basım ve kayıt hizmetleri,Basım,2.3,1.4
-10,Kok ve rafine petrol ürünleri,Kok ve petrol,1.5,3.5
-11,Kimyasallar ve kimyasal ürünler,Kimya,1.6,3.3
-12,Temel eczacılık ürünleri ve müstahzarları,Eczacılık,1.5,1.2
-13,Kauçuk ve plastik ürünler,Kauçuk ve plastik,2.1,2.2
-14,Diğer metalik olmayan mineral ürünler,Metal dışı mineral,2.1,1.9
-15,Ana metaller,Ana metaller,1.78,3.73
-16,"Fabrikasyon metal ürünler, makine ve ekipmanlar hariç",Fabrikasyon metal,2.1,1.9
-17,Bilgisayarlar ile elektronik ve optik ürünler,Elektronik,1.4,1.8
-18,Elektrikli teçhizat,Elektrikli teçhizat,1.9,1.8
-19,Başka yerde sınıflandırılmamış makine ve ekipmanlar,Makine,1.7,1.6
-20,"Motorlu kara taşıtları, treyler (römork) ve yarı treyler",Motorlu taşıtlar,1.9,1.5
-21,Diğer ulaşım araçları,Diğer ulaşım,1.7,1.1
-22,Mobilya ve diğer mamul eşyalar,Mobilya,2.0,1.2
-23,Makine ve ekipmanların kurulumu ve onarımı,Kurulum ve onarım,1.9,1.2
-24,"Elektrik, gaz, buhar ve iklimlendirme",Enerji,2.9,6.0
-25,Doğal su; suyun arıtılması ve temini hizmetleri,Su,1.9,1.0
-26,"Kanalizasyon hizmetleri, kanalizasyon çamuru; atık toplama, işleme ve bertaraf",Atık,1.5,1.6
-27,İnşaat ve inşaat işleri,İnşaat,2.3,1.6
-28,Toptan ve perakende ticaret ile motorlu kara taşıtlarının onarımı,Taşıt ticareti,1.6,1.3
-29,"Toptan ticaret, motorlu kara taşıtları ve motosikletler hariç",Toptan ticaret,1.7,2.6
-30,"Perakende ticaret (motorlu kara taşıtları ve motosikletler hariç)",Perakende,1.5,2.2
+no,kod,sektor,kisa,geri,ileri
+1,A01,Tarım ve avcılık ürünleri ve ilgili hizmetler,Tarım ve avcılık ürünleri ve ilgili hizmetler,1.4153,2.1562
+2,A02,Orman ürünleri ve ilgili hizmetler,Orman ürünleri ve ilgili hizmetler,1.2188,1.2533
+3,A03,Balık ve diğer balıkçılık ürünleri; su ürünleri; balıkçılık için destekleyici hizmetler,Balık ve diğer balıkçılık ürünleri; su ürünleri; balıkçılık için destekleyici hizmetler,1.3536,1.021
+4,B,Madencilik ve taşocakçılığı,Madencilik ve taşocakçılığı,1.6891,1.8055
+5,C10-C12,"Gıda, içecekler ve tütün ürünleri",Gıda,2.0034,1.9609
+6,C13-C15,"Tekstil, giyim eşyası, deri ve ilgili ürünler",Tekstil,2.0126,1.8594
+7,C16,"Kereste, ağaç ürünleri ve mantar ürünleri (mobilya hariç); hasır ve örme malzemesinden (saz, saman vb.) ürünler",Ağaç,1.9622,1.4978
+8,C17,Kağıt ve kağıt ürünleri,Kağıt,1.9809,1.9309
+9,C18,Basım ve kayıt hizmetleri,Basım,1.9572,1.4596
+10,C19,Kok ve rafine petrol ürünleri,Kok ve petrol,1.2293,1.7225
+11,C20,Kimyasallar ve kimyasal ürünler,Kimya,1.5711,1.9797
+12,C21,Temel eczacılık ürünleri ve müstahzarları,Eczacılık,1.5501,1.1806
+13,C22,Kauçuk ve plastik ürünler,Kauçuk ve plastik,1.7905,1.9687
+14,C23,Diğer metalik olmayan mineral ürünleri,Metal dışı mineral,1.9672,1.9057
+15,C24,Ana metaller,Ana metaller,1.8487,2.5044
+16,C25,"Fabrikasyon metal ürünler, makine ve ekipmanlar hariç",Fabrikasyon metal,1.7575,1.9169
+17,C26,Bilgisayarlar ile elektronik ve optik ürünler,Elektronik,1.8174,1.7225
+18,C27,Elektrikli teçhizat,Elektrikli teçhizat,1.8061,1.6398
+19,C28,Başka yerde sınıflandırılmamış makine ve ekipmanlar,Makine,1.7839,1.4651
+20,C29,"Motorlu kara taşıtları, treyler (römork) ve yarı treyler (yarı römork)",Motorlu taşıtlar,1.9519,1.3802
+21,C30,Diğer ulaşım araçları,Diğer ulaşım,1.8201,1.1627
+22,C31_C32,Mobilya ve diğer mamul eşyalar,Mobilya,1.7729,1.2328
+23,C33,Makine ve ekipmanların kurulumu ve onarımı,Kurulum ve onarım,1.7466,1.3863
+24,D35,"Elektrik, gaz, buhar ve iklimlendirme",Enerji,2.3839,6.3638
+25,E36,Doğal su; suyun arıtılması ve temini hizmetleri,Doğal su; suyun arıtılması ve temini hizmetleri,1.6931,1.0284
+26,E37-E39,"Kanalizasyon hizmetleri, kanalizasyon çamuru; atığın toplanması, işlenmesi ve bertarafı; maddelerin geri kazanımı; iyileştirme hizmetleri ve diğer atık yönetimi hizmetleri","Kanalizasyon hizmetleri, kanalizasyon çamuru; atığın toplanması, işlenmesi ve bertarafı; maddelerin geri kazanımı; iyileştirme hizmetleri ve diğer atık yönetimi hizmetleri",1.677,1.4126
+27,F,İnşaatlar ve inşaat işleri,İnşaat,2.0439,1.6963
+28,G45,Toptan ve perakende ticaret ile motorlu kara taşıtlarının ve motosikletlerin onarım hizmetleri,Toptan ve perakende ticaret ile motorlu kara taşıtlarının ve motosikletlerin onarım hizmetleri,1.4365,1.7759
+29,G46,"Toptan ticaret, motorlu kara taşıtları ve motosikletler hariç","Toptan ticaret, motorlu kara taşıtları ve motosikletler hariç",1.6009,2.8622
+30,G47,Perakende ticaret (motorlu kara taşıtları ve motosikletler hariç),Perakende ticaret (motorlu kara taşıtları ve motosikletler hariç),1.4357,2.3317
+31,H49,Kara taşımacılığı ve boru hattı taşımacılığı hizmetleri,Kara taşımacılığı ve boru hattı taşımacılığı hizmetleri,1.4564,2.8346
+32,H50,Su yolu taşımacılığı hizmetleri,Su yolu taşımacılığı hizmetleri,1.7493,1.1745
+33,H51,Hava yolu taşımacılığı hizmetleri,Hava yolu taşımacılığı hizmetleri,1.9474,1.3514
+34,H52,"Depolama ve destek hizmetleri, taşımacılık için","Depolama ve destek hizmetleri, taşımacılık için",1.7551,2.5875
+35,H53,Posta ve kurye hizmetleri,Posta ve kurye hizmetleri,1.9677,1.3079
+36,I,Konaklama ve yiyecek hizmetleri,Konaklama ve yiyecek hizmetleri,1.6623,1.5799
+37,J58,Yayıncılık hizmetleri,Yayıncılık hizmetleri,1.7745,1.185
+38,J59_J60,"Sinema filmi, video ve televizyon programı yapımcılık hizmetleri, ses kaydı ve müzik yayımlama; programcılık ve yayıncılık hizmetleri","Sinema filmi, video ve televizyon programı yapımcılık hizmetleri, ses kaydı ve müzik yayımlama; programcılık ve yayıncılık hizmetleri",1.6203,1.4607
+39,J61,Telekomünikasyon hizmetleri,Telekomünikasyon hizmetleri,1.9023,1.4207
+40,J62_J63,"Bilgisayar programlama, danışmanlık ve ilgili hizmetler; bilgi hizmetleri","Bilgisayar programlama, danışmanlık ve ilgili hizmetler; bilgi hizmetleri",1.2778,1.7319
+41,K64,Finansal hizmetler (sigorta ve bireysel emeklilik hariç),Finansal hizmetler (sigorta ve bireysel emeklilik hariç),1.6271,2.6305
+42,K65,"Sigorta, reasürans ve emeklilik fonları hizmetleri, zorunlu sosyal güvenlik hariç","Sigorta, reasürans ve emeklilik fonları hizmetleri, zorunlu sosyal güvenlik hariç",1.3638,1.5501
+43,K66,Finansal hizmetler ile sigorta hizmetlerine yardımcı hizmetler,Finansal hizmetler ile sigorta hizmetlerine yardımcı hizmetler,1.896,1.1925
+44,L68B,Gayrimenkul hizmetleri,Gayrimenkul hizmetleri,1.6897,2.1893
+45,L68A,Kendi konutunda ikamet edenler için izafi kira,Kendi konutunda ikamet edenler için izafi kira,1.1692,1.0
+46,M69_M70,Hukuk ve muhasebe hizmetleri; idare merkezi hizmetleri; idari danışmanlık hizmetleri,Hukuk ve muhasebe hizmetleri; idare merkezi hizmetleri; idari danışmanlık hizmetleri,1.4591,1.842
+47,M71,Mimarlık ve mühendislik hizmetleri; teknik test ve analiz hizmetleri,Mimarlık ve mühendislik hizmetleri; teknik test ve analiz hizmetleri,1.7634,1.535
+48,M72,Bilimsel araştırma ve geliştirme hizmetleri,Bilimsel araştırma ve geliştirme hizmetleri,1.218,1.0104
+49,M73,Reklamcılık ve pazar araştırması hizmetleri,Reklamcılık ve pazar araştırması hizmetleri,2.0814,1.777
+50,M74_M75,"Diğer mesleki, bilimsel ve teknik hizmetler; veterinerlik hizmetleri","Diğer mesleki, bilimsel ve teknik hizmetler; veterinerlik hizmetleri",1.5668,1.177
+51,N77,Kiralama ve leasing hizmetleri,Kiralama ve leasing hizmetleri,1.5698,1.5276
+52,N78,İstihdam hizmetleri,İstihdam hizmetleri,1.0634,1.1829
+53,N79,"Seyahat acentesi, tur operatörü, diğer rezervasyon hizmetleri ve ilgili hizmetler","Seyahat acentesi, tur operatörü, diğer rezervasyon hizmetleri ve ilgili hizmetler",2.0871,1.4387
+54,N80-N82,"Güvenlik ve soruşturma hizmetleri; bina ve çevre düzenleme (peyzaj) hizmetleri; büro yönetimi, büro destek ve diğer iş destek hizmetleri","Güvenlik ve soruşturma hizmetleri; bina ve çevre düzenleme (peyzaj) hizmetleri; büro yönetimi, büro destek ve diğer iş destek hizmetleri",1.4712,2.1806
+55,O84,Kamu yönetimi ve savunma hizmetleri; zorunlu sosyal güvenlik hizmetleri,Kamu yönetimi ve savunma hizmetleri; zorunlu sosyal güvenlik hizmetleri,1.5417,1.5647
+56,P85,Eğitim hizmetleri,Eğitim hizmetleri,1.23,1.0788
+57,Q86,İnsan sağlığı hizmetleri,İnsan sağlığı hizmetleri,1.4777,1.106
+58,Q87_Q88,Yatılı bakım hizmetleri; barınacak yer sağlanmaksızın verilen sosyal hizmetler,Yatılı bakım hizmetleri; barınacak yer sağlanmaksızın verilen sosyal hizmetler,1.4485,1.0164
+59,R90-R92,"Yaratıcı sanatlar, gösteri sanatları ve eğlence hizmetleri; kütüphane, arşiv, müze ve diğer kültürel hizmetler; kumar ve müşterek bahis hizmetleri","Yaratıcı sanatlar, gösteri sanatları ve eğlence hizmetleri; kütüphane, arşiv, müze ve diğer kültürel hizmetler; kumar ve müşterek bahis hizmetleri",1.2925,1.1445
+60,R93,Spor hizmetleri ile eğlence ve dinlence hizmetleri,Spor hizmetleri ile eğlence ve dinlence hizmetleri,1.745,1.0818
+61,S94,Üye olunan kuruluşlar tarafından verilen hizmetler,Üye olunan kuruluşlar tarafından verilen hizmetler,1.6389,1.1479
+62,S95,"Bilgisayarların, kişisel eşyaların ve ev eşyalarının onarımına ilişkin hizmetler","Bilgisayarların, kişisel eşyaların ve ev eşyalarının onarımına ilişkin hizmetler",1.5174,1.0372
+63,S96,Diğer kişisel hizmetler,Diğer kişisel hizmetler,1.3707,1.0505
+64,T,Ev içi çalışan personelin işverenleri olarak hanehalklarının hizmetleri,Ev içi çalışan personelin işverenleri olarak hanehalklarının hizmetleri,1.0,1.0

@@ -4367,6 +4367,7 @@ with tab_sunum:
     with st.container(key="slayt_23"):
         from pathlib import Path as _P23
         io23 = pd.read_csv(_P23(__file__).parent / "data" / "girdi_cikti_2023_baglanti.csv")
+        io23 = io23[io23["no"].between(5, 23)].copy()          # imalat sanayii (C10–C33), 19 sektör
         io23["g"] = io23["geri"] / io23["geri"].mean()      # normalize geri bağlantı endeksi (ortalama = 1)
         io23["i"] = io23["ileri"] / io23["ileri"].mean()    # normalize ileri bağlantı endeksi
         GRUP23 = [("Kilit sektörler", RED, lambda r: r.g > 1 and r.i > 1),
@@ -4375,20 +4376,23 @@ with tab_sunum:
                   ("Bağlantısı zayıf", "#A6A6A6", lambda r: r.g <= 1 and r.i <= 1)]
         io23["grup"] = [next(ad for ad, _, f in GRUP23 if f(r)) for r in io23.itertuples()]
         kilit23 = io23[io23["grup"] == "Kilit sektörler"].sort_values("g", ascending=False)
-        slayt_baslik(23, "Kilit sektörler: girdi-çıktı tablolarına göre ileri ve geri bağlantılar, 2023")
+        slayt_baslik(23, "Kilit sektörler: imalat sanayiinde ileri ve geri bağlantılar, 2023")
         adlar23 = kilit23["kisa"].tolist()
-        secd_yaz(f'2023 girdi-çıktı tablolarından türetilen bağlantı katsayılarına göre hem geri hem ileri bağlantı '
-                 f'endeksi ortalamanın üzerinde olan {len(kilit23)} kilit sektör bulunmaktadır: '
-                 + ", ".join(f"<b>{a.lower() if a != 'Enerji' else 'enerji (elektrik, gaz, buhar)'}</b>" for a in adlar23[:-1])
-                 + f" ve <b>{adlar23[-1].lower()}</b>. Bu sektörlerdeki talep artışı hem girdi aldığı hem de girdi sağladığı "
-                 f'sektörlerde üretimi ortalamadan daha güçlü biçimde uyarmaktadır. Tekstil, basım ve inşaat geri '
-                 f'bağlantısı güçlü sektörler arasında yer alırken ana metaller, kok ve rafine petrol ile kimya ileri '
-                 f'bağlantısı en güçlü sektörlerdir.')
+        geri23 = io23[io23["grup"] == "Geri bağlantısı güçlü"].sort_values("g", ascending=False)["kisa"].str.lower().tolist()
+        ileri23 = io23[io23["grup"] == "İleri bağlantısı güçlü"].sort_values("i", ascending=False)["kisa"].str.lower().tolist()
+        ve_ = lambda l: (", ".join(l[:-1]) + " ve " + l[-1]) if len(l) > 1 else "".join(l)
+        secd_yaz(f'2023 yurtiçi üretim girdi-çıktı tablosundan hesaplanan bağlantı katsayılarına göre imalat sanayiinde '
+                 f'hem geri hem ileri bağlantı endeksi sektör ortalamasının üzerinde olan {len(kilit23)} kilit sektör '
+                 f'bulunmaktadır: {ve_([f"<b>{a.lower()}</b>" for a in adlar23])}. Bu sektörlerdeki talep artışı hem girdi '
+                 f'aldığı hem de girdi sağladığı sektörlerde üretimi ortalamadan daha güçlü biçimde uyarmaktadır. '
+                 + (f'{ve_(geri23).capitalize()} geri bağlantısı güçlü sektörler arasında yer alırken ' if geri23 else '')
+                 + (f'{ve_(ileri23)} ileri bağlantısı güçlü sektörlerdir.' if ileri23 else ''))
         f23 = go.Figure()
         # aynı noktaya düşen sektörler tek etikette; sıkışık noktaların etiketi sola / alta
-        KONUM23 = {"Gıda": "bottom right", "Kağıt": "top right", "Kurulum ve onarım": "middle left",
-                   "Eczacılık": "middle left", "Metal dışı mineral": "bottom center", "Tekstil": "top right",
-                   "Elektrikli teçhizat": "middle left", "Elektronik": "middle left", "Motorlu taşıtlar": "bottom center"}
+        KONUM23 = {"Gıda": "top right", "Tekstil": "bottom right", "Metal dışı mineral": "middle left",
+                   "Elektrikli teçhizat": "bottom center", "Makine": "middle left", "Kauçuk ve plastik": "middle left",
+                   "Fabrikasyon metal": "middle left", "Basım": "middle left", "Mobilya": "middle left",
+                   "Kimya": "middle left"}
         for ad, renk, _ in GRUP23:
             d_ = io23[io23["grup"] == ad].copy()
             d_["k"] = d_[["g", "i"]].round(3).astype(str).agg("|".join, axis=1)
@@ -4403,20 +4407,20 @@ with tab_sunum:
                                      customdata=d_[["geri", "ileri"]],
                                      hovertemplate="%{text}<br>geri: %{x:.2f} (katsayı %{customdata[0]})<br>"
                                                    "ileri: %{y:.2f} (katsayı %{customdata[1]})<extra></extra>"))
-        xr23, yr23 = [.65, 1.65], [.45, 3.3]
+        xr23 = [min(.6, io23["g"].min() - .05), max(1.2, io23["g"].max() + .08)]
+        yr23 = [min(.6, io23["i"].min() - .05), max(1.6, io23["i"].max() + .08)]
         for x0, y0, x1, y1 in ((1, yr23[0], 1, yr23[1]), (xr23[0], 1, xr23[1], 1)):
             f23.add_shape(type="line", x0=x0, y0=y0, x1=x1, y1=y1,
                           line=dict(color=MUTED, width=1, dash="dash"))
         f23.update_layout(height=430, margin=dict(l=4, r=4, t=4, b=4), font=dict(family=FONT, size=10.5, color=INK),
                           legend=dict(orientation="h", y=-.14, x=0), plot_bgcolor="#FFFFFF",
-                          meta=dict(xy=True, y_log=True, x_ad="Geri bağlantı endeksi (ortalama = 1)",
-                                    y_ad="İleri bağlantı endeksi (ortalama = 1, logaritmik ölçek)",
+                          meta=dict(xy=True, x_ad="Geri bağlantı endeksi (ortalama = 1)",
+                                    y_ad="İleri bağlantı endeksi (ortalama = 1)",
                                     cizgiler=[(1, yr23[0], 1, yr23[1]), (xr23[0], 1, xr23[1], 1)]),
                           hoverlabel=dict(bgcolor="#FFFFFF"))
         f23.update_xaxes(range=xr23, title="Geri bağlantı endeksi (ortalama = 1)", showgrid=False, zeroline=False,
                          tickformat=".1f", linecolor="#BFBFBF")
-        f23.update_yaxes(type="log", range=[np.log10(yr23[0]), np.log10(yr23[1])], tickvals=[.5, .75, 1, 1.5, 2, 3],
-                         title="İleri bağlantı endeksi (ortalama = 1, logaritmik ölçek)", showgrid=False, zeroline=False,
+        f23.update_yaxes(range=yr23, title="İleri bağlantı endeksi (ortalama = 1)", showgrid=False, zeroline=False,
                          tickformat=".1f", linecolor="#BFBFBF")
         tb23 = io23.sort_values(["grup", "g"], key=lambda c: c.map({a: i for i, (a, _, _) in enumerate(GRUP23)})
                                 if c.name == "grup" else -c)
@@ -4443,9 +4447,9 @@ with tab_sunum:
                        ("tablo", ["Sektör", "Geri", "Endeks", "İleri", "Endeks"], satir23,
                         ["l", "r", "r", "r", "r"], [2.2, .7, .8, .7, .8], 7, True)]],
                      [1.55, 1])
-        src("TÜİK, Girdi-Çıktı Tabloları 2023 (A64, ürün × ürün) üzerinden hesaplanan geri ve ileri bağlantı "
-            "katsayıları · endeks: sektörün katsayısı / gösterilen 26 sektörün ortalaması · kilit sektör: her iki endeks "
-            "de 1'in üzerinde")
+        src("TÜİK, Yurtiçi Üretim Girdi-Çıktı Tablosu 2023 (temel fiyatlarla, 64 ürün) · Leontief ters matrisi "
+            "L = (I − A)⁻¹: geri bağlantı = sütun toplamı, ileri bağlantı = satır toplamı (Rasmussen) · endeks: katsayı / "
+            "19 imalat sektörünün ortalaması · kilit sektör: her iki endeks de 1'in üzerinde")
     slayt_ayrac()
 
     # ---------------------------------------------------------- slayt 24: seçili sektör (slayt 1'in sektör sürümü)
