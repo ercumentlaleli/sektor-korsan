@@ -660,12 +660,20 @@ def _temiz(v):
 
 
 def cubuk_grafigi(sl, x, y, w, h, kategoriler, seriler, yatay=False, yigin=False, bosluk=.3, ters=False,
-                  rng=None, lejant=False, yazi=8.5, ekler=None, veri_adi="Değer"):
+                  rng=None, lejant=False, yazi=8.5, ekler=None, veri_adi="Değer", dikey_etiket=False):
     """seriler: [dict(ad, degerler, renkler, etiketler, etiket_boy)]. ekler: veri sayfasına eklenip sonra başka
     grafik türüne taşınacak seriler [dict(ad, degerler)] (ör. nokta serileri)."""
     ekler = ekler or []
     cd = CategoryChartData()
-    cd.categories = kategoriler
+    if kategoriler and isinstance(kategoriler[0], tuple):   # iki katmanlı eksen: (dış, iç)
+        dislar = list(dict.fromkeys(d for d, _ in kategoriler))
+        for d in dislar:
+            cat = cd.add_category(d)
+            for d2, i2 in kategoriler:
+                if d2 == d:
+                    cat.add_sub_category(i2)
+    else:
+        cd.categories = kategoriler
     for s in seriler + ekler:
         cd.add_series(s.get("ad") or veri_adi or "Değer", [_temiz(v) for v in s["degerler"]])
     if yatay:
@@ -705,6 +713,12 @@ def cubuk_grafigi(sl, x, y, w, h, kategoriler, seriler, yatay=False, yigin=False
         rng = [alt_, ust_]
     _aralik(ch, rng)
     ch._eksen_araligi = rng
+    if dikey_etiket:   # kategori etiketleri dikey (iki katmanlı eksende iç katman: yıllar)
+        ca = ch.category_axis._element
+        ch.category_axis.tick_labels.font.size = Pt(yazi)
+        txPr = ca.find(qn("c:txPr"))
+        txPr.find(qn("a:bodyPr")).set("rot", "-5400000")
+        txPr.find(qn("a:bodyPr")).set("vert", "horz")
     for s, ser in zip(seriler, pl.series):
         ser.invert_if_negative = False
         rk = s.get("renkler") or [None] * len(s["degerler"])
@@ -1245,6 +1259,18 @@ def _grafik_ekle(sl, fig, x, y, w, h, veri_adi=""):
     cizgiler = [t for t in izler if t.type == "scatter" and "lines" in (t.mode or "lines")]
     isaretler = [t for t in izler if t.type == "scatter" and (t.mode or "") == "markers"]
     yazilar = [t for t in izler if t.type == "scatter" and (t.mode or "") == "text"]
+    if cubuk and (cubuk[0].orientation or "v") != "h" and cubuk[0].x is not None and len(cubuk[0].x) == 2 \
+            and isinstance(cubuk[0].x[0], (list, tuple)):     # iki katmanlı kategori ekseni (multicategory)
+        t = cubuk[0]
+        kat2 = [(duz(d), duz(i)) for d, i in zip(t.x[0], t.x[1])]
+        etk = [duz(e) if e is not None else "" for e in (list(t.text) if t.text is not None and not
+                                                          isinstance(t.text, str) else [""] * len(kat2))]
+        yaz_r = t.textfont.color if t.textfont and isinstance(t.textfont.color, str) else R["INK"]
+        seri = dict(ad=duz(t.name or "") or veri_adi, degerler=list(t.y), renkler=_renkler(t.marker.color, len(kat2)),
+                    etiketler=etk, etiket_boy=_yazi_boyu(t), etiket_renk=yaz_r,
+                    dondur=(t.textposition == "inside" and t.textangle in (-90, 270)))
+        return cubuk_grafigi(sl, x, y, w, h, kat2, [seri], False, False, float(lay.bargap or .2), False, None, False,
+                             7, veri_adi=veri_adi, dikey_etiket=(lay.xaxis.tickangle in (-90, 270)))
     if cubuk:
         yatay = (cubuk[0].orientation or "v") == "h"
         kat_kaynak = cubuk[0].y if yatay else cubuk[0].x

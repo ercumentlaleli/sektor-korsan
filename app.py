@@ -3661,22 +3661,29 @@ with tab_sunum:
             kisa7 = [f"{str(y)[2:]}" for y in yil7] + [f"{str(y7)[2:]}*"]
             seri7 = [(str(y), [byil7[y].get(c, np.nan) for c in sira7]) for y in yil7]
             seri7.append((ytd_ad7, [ytd_v.get(c, np.nan) for c in sira7]))
-            f7a = go.Figure()
-            for k, (ad_, v_) in enumerate(seri7):
-                rk_ = [mix("#FFFFFF", renk7[c], float(ton7[k])) for c in sira7]
-                f7a.add_bar(x=ad7, y=v_, name=ad_, showlegend=False, marker_color=rk_,
-                            text=[f"{kisa7[k]}: {num(x, 1)}" if pd.notna(x) else "" for x in v_], textposition="inside",
-                            insidetextanchor="start", textangle=-90, constraintext="none",
-                            textfont=dict(size=8, color=INK if ton7[k] < .6 else "#FFFFFF"),
-                            hovertemplate="%{x}: %{y:.1f}%<extra>" + ad_ + "</extra>")
-            f7a.update_layout(height=330, barmode="group", bargap=.2, bargroupgap=.04, showlegend=False,
+            # iki katmanlı x ekseni: alt sektör (dış) × yıl (iç, dikey yazılı); tek seri, her sütun kendi renginde
+            yil_et7 = [str(y) for y in yil7] + [f"{y7}*"]
+            dis7, ic7, v7, rk7, yz7 = [], [], [], [], []
+            for i_, c in enumerate(sira7):
+                for k, (ad_, v_) in enumerate(seri7):
+                    dis7.append(ad7[i_])
+                    ic7.append(yil_et7[k])
+                    v7.append(v_[i_])
+                    rk7.append(mix("#FFFFFF", renk7[c], float(ton7[k])))
+                    yz7.append(INK if ton7[k] < .6 else "#FFFFFF")
+            f7a = go.Figure(go.Bar(x=[dis7, ic7], y=v7, marker_color=rk7, showlegend=False, name="Üretim, yıllık değişim (%)",
+                                   text=[num(x, 1) if pd.notna(x) else "" for x in v7], textposition="inside",
+                                   insidetextanchor="start", textangle=-90, constraintext="none",
+                                   textfont=dict(size=8, color=yz7),
+                                   hovertemplate="%{x}: %{y:.1f}%<extra></extra>"))
+            f7a.update_layout(height=400, bargap=.12, showlegend=False,
                               legend=dict(orientation="h", y=1.1, x=0, font=dict(size=10, color=INK)),
-                              margin=dict(l=4, r=8, t=30, b=8), paper_bgcolor="rgba(0,0,0,0)",
+                              margin=dict(l=4, r=8, t=30, b=80), paper_bgcolor="rgba(0,0,0,0)",
                               plot_bgcolor="rgba(0,0,0,0)", font=dict(family=FONT, size=10, color=MUTED))
-            f7a.update_xaxes(type="category", showgrid=False, linecolor=LINE, tickfont=dict(color=INK, size=10))
+            f7a.update_xaxes(type="multicategory", showgrid=False, linecolor=LINE, tickfont=dict(color=INK, size=9),
+                             tickangle=-90, showdividers=True, dividercolor=LINE)
             f7a.update_yaxes(gridcolor="#E7E6E6", ticksuffix="%", zeroline=True, zerolinecolor="#A6A6A6")
-            sira_ac7 = (f"Her alt sektörde sütunlar soldan sağa {', '.join(donem7)}; renk tonu açıktan koyuya "
-                        f"(etiketlerde yıl, *: {ytd_ad7})")
+            sira_ac7 = f"Her alt sektörde yıllar eksende; renk tonu açıktan koyuya (*: {ytd_ad7})"
             st.markdown(f'<div class="eyebrow" style="margin:.2rem 0">Üretim, yıllık değişim (%) · '
                         f'{yil7[0]}–{yil7[-1]} ve {ytd_ad7}</div><div class="sub" style="font-size:.72rem">{sira_ac7}'
                         f'</div>', unsafe_allow_html=True)
@@ -3690,7 +3697,7 @@ with tab_sunum:
                 sira7f = list(uf7.sort_values(ascending=False).index)
                 f7b = go.Figure()
                 f7b.add_bar(x=[kad(c) for c in sira7f], y=uf7[sira7f].values, name=f"{ay(p_uf7)} (%)",
-                            marker_color=[mix("#FFFFFF", renk7.get(c, OCHRE), .6) for c in sira7f],
+                            marker_color=OCHRE,
                             text=[pct(v) for v in uf7[sira7f].values], textposition="outside", cliponaxis=False,
                             textfont=dict(size=10, color=INK), hovertemplate="%{x}: %{y:.1f}%<extra></extra>")
                 f7b.add_scatter(x=[kad(c) for c in sira7f], y=uk3.reindex(sira7f).values, mode="markers",
