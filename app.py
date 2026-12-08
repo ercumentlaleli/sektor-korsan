@@ -2514,11 +2514,11 @@ with tab_sunum:
         s_kod = "C"
     ss_ad = "İmalat sanayii" if s_kod == "C" else ADLAR[s_kod][1]
 
-    # Sektör seçimi: 6. ve sonraki slaytlar bu sektörün verisini gösterir. Seçim kutusu sunuma girmez
+    # Sektör seçimi: 11–20. slaytlar ve 23. ek slayt bu sektörün verisini gösterir. Seçim kutusu sunuma girmez
     # (PPTX ilk slaytın '.eyebrow' satırından başlar; bkz. sunum_js.py).
     sek_ops = sorted([k for k in S.columns if k in ADLAR and S[k].notna().any()], key=lambda k: int(k[1:]))
     sc_, _ = st.columns([1.3, 3])
-    sn_kod = sc_.selectbox("Sektör (6. ve sonraki slaytlar)", sek_ops,
+    sn_kod = sc_.selectbox("Sektör", sek_ops,
                            index=sek_ops.index("C13") if "C13" in sek_ops else 0, key="sunum_sektor",
                            format_func=lambda k: f"{k} · {ADLAR[k][1]}")
     sn_ad = ADLAR[sn_kod][1]
