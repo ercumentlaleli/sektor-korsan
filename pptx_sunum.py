@@ -264,10 +264,13 @@ class Sunum:
         return self._ekle(tur="kaynak", metin=metin)
 
     # --- üretim
-    def olustur(self) -> bytes:
+    def olustur(self, veri_dosyasi: str | None = None):
+        """PPTX baytları. veri_dosyasi verilirse grafikler gömülü Excel yerine bu ada sahip (sunumla aynı klasördeki)
+        Excel dosyasına bağlanır ve (pptx_baytları, xlsx_baytları) döner: her slaytın verisi ayrı bir sayfadadır."""
         prs = Presentation()
         prs.slide_width, prs.slide_height = Inches(SW), Inches(SH)
         bos = prs.slide_layouts[6]
+        bag = VeriKitabi(veri_dosyasi) if veri_dosyasi else None
         for s in self.slaytlar:
             sl = prs.slides.add_slide(bos)
             if s.get("ara"):
@@ -276,9 +279,161 @@ class Sunum:
                              html=False)
                 continue
             Slayt(sl, s).ciz()
+            if bag is not None:
+                bag.slayt(sl, s)
         b = io.BytesIO()
         prs.save(b)
+        if bag is None:
+            return b.getvalue()
+        return b.getvalue(), bag.kaydet()
+
+    def olustur_paket(self, ad: str) -> bytes:
+        """Sunum ve bağlı veri kitabı tek ZIP içinde (ikisi aynı klasöre çıkarılınca bağlantı çalışır)."""
+        import zipfile
+        xlsx_ad = f"{ad}_veri.xlsx"
+        pptx_b, xlsx_b = self.olustur(xlsx_ad)
+        z = io.BytesIO()
+        with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr(f"{ad}.pptx", pptx_b)
+            zf.writestr(xlsx_ad, xlsx_b)
+            zf.writestr("BENIOKU.txt", BENIOKU.format(pptx=f"{ad}.pptx", xlsx=xlsx_ad))
+        return z.getvalue()
+
+
+BENIOKU = """Sunum ve veri dosyası
+=====================
+
+{pptx}: düzenlenebilir sunum.
+{xlsx}: sunumdaki grafiklerin ve tabloların verileri; her slayt ayrı bir sayfada ("Slayt 1", "Slayt 2" ...).
+
+Sunumdaki grafikler bu Excel dosyasına bağlıdır:
+1. İki dosyayı aynı klasöre çıkarın (ZIP'in içinden açmayın).
+2. Excel dosyasında bir grafiğin verisini değiştirip kaydedin.
+3. Sunumu açın; PowerPoint bağlantıları güncellemeyi sorduğunda "Bağlantıları Güncelleştir"i seçin.
+   Sunum açıkken güncellemek için grafiğe sağ tıklayıp "Verileri Yenile"yi (Grafik Tasarımı > Verileri Yenile) seçin.
+
+Not: Bağlantı grafikler içindir; tablolar ve metinler Excel'deki değişiklikle kendiliğinden değişmez.
+Dosyaların adını değiştirirseniz veya farklı klasörlere taşırsanız bağlantıyı PowerPoint'te
+Dosya > Bilgi > Dosya bağlantılarını düzenle bölümünden yeniden kurabilirsiniz.
+"""
+
+
+class VeriKitabi:
+    """Slaytlardaki grafiklerin gömülü Excel verisini tek bir kitapta (slayt başına bir sayfa) toplar ve grafikleri
+    bu kitaba bağlar: gömülü veri ilişkisi kaldırılır, yerine dış (bağlı) dosya ilişkisi ve kaydırılmış hücre
+    başvuruları yazılır. PowerPoint önbellekteki değerleri gösterir; bağlantı güncellenince kitaptan okur."""
+
+    RT_OLE = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/oleObject"
+    RT_PAKET = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/package"
+
+    def __init__(self, dosya: str):
+        from openpyxl import Workbook
+        self.dosya = dosya
+        self.kitap = Workbook()
+        self.kitap.remove(self.kitap.active)
+
+    def slayt(self, sl, kayit: dict):
+        from openpyxl import load_workbook
+        from openpyxl.styles import Font
+        sayfa_ad = f"Slayt {kayit['no']}"
+        ws = None
+        satir = 1
+        g_no = t_no = 0
+        for sh in sl.shapes:
+            if getattr(sh, "has_chart", False) and sh.has_chart:
+                ch = sh.chart
+                xp = ch.part.chart_workbook.xlsx_part
+                if xp is None:
+                    continue
+                kaynak = load_workbook(io.BytesIO(xp.blob)).worksheets[0]
+                if ws is None:
+                    ws = self._sayfa(sayfa_ad, kayit)
+                    satir = 3
+                g_no += 1
+                veri_adi = next((kaynak.cell(r, 2).value for r in range(1, kaynak.max_row + 1)
+                                 if kaynak.cell(r, 1).value == "Veri"), "") or ""
+                ws.cell(satir, 1, f"Grafik {g_no}" + (f": {veri_adi}" if veri_adi else "")).font = Font(bold=True)
+                ofs = satir   # kaynak satır r → hedef satır r + ofs
+                for row in kaynak.iter_rows():
+                    for c in row:
+                        if c.value is None:
+                            continue
+                        h = ws.cell(c.row + ofs, c.column, c.value)
+                        h.number_format = c.number_format
+                self._bagla(ch, sayfa_ad, ofs)
+                satir = kaynak.max_row + ofs + 2
+            elif getattr(sh, "has_table", False) and sh.has_table:
+                if ws is None:
+                    ws = self._sayfa(sayfa_ad, kayit)
+                    satir = 3
+                t_no += 1
+                ws.cell(satir, 1, f"Tablo {t_no}").font = Font(bold=True)
+                tb = sh.table
+                for i, rw in enumerate(tb.rows):
+                    for j, c in enumerate(rw.cells):
+                        if c.is_spanned:
+                            continue
+                        v = c.text_frame.text.strip()
+                        h = ws.cell(satir + 1 + i, 1 + j, _sayiya(v))
+                        if i == 0:
+                            h.font = Font(bold=True)
+                satir += len(tb.rows) + 2
+        if ws is not None:
+            ws.column_dimensions["A"].width = 34
+            for col in "BCDEFGHIJKL":
+                ws.column_dimensions[col].width = 14
+
+    def _sayfa(self, ad, kayit):
+        from openpyxl.styles import Font
+        ws = self.kitap.create_sheet(ad[:31])
+        ws.cell(1, 1, f"{kayit['no']}. slayt: {kayit['baslik']}").font = Font(bold=True, size=12)
+        return ws
+
+    def _bagla(self, ch, sayfa_ad, ofs):
+        cs = ch._chartSpace
+        part = ch.part
+        # c:f başvuruları: Sheet1!$A$2:$B$9 → 'Slayt 3'!$A$12:$B$19
+        def kaydir(m):
+            kol1, sat1, kol2, sat2 = m.group(1), int(m.group(2)), m.group(3), m.group(4)
+            r = f"'{sayfa_ad}'!${kol1}${sat1 + ofs}"
+            if kol2:
+                r += f":${kol2}${int(sat2) + ofs}"
+            return r
+        for f in cs.iter(qn("c:f")):
+            if f.text:
+                f.text = re.sub(r"(?:'[^']*'|[A-Za-z0-9_]+)!\$?([A-Z]+)\$?(\d+)(?::\$?([A-Z]+)\$?(\d+))?", kaydir, f.text)
+        # gömülü kitap ilişkisi → dış dosya bağlantısı
+        ed = cs.find(qn("c:externalData"))
+        if ed is None:
+            return
+        eski = ed.get(qn("r:id"))
+        if eski in part.rels.keys():
+            part.rels.pop(eski)
+        yeni = part.rels.get_or_add_ext_rel(self.RT_OLE, self.dosya)
+        ed.set(qn("r:id"), yeni)
+        au = ed.find(qn("c:autoUpdate"))
+        if au is None:
+            au = ed.makeelement(qn("c:autoUpdate"), {})
+            ed.append(au)
+        au.set("val", "1")
+
+    def kaydet(self) -> bytes:
+        if not self.kitap.sheetnames:
+            self.kitap.create_sheet("Veri")
+        b = io.BytesIO()
+        self.kitap.save(b)
         return b.getvalue()
+
+
+def _sayiya(v: str):
+    """Tablo hücresindeki Türkçe biçimli sayıyı (1.234,5 · %12,3 · -4,1) sayıya çevirir; olmazsa metni döndürür."""
+    t = v.replace("%", "").replace("\u2212", "-").strip()
+    if re.fullmatch(r"[+-]?\d{1,3}(\.\d{3})*(,\d+)?|[+-]?\d+(,\d+)?", t):
+        try:
+            return float(t.replace(".", "").replace(",", "."))
+        except ValueError:
+            return v
+    return v
 
 
 SABIT = {"altbaslik": .34, "kaynak": None, "not": None}

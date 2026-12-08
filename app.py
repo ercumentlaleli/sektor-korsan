@@ -4461,6 +4461,8 @@ with tab_sunum:
     _dosya = re.sub(r"[^A-Za-z0-9]+", "_", trk(f"sunum {sn_ad}").translate(str.maketrans("çğıöşü", "cgiosu"))).strip("_")
     with _ust_s:
         _, _dg = st.columns([3, 1.3])
-        _dg.download_button("⬇ Sunumu indir (PPTX, düzenlenebilir)", data=_ps.olustur, file_name=f"{_dosya}.pptx",
-                            mime="application/vnd.openxmlformats-officedocument.presentationml.presentation",
-                            key="sunum_pptx_indir", width="stretch")
+        _dg.download_button("⬇ Sunumu indir (PPTX + Excel)", data=lambda: _ps.olustur_paket(_dosya),
+                            file_name=f"{_dosya}.zip", mime="application/zip", key="sunum_pptx_indir",
+                            width="stretch",
+                            help="ZIP: düzenlenebilir sunum ve her slaytın verisinin ayrı sayfada olduğu Excel dosyası. "
+                                 "Sunumdaki grafikler bu Excel dosyasına bağlıdır; iki dosyayı aynı klasöre çıkarın.")
