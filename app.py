@@ -4078,16 +4078,18 @@ with tab_sunum:
                         th = (f'<th style="text-align:{{a}};font-size:.68rem;color:{MUTED};font-weight:700;border:none;'
                               f'padding:.2rem .25rem;border-bottom:1.5px solid {LINE};line-height:1.2;vertical-align:bottom">{{t}}</th>')
                         tb = ("<table class='iltab' style='width:100%;border-collapse:collapse;border:none;margin:0'><tr>"
-                              + th.format(a="left", t="İl") + th.format(a="right", t="Firma")
+                              + th.format(a="right", t="No") + th.format(a="left", t="İl")
                               + th.format(a="right", t="Üretimden<br>satışlar") + th.format(a="right", t="Pay")
+                              + th.format(a="right", t="Firma<br>sayısı")
                               + th.format(a="right", t="Firma başına<br>üretim") + "</tr>")
                         td = (f'padding:.28rem .25rem;border:none;border-bottom:1px solid {LINE};font-size:.78rem;'
                               f'white-space:nowrap')
-                        for k, r in il12.head(10).iterrows():
-                            tb += (f"<tr><td style='{td}'>{k}</td>"
-                                   f"<td style='{td};text-align:right'>{int(r['firma'])}</td>"
+                        for i_, (k, r) in enumerate(il12.head(10).iterrows(), start=1):
+                            tb += (f"<tr><td style='{td};text-align:right;color:{MUTED};font-weight:600'>{i_}</td>"
+                                   f"<td style='{td}'>{k}</td>"
                                    f"<td style='{td};text-align:right;font-weight:600'>{tl_buyuk(r['satis'])}</td>"
                                    f"<td style='{td};text-align:right;color:{MUTED}'>{pct(ipay12[k])}</td>"
+                                   f"<td style='{td};text-align:right'>{int(r['firma'])}</td>"
                                    f"<td style='{td};text-align:right;font-weight:600;color:{NAVY}'>{tl_buyuk(r['fbu'])}</td></tr>")
                         st.markdown(tb + "</table>", unsafe_allow_html=True)
                     with h3:
@@ -4099,14 +4101,14 @@ with tab_sunum:
                         if fm2 is not None:
                             st.plotly_chart(fm2, width="stretch", config=CFG, key=f"sunum_s12_h2_{sn_kod}")
                     if PS is not None:
-                        satir12 = [[k, str(int(r["firma"])), f"<b>{tl_buyuk(r['satis'])}</b>", pct(ipay12[k]),
-                                    f'<b><span style="color:{NAVY}">{tl_buyuk(r["fbu"])}</span></b>']
-                                   for k, r in il12.head(10).iterrows()]
+                        satir12 = [[f"<b>{i_}</b>", k, f"<b>{tl_buyuk(r['satis'])}</b>", pct(ipay12[k]),
+                                    str(int(r["firma"])), f'<b><span style="color:{NAVY}">{tl_buyuk(r["fbu"])}</span></b>']
+                                   for i_, (k, r) in enumerate(il12.head(10).iterrows(), start=1)]
                         PS.satir([[("eyebrow", "Üretimden satışlar"),
                                    ("harita", "tr", il12["satis"].to_dict(), tl_buyuk, 8)],
                                   [("eyebrow", "İlk 10 il"),
-                                   ("tablo", ["İl", "Firma", "Üretimden satışlar", "Pay", "Firma başına üretim"], satir12,
-                                    ["l", "r", "r", "r", "r"], [1.5, .7, 1.3, .8, 1.3])],
+                                   ("tablo", ["No", "İl", "Üretimden satışlar", "Pay", "Firma sayısı", "Firma başına üretim"],
+                                    satir12, ["r", "l", "r", "r", "r", "r"], [.4, 1.5, 1.3, .8, .8, 1.3])],
                                   [("eyebrow", "Firma sayısı"),
                                    ("harita", "tr", il12["firma"].astype(float).to_dict(), lambda v: f"{int(v)} firma", 8)]],
                                  [1, 1.25, 1])
