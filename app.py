@@ -2485,6 +2485,12 @@ def uretim_slayti(no: int, kod: str, ad: str, bant: bool = False, siralama: bool
 
 with tab_sunum:
     _ust_s = sunum_basla("sunum")
+    # Streamlit Cloud uygulama dosyası değişince app.py'yi yeniden çalıştırır ama içe aktarılmış yardımcı modülleri
+    # bellekteki eski haliyle tutabilir; sunum modülleri her çalıştırmada güncel dosyadan yeniden yüklenir.
+    import importlib as _il
+    import bolgeler as _m1, pptx_sunum as _m2, riskler as _m3, ulkeler as _m4
+    for _m in (_m1, _m2, _m3, _m4):
+        _il.reload(_m)
     from pptx_sunum import Sunum as _Sunum
     PS = _Sunum()   # bu sekmedeki slaytlar çizilirken düzenlenebilir PPTX için kaydedilir
     s_kod = st.session_state.get("atlas_sektor", "C")
