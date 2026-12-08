@@ -709,7 +709,9 @@ def cubuk_grafigi(sl, x, y, w, h, kategoriler, seriler, yatay=False, yigin=False
         ser.invert_if_negative = False
         rk = s.get("renkler") or [None] * len(s["degerler"])
         tek = len(set(rk)) == 1 and rk[0]
-        sik = max(set(r_ for r_ in rk if r_), key=rk.count) if any(rk) else None
+        pozitif = [r_ for r_, v in zip(rk, s["degerler"]) if r_ and v is not None and not
+                   (isinstance(v, float) and math.isnan(v)) and float(v) >= 0]
+        sik = (pozitif[0] if pozitif else max(set(r_ for r_ in rk if r_), key=rk.count)) if any(rk) else None
         if tek or sik:   # seri rengi (lejant da bunu gösterir); noktalar ayrıca boyanır
             ser.format.fill.solid()
             ser.format.fill.fore_color.rgb = rgb(tek or sik)
@@ -897,7 +899,8 @@ def noktalari_ekle_yatay(ch, n_kat, renk, eksen_araligi):
     ax_x.addnext(ax_y)
 
 
-def coklu_cizgi_grafigi(sl, x, y, w, h, kategoriler, seriler, yazi=8, son_etiket=True, veri_adi="Değer"):
+def coklu_cizgi_grafigi(sl, x, y, w, h, kategoriler, seriler, yazi=8, son_etiket=True, veri_adi="Değer",
+                        eksen_gizli=False, rng=None, lejant=True):
     """Birden çok çizgi serisi (kesikli/düz, kalınlık) — ör. KKO, 12 aylık ortalama, 10 yıllık ortalama."""
     from pptx.enum.dml import MSO_LINE_DASH_STYLE
     cd = CategoryChartData()
@@ -906,17 +909,22 @@ def coklu_cizgi_grafigi(sl, x, y, w, h, kategoriler, seriler, yazi=8, son_etiket
         cd.add_series(s.get("ad") or veri_adi, [_temiz(v) for v in s["degerler"]])
     gf = sl.shapes.add_chart(XL_CHART_TYPE.LINE, Inches(x), Inches(y), Inches(w), Inches(h), cd)
     ch = gf.chart
-    ch.has_legend = True
-    ch.legend.position = XL_LEGEND_POSITION.TOP
-    ch.legend.include_in_layout = False
-    ch.legend.font.size = Pt(yazi)
-    _ortak_eksen(ch, yazi, False, alt_etiket=False)
+    ch.has_legend = lejant
+    if lejant:
+        ch.legend.position = XL_LEGEND_POSITION.TOP
+        ch.legend.include_in_layout = False
+        ch.legend.font.size = Pt(yazi)
+    _ortak_eksen(ch, yazi, eksen_gizli, alt_etiket=eksen_gizli)
     tum = [_temiz(v) for s in seriler for v in s["degerler"]]
     tum = [v for v in tum if v is not None]
     va = ch.value_axis
-    va.minimum_scale, va.maximum_scale = math.floor(min(tum) - 2), math.ceil(max(tum) + 2)
-    va.has_major_gridlines = True
-    va.major_gridlines.format.line.color.rgb = rgb("#E7E6E6")
+    if rng:
+        va.minimum_scale, va.maximum_scale = float(rng[0]), float(rng[1])
+    else:
+        va.minimum_scale, va.maximum_scale = math.floor(min(tum) - 2), math.ceil(max(tum) + 2)
+    va.has_major_gridlines = not eksen_gizli
+    if not eksen_gizli:
+        va.major_gridlines.format.line.color.rgb = rgb("#E7E6E6")
     va.tick_labels.font.size = Pt(yazi)
     va.tick_labels.number_format = '"%"0'
     va.tick_labels.number_format_is_linked = False
@@ -926,12 +934,14 @@ def coklu_cizgi_grafigi(sl, x, y, w, h, kategoriler, seriler, yazi=8, son_etiket
         el = ca.makeelement(qn(tag), {"val": str(adim)})
         ca.append(el)
     for s, ser in zip(seriler, ch.plots[0].series):
-        ser.smooth = False
+        ser.smooth = bool(s.get("yumusak"))
         ser.marker.style = XL_MARKER_STYLE.NONE
         ser.format.line.color.rgb = rgb(s.get("renk", R["NAVY"]))
         ser.format.line.width = Pt(s.get("kalinlik", 1.75))
         if s.get("kesik"):
             ser.format.line.dash_style = MSO_LINE_DASH_STYLE.DASH
+        if s.get("cizgisiz"):       # yalnızca nokta (ör. 2026 dönem ve son ay değerleri)
+            ser.format.line.fill.background()
         if s.get("isaret"):
             ser.marker.style = XL_MARKER_STYLE.CIRCLE
             ser.marker.size = 5
@@ -1219,7 +1229,10 @@ def _grafik_ekle(sl, fig, x, y, w, h, veri_adi=""):
         t = pastalar[0]
         rk = list(t.marker.colors) if t.marker and t.marker.colors is not None else [None] * len(t.labels)
         return pasta_grafigi(sl, x, y, w, h, [duz(k) for k in t.labels], list(t.values), rk, ad=veri_adi or "Değer")
-    cubuk = [t for t in izler if t.type == "bar"]
+    def _dolu(t):
+        v = t.x if (t.orientation or "v") == "h" else t.y
+        return v is not None and any(e is not None for e in list(v))
+    cubuk = [t for t in izler if t.type == "bar" and _dolu(t)]   # yalnızca lejant için eklenmiş boş izler hariç
     cizgiler = [t for t in izler if t.type == "scatter" and "lines" in (t.mode or "lines")]
     isaretler = [t for t in izler if t.type == "scatter" and (t.mode or "") == "markers"]
     yazilar = [t for t in izler if t.type == "scatter" and (t.mode or "") == "text"]
@@ -1306,15 +1319,22 @@ def _grafik_ekle(sl, fig, x, y, w, h, veri_adi=""):
         yazi = 8.5 if n_kat <= 12 else (7.5 if n_kat <= 20 else 7)
         return cubuk_grafigi(sl, x, cy, w, chh, kategoriler, seriler, yatay, yigin, float(lay.bargap or .3), ters,
                              rng, lejant, yazi, veri_adi=veri_adi)
-    if len(cizgiler) > 1:      # birden çok çizgi (kesikli / sabit ortalama çizgileri)
-        kat = [duz(v) for v in cizgiler[0].x]
+    cz = [t for t in izler if t.type == "scatter" and ("lines" in (t.mode or "lines") or "markers" in (t.mode or ""))]
+    if cizgiler and len(cz) > 1:   # birden çok çizgi / nokta serisi (kesikli, sabit ortalama, bağımsız noktalar)
+        kat = [duz(v) for v in cz[0].x]
+        gizli = lay.yaxis.visible is False
+        rng = list(lay.yaxis.range) if lay.yaxis.range is not None else None
         return coklu_cizgi_grafigi(sl, x, y, w, h, kat, [dict(
-            ad=duz(t.name or ""), degerler=list(t.y), renk=t.line.color or R["NAVY"],
+            ad=duz(t.name or ""), degerler=list(t.y),
+            renk=(t.line.color if "lines" in (t.mode or "lines") else None) or
+                 (t.marker.color if isinstance(t.marker.color, str) else None) or R["NAVY"],
             kesik=(t.line.dash or "") in ("dash", "dot", "dashdot", "longdash"), kalinlik=float(t.line.width or 2) * .8,
-            isaret="markers" in (t.mode or ""),
+            isaret="markers" in (t.mode or ""), cizgisiz="lines" not in (t.mode or "lines"),
+            yumusak=(t.line.shape or "") == "spline",
             etiketler=[duz(e) for e in t.text] if "text" in (t.mode or "") and t.text is not None
             and not isinstance(t.text, str) else None)
-            for t in cizgiler], veri_adi=veri_adi, son_etiket=not any("text" in (t.mode or "") for t in cizgiler))
+            for t in cz], veri_adi=veri_adi, son_etiket=not any("text" in (t.mode or "") for t in cz),
+            eksen_gizli=gizli, rng=rng, lejant=lay.showlegend is not False)
     if cizgiler:
         t = cizgiler[0]
         alan = (t.fill or "") in ("tozeroy", "tonexty")

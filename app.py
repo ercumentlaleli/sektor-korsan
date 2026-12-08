@@ -3464,8 +3464,111 @@ with tab_sunum:
                 "TCMB kur, Yİ-ÜFE · gizli (c) ürünler nedeniyle pazar alt sınır (≥), ithalat payı üst sınırdır (≤)")
         slayt_ayrac()
 
-    # ---------------------------------------------------------- slayt 12: seçili sektör (slayt 1'in sektör sürümü)
-    uretim_slayti(12, sn_kod, sn_ad, bant=True)
+    # ---------------------------------------------------------- slayt 12: seçili sektörün üretim ve dış ticaret büyümesi
+    with st.container(key="slayt_12"):
+        sv12 = S[sn_kod].dropna()
+        p12 = sv12.index[-1]
+        y12, m12 = p12.year, p12.month
+        yo12 = yil_ort(sv12)
+        yillar12 = [y for y in range(2022, y12) if y in yo12.index and y - 1 in yo12.index]
+        b12 = {y: (yo12[y] / yo12[y - 1] - 1) * 100 for y in yillar12}
+        ytd12 = ytd_buyume(sv12, y12, m12)
+        ay12 = (sv12[p12] / sv12.get(p12 - 12, np.nan) - 1) * 100
+        etk_ytd = f"{y12} Ocak–{AYLAR_[m12 - 1]}"
+        etk_ay = f"{y12} {AYLAR_[m12 - 1]}"
+        x12 = [str(y) for y in yillar12] + [etk_ytd.replace(" Ocak", "<br>Ocak"), etk_ay.replace(" ", "<br>", 1)]
+        f12a = go.Figure()
+        f12a.add_scatter(x=x12, y=[b12[y] for y in yillar12] + [None, None], mode="lines+markers+text",
+                         name="Yıllık ortalama, önceki yıla göre (%)", line=dict(color=TEAL, width=2.5, shape="spline"),
+                         marker=dict(size=8), text=[pct(b12[y]) for y in yillar12] + ["", ""],
+                         textposition="top center", textfont=dict(size=11, color=INK),
+                         hovertemplate="%{x}: %{y:.1f}%<extra></extra>")
+        f12a.add_scatter(x=x12, y=[None] * len(yillar12) + [ytd12, ay12], mode="markers+text",
+                         name="2026: dönem ve son ay, geçen yılın aynı dönemine göre (%)",
+                         marker=dict(size=9, color=TEAL), text=[""] * len(yillar12) + [pct(ytd12), pct(ay12)],
+                         textposition="top center", textfont=dict(size=11, color=INK),
+                         hovertemplate="%{x}: %{y:.1f}%<extra></extra>")
+        tum12 = [v for v in list(b12.values()) + [ytd12, ay12] if pd.notna(v)]
+        f12a.update_layout(height=340, showlegend=False, margin=dict(l=8, r=8, t=24, b=8),
+                           paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+                           font=dict(family=FONT, size=11, color=INK))
+        f12a.update_xaxes(type="category", showgrid=False, showline=False, tickfont=dict(color=INK, size=11))
+        f12a.update_yaxes(visible=False, zeroline=True, zerolinecolor="#BFBFBF",
+                          range=[min(tum12 + [0]) - 3, max(tum12 + [0]) + 3])
+
+        # dış ticaret: yıllık, yılbaşından bugüne ve son ay değişimi (ihracat, ithalat)
+        f12b, c12_dt = None, ""
+        if "ihracat" in TS and "ithalat" in TS and sn_kod in TS["ihracat"] and sn_kod in TS["ithalat"]:
+            ex12, im12 = TS["ihracat"][sn_kod].dropna(), TS["ithalat"][sn_kod].dropna()
+            q12 = min(ex12.index[-1], im12.index[-1])
+            ex12, im12 = ex12[ex12.index <= q12], im12[im12.index <= q12]
+
+            def dt_deg(s_):
+                yt_ = s_.groupby(s_.index.year).agg(["sum", "count"])
+                out = {}
+                for y in range(2022, q12.year):
+                    if y in yt_.index and y - 1 in yt_.index and yt_.loc[y, "count"] == 12 and yt_.loc[y - 1, "count"] == 12:
+                        out[str(y)] = (yt_.loc[y, "sum"] / yt_.loc[y - 1, "sum"] - 1) * 100
+                cur = s_[(s_.index.year == q12.year) & (s_.index.month <= q12.month)].sum()
+                prv = s_[(s_.index.year == q12.year - 1) & (s_.index.month <= q12.month)].sum()
+                out["ytd"] = (cur / prv - 1) * 100 if prv else np.nan
+                out["ay"] = (s_[q12] / s_.get(q12 - 12, np.nan) - 1) * 100
+                return out
+            de, di = dt_deg(ex12), dt_deg(im12)
+            kat12 = [k for k in de if k not in ("ytd", "ay")]
+            et12 = kat12 + [f"{q12.year} Ocak–{AYLAR_[q12.month - 1]}", f"{q12.year} {AYLAR_[q12.month - 1]}"]
+            anahtar = kat12 + ["ytd", "ay"]
+            f12b = go.Figure()
+            for ad_, d_, pos, neg in (("İhracat (%)", de, NAVY, RED), ("İthalat (%)", di, "#8EA0C8", "#E6B9B8")):
+                v_ = [d_[k] for k in anahtar]
+                f12b.add_bar(y=et12, x=v_, orientation="h", name=ad_, marker_color=[pos if v >= 0 else neg for v in v_],
+                             text=[pct(v) for v in v_], textposition="outside", cliponaxis=False, showlegend=False,
+                             textfont=dict(size=10, color=INK), hovertemplate="%{y}: %{x:.1f}%<extra>" + ad_ + "</extra>")
+                f12b.add_bar(y=[None], x=[None], orientation="h", name=ad_, marker_color=pos, showlegend=True,
+                             hoverinfo="skip")   # lejant: serinin pozitif rengi
+            tum_ = [v for d_ in (de, di) for v in d_.values() if pd.notna(v)]
+            lo_, hi_ = min(tum_ + [0]), max(tum_ + [0])
+            f12b.update_layout(height=340, barmode="group", bargap=.3, bargroupgap=.05, showlegend=True,
+                               legend=dict(orientation="h", y=-0.08, x=.3, font=dict(size=10, color=INK)),
+                               margin=dict(l=4, r=8, t=10, b=30), paper_bgcolor="rgba(0,0,0,0)",
+                               plot_bgcolor="rgba(0,0,0,0)", font=dict(family=FONT, size=11, color=INK))
+            f12b.update_xaxes(visible=False, range=[lo_ - (hi_ - lo_) * .3, hi_ + (hi_ - lo_) * .25])
+            f12b.update_yaxes(showgrid=False, ticks="", automargin=True, type="category")
+            c12_dt = (f" Dış ticarette {q12.year} yılının Ocak–{AYLAR_[q12.month - 1]} döneminde sektörün ihracatı geçen "
+                      f"yılın aynı dönemine göre {deg_fiil(de['ytd'])}, ithalatı ise {deg_fiil(di['ytd'])}. "
+                      f"{AYLAR_[q12.month - 1]} ayında ihracat yıllık bazda {deg_fiil(de['ay'])}, ithalat "
+                      f"{deg_fiil(di['ay'])}.")
+            if kat12:
+                c12_dt += (f" {kat12[-1]} yılında ihracat {deg_fiil(de[kat12[-1]])}, ithalat "
+                           f"{deg_fiil(di[kat12[-1]])}.")
+
+        slayt_baslik(12, f"{sn_ad}: üretim ve dış ticaret")
+        dusus = [y for y in yillar12 if b12[y] < 0]
+        c12 = (f"{sn_ad} sektöründe sanayi üretimi "
+               + (f"{yillar12[0]}–{yillar12[-1]} döneminin tamamında yıllık ortalama bazda gerilemiş; "
+                  if len(dusus) == len(yillar12) and yillar12 else
+                  f"{yillar12[0]}–{yillar12[-1]} döneminde {len(dusus)} yıl gerilemiş; " if yillar12 else "")
+               + (f"{yillar12[-1]} yılında {deg_fiil(b12[yillar12[-1]])}. " if yillar12 else "")
+               + f"{etk_ytd} döneminde üretim geçen yılın aynı dönemine göre {deg_fiil(ytd12)}; {AYLAR_[m12 - 1]} ayında "
+               f"yıllık değişim {pct(ay12)} olarak gerçekleşmiştir." + c12_dt)
+        g12a, g12b = st.columns(2, gap="large")
+        g12a.markdown('<div class="eyebrow" style="margin:.2rem 0">Sanayi üretim endeksi, yıllık değişim (%)</div>',
+                      unsafe_allow_html=True)
+        g12a.plotly_chart(f12a, width="stretch", config=CFG, key=f"sunum_s12_uretim_{sn_kod}")
+        if f12b is not None:
+            g12b.markdown('<div class="eyebrow" style="margin:.2rem 0">İhracat ve ithalat, yıllık değişim (%)</div>',
+                          unsafe_allow_html=True)
+            g12b.plotly_chart(f12b, width="stretch", config=CFG, key=f"sunum_s12_dt_{sn_kod}")
+        if PS is not None:
+            kol12 = [[("eyebrow", "Sanayi üretim endeksi, yıllık değişim (%)"), ("fig", f12a)]]
+            if f12b is not None:
+                kol12.append([("eyebrow", "İhracat ve ithalat, yıllık değişim (%)"), ("fig", f12b)])
+            PS.satir(kol12)
+        secd_yaz(c12)
+        src("TÜİK, sanayi üretim endeksi (takvim etkisinden arındırılmış, 2021=100; yıllık: yıllık ortalama endeks; "
+            f"{y12}: Ocak–{AYLAR_[m12 - 1]} ortalaması ve {AYLAR_[m12 - 1]} ayı, geçen yılın aynı dönemine göre) · TÜİK, "
+            "ISIC Rev.4'e göre dış ticaret (TCMB EVDS üzerinden; yıllık toplam, yılbaşından bugüne ve son ay, geçen yılın "
+            "aynı dönemine göre)")
     slayt_ayrac()
 
     # ---------------------------------------------------------- slayt 13: seçili sektörün alt sektörleri
@@ -4232,6 +4335,10 @@ with tab_sunum:
             src("TÜİK SDMX, ücretli çalışan (takvim etkisinden arındırılmış) ve ciro endeksi (2021=100) · "
                 "TCMB EVDS, sektörlere göre kapasite kullanım oranı")
         slayt_ayrac()
+
+    # ---------------------------------------------------------- slayt 22: seçili sektör (slayt 1'in sektör sürümü)
+    uretim_slayti(22, sn_kod, sn_ad, bant=True)
+    slayt_ayrac()
 
     # düzenlenebilir PPTX: dosya, düğmeye basılınca kayıttan üretilir (python-pptx; görüntü yakalama yok)
     _ps, PS = PS, None
