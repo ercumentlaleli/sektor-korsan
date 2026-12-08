@@ -233,6 +233,11 @@ class Sunum:
         return self._ekle(tur="satir", kolonlar=kolonlar, oran=oran or [1] * len(kolonlar), agirlik=agirlik, h=h,
                           genislik_cm=genislik_cm, yapis=yapis)
 
+    def kpi_izgara(self, ogeler: list[tuple], sutun: int = 4):
+        """KPI kartları ızgarası; her kartın altında en yüksek 3 / en düşük 3 sektör tablosu.
+        ogeler: [(kpi_tuple, [(ad, değer, renk)]*3, [(ad, değer, renk)]*3)]"""
+        return self._ekle(tur="kpi_izgara", ogeler=ogeler, sutun=sutun)
+
     def karolar(self, ogeler: list[dict], sutun: int = 4):
         return self._ekle(tur="karolar", ogeler=ogeler, sutun=sutun)
 
@@ -269,6 +274,7 @@ class Sunum:
 
 
 SABIT = {"altbaslik": .34, "kaynak": None, "not": None}
+KPI_H, IZGARA_SATIR = .96, .96 + .05 + .2 + 3 * .2   # kart yüksekliği; kart + sıralama tablosu
 
 
 class Slayt:
@@ -287,6 +293,9 @@ class Slayt:
             return 1.28 if b["stil"] == "kpi" else .72
         if t == "not":
             return yukseklik_tahmini(b["html"], W, 8.5) + .02
+        if t == "kpi_izgara":
+            satir_n = math.ceil(len(b["ogeler"]) / b["sutun"])
+            return satir_n * IZGARA_SATIR + (satir_n - 1) * .1
         if t == "kaynak":
             return yukseklik_tahmini(b["metin"], W, 7.5) + .02
         if t == "satir" and b.get("h"):
@@ -353,26 +362,45 @@ class Slayt:
         for i, o in enumerate(og):
             x = ML + i * (kw + ara)
             if b["stil"] == "kpi":
-                etiket, deger, not_, seri, renk, secili = o
-                kutu(self.sl, x, y, kw, h, R["PALE"] if secili else R["CARD"], yuvarlak=.08)
-                if secili:
-                    kutu(self.sl, x, y, kw, .04, R["NAVY"], sekil=MSO_SHAPE.RECTANGLE)
-                sp_w, sp_h = 2.8 / 2.54, 2.3 / 2.54          # kıvılcım grafiği: 2,8 × 2,3 cm
-                tw = kw - sp_w - .12                          # soldaki metin sütunu
-                metin_kutusu(self.sl, x + .08, y + .07, tw, .3, etiket, 7.5, R["MUTED"], True, satir=1.0)
-                metin_kutusu(self.sl, x + .08, y + .38, tw, .3, deger, 14, renk, True)
-                metin_kutusu(self.sl, x + .08, y + .7, tw, h - .74, not_, 6.5, R["MUTED"], satir=1.0)
-                if seri is not None and len(seri) > 1:
-                    lo_, hi_ = float(min(seri)), float(max(seri))
-                    pay_ = (hi_ - lo_) * .08 or 1
-                    ch_ = cizgi_grafigi(self.sl, x + kw - sp_w, y + (h - sp_h) / 2, sp_w, sp_h, seri, renk,
-                                        rng=[lo_ - pay_, hi_ + pay_], ad=f"{duz(etiket)} (son 48 ay)")
-                    kitap_notu(ch_, f"{duz(etiket)}, son 48 ay", getattr(self, "kaynak", ""))
+                self._kpi_kart(o, x, y, kw, h)
             else:
                 etiket, deger, not_ = o[:3]
                 metin_kutusu(self.sl, x, y, kw, .22, etiket, 9, R["MUTED"], True)
                 metin_kutusu(self.sl, x, y + .22, kw, .34, deger, 18, R["NAVY"], True)
                 metin_kutusu(self.sl, x, y + .56, kw, h - .56, not_, 8, R["MUTED"])
+
+    def _kpi_izgara(self, b, y, h):
+        og, n = b["ogeler"], b["sutun"]
+        ara_x, ara_y = .15, .1
+        kw = (W - ara_x * (n - 1)) / n
+        for i, (kpi, ust3, alt3) in enumerate(og):
+            x = ML + (i % n) * (kw + ara_x)
+            yy = y + (i // n) * (IZGARA_SATIR + ara_y)
+            self._kpi_kart(kpi, x, yy, kw, KPI_H)
+            ty = yy + KPI_H + .06
+            tw = (kw - .1) / 2
+            for j, (bas, liste) in enumerate((("En yüksek 3", ust3), ("En düşük 3", alt3))):
+                satirlar = [[ad, f'<b><span style="color:{rk}">{v}</span></b>'] for ad, v, rk in liste]
+                tablo_ekle(self.sl, x + j * (tw + .1), ty, tw, IZGARA_SATIR - KPI_H - .05, [bas, ""], satirlar,
+                           ["l", "r"], [1.9, 1], boy=6.5, sikistir=True)
+
+    def _kpi_kart(self, o, x, y, kw, h):
+        """KPI kartı: solda etiket/değer/not, sağda dikeyde ortalı kıvılcım grafiği."""
+        etiket, deger, not_, seri, renk, secili = o
+        kutu(self.sl, x, y, kw, h, R["PALE"] if secili else R["CARD"], yuvarlak=.08)
+        if secili:
+            kutu(self.sl, x, y, kw, .04, R["NAVY"], sekil=MSO_SHAPE.RECTANGLE)
+        sp_w, sp_h = 2.8 / 2.54, 2.3 / 2.54          # kıvılcım grafiği: 2,8 × 2,3 cm
+        tw = kw - sp_w - .12                          # soldaki metin sütunu
+        metin_kutusu(self.sl, x + .08, y + .07, tw, .3, etiket, 7.5, R["MUTED"], True, satir=1.0)
+        metin_kutusu(self.sl, x + .08, y + .38, tw, .3, deger, 14, renk, True)
+        metin_kutusu(self.sl, x + .08, y + .7, tw, h - .74, not_, 6.5, R["MUTED"], satir=1.0)
+        if seri is not None and len(seri) > 1:
+            lo_, hi_ = float(min(seri)), float(max(seri))
+            pay_ = (hi_ - lo_) * .08 or 1
+            ch_ = cizgi_grafigi(self.sl, x + kw - sp_w, y + (h - sp_h) / 2, sp_w, sp_h, seri, renk,
+                                rng=[lo_ - pay_, hi_ + pay_], ad=f"{duz(etiket)} (son 48 ay)")
+            kitap_notu(ch_, f"{duz(etiket)}, son 48 ay", getattr(self, "kaynak", ""))
 
     def _karolar(self, b, y, h):
         og, n = b["ogeler"], b["sutun"]
@@ -618,9 +646,10 @@ def cubuk_grafigi(sl, x, y, w, h, kategoriler, seriler, yatay=False, yigin=False
         ser.invert_if_negative = False
         rk = s.get("renkler") or [None] * len(s["degerler"])
         tek = len(set(rk)) == 1 and rk[0]
-        if tek:
+        sik = max(set(r_ for r_ in rk if r_), key=rk.count) if any(rk) else None
+        if tek or sik:   # seri rengi (lejant da bunu gösterir); noktalar ayrıca boyanır
             ser.format.fill.solid()
-            ser.format.fill.fore_color.rgb = rgb(rk[0])
+            ser.format.fill.fore_color.rgb = rgb(tek or sik)
         for i, v in enumerate(s["degerler"]):
             pt = ser.points[i]
             if not tek and rk[i]:
@@ -639,7 +668,12 @@ def cubuk_grafigi(sl, x, y, w, h, kategoriler, seriler, yatay=False, yigin=False
                         r_.font.size = Pt(s.get("etiket_boy", yazi))
                         r_.font.color.rgb = rgb(s.get("etiket_renk", R["INK"]))
                         r_.font.name = FONT
-                dl.position = XL_LABEL_POSITION.CENTER if yigin else XL_LABEL_POSITION.OUTSIDE_END
+                if s.get("dondur"):         # tabanda, 90° sola döndürülmüş (dikey) etiket
+                    tf._txBody.find(qn("a:bodyPr")).set("rot", "-5400000")
+                    tf._txBody.find(qn("a:bodyPr")).set("vert", "horz")
+                    dl.position = XL_LABEL_POSITION.INSIDE_BASE
+                else:
+                    dl.position = XL_LABEL_POSITION.CENTER if yigin else XL_LABEL_POSITION.OUTSIDE_END
     return ch
 
 
@@ -1094,8 +1128,9 @@ def _grafik_ekle(sl, fig, x, y, w, h, veri_adi=""):
                     renk_et = t.textfont.color
             except Exception:
                 pass
+            dondur = (t.textposition == "inside" and (t.textangle in (-90, 270)))
             seriler.append(dict(ad=duz(t.name or ""), degerler=deg, renkler=_renkler(t.marker.color, n),
-                                etiketler=etk, etiket_boy=_yazi_boyu(t), etiket_renk=renk_et))
+                                etiketler=etk, etiket_boy=_yazi_boyu(t), etiket_renk=renk_et, dondur=dondur))
         yigin = (lay.barmode or "") == "stack"
         eks = lay.xaxis if yatay else lay.yaxis
         rng = list(eks.range) if eks.range is not None else None
@@ -1205,9 +1240,10 @@ def _hucre_kenar(hucre, alt_renk="D9D9D9", alt_k=9525):
         tcPr.append(ln)
 
 
-def tablo_ekle(sl, x, y, w, h, basliklar, satirlar, hizalar=None, oranlar=None, boy=9):
+def tablo_ekle(sl, x, y, w, h, basliklar, satirlar, hizalar=None, oranlar=None, boy=9, sikistir=False):
     n_s, n_k = len(satirlar) + 1, len(basliklar)
-    gf = sl.shapes.add_table(n_s, n_k, Inches(x), Inches(y), Inches(w), Inches(min(h, .3 + .27 * len(satirlar))))
+    gf = sl.shapes.add_table(n_s, n_k, Inches(x), Inches(y), Inches(w),
+                             Inches(min(h, (.3 if boy >= 8 else .2) + (.27 if boy >= 8 else .17) * len(satirlar))))
     tbl = gf.table
     tblPr = tbl._tbl.tblPr
     tblPr.set("firstRow", "1")
@@ -1222,19 +1258,20 @@ def tablo_ekle(sl, x, y, w, h, basliklar, satirlar, hizalar=None, oranlar=None, 
     for j, o in enumerate(oranlar):
         tbl.columns[j].width = Inches(w * o / top)
     hizalar = hizalar or ["l"] + ["r"] * (n_k - 1)
-    sat_h = min((h - .32) / max(len(satirlar), 1), .32)
-    tbl.rows[0].height = Inches(.32)
+    bas_h = .32 if boy >= 8 else .2
+    sat_h = min((h - bas_h) / max(len(satirlar), 1), .32)
+    tbl.rows[0].height = Inches(bas_h)
     for i in range(1, n_s):
         tbl.rows[i].height = Inches(sat_h)
     for i in range(n_s):
         for j in range(n_k):
             c = tbl.cell(i, j)
             c.fill.background()
-            c.margin_left = c.margin_right = Inches(.04)
-            c.margin_top = c.margin_bottom = Inches(.01)
+            c.margin_left = c.margin_right = Inches(.02 if sikistir else .04)
+            c.margin_top = c.margin_bottom = Inches(0 if sikistir else .01)
             c.vertical_anchor = MSO_ANCHOR.BOTTOM if i == 0 else MSO_ANCHOR.MIDDLE
             tf = c.text_frame
-            tf.word_wrap = True
+            tf.word_wrap = not sikistir
             deger = basliklar[j] if i == 0 else satirlar[i - 1][j]
             paragrafa_yaz(tf.paragraphs[0], tf, deger, (boy - 1.5) if i == 0 else boy,
                           R["MUTED"] if i == 0 else R["INK"], i == 0, hizalar[j], 1.0)

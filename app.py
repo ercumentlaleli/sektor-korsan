@@ -2370,7 +2370,7 @@ def uretim_slayti(no: int, kod: str, ad: str, bant: bool = False, siralama: bool
                        f'<span style="color:{REF_RENK}">■</span> İmalat sanayii')
             st.markdown(f'<div class="sub" style="text-align:right">● Yıllık ortalama, önceki yıla göre{ek}{lej}</div>',
                         unsafe_allow_html=True)
-            f_1 = yillik_bar(b_y, b_ytd, b_ay, ref=ref, ad=ad)
+            f_1 = yillik_bar(b_y, b_ytd, b_ay, ref=ref, ad=ad, h=250 if siralama else 330)
             st.plotly_chart(f_1, width="stretch", config=CFG, key=f"sunum_s{no}_bar_{kod}")
         if PS is not None:
             buyuk_ = (f'<span style="color:{RED if u_v < 0 else NAVY}">{"−" if u_v < 0 else ""}'
@@ -2387,48 +2387,68 @@ def uretim_slayti(no: int, kod: str, ad: str, bant: bool = False, siralama: bool
                     unsafe_allow_html=True)
         if PS is not None:
             PS.altbaslik("Sektöre ilişkin göstergeler")
-        kpi_ps = []
-        cols = st.columns(len(mev), gap="small")
-        for c, (k, ser) in zip(cols, mev.items()):
-            ek, ek_txt = "", ""
-            if k == "calisan" and kod != "C":  # imalat sanayii çalışanları içindeki pay
-                p_c = son_gecerli(ser)[0]
-                a_, t_ = atlas_tutar(k, kod, p_c), atlas_tutar(k, "C", p_c)
-                if a_ and t_ and not np.isnan(a_) and not np.isnan(t_):
-                    pay_s = num(100 * a_ / t_, 1)
-                    ek_txt = f"İmalatın %{pay_s}'{iyelik_metin(pay_s)}"
-                    ek = f'<br><span style="color:{INK}">{ek_txt}</span>'
-            c.markdown(kpi_kart(k, ser, kod, k == "uretim", ek), unsafe_allow_html=True)
-            kpi_ps.append(kpi_pptx(k, ser, kod, k == "uretim", ek_txt))
-        if PS is not None:
-            PS.kartlar(kpi_ps, stil="kpi")
-        if siralama:   # yılbaşından bugüne üretim büyümesinde en iyi ve en kötü 3 sektör
-            yy_, ya_ = int(sue.dropna().index[-1].year), int(sue.dropna().index[-1].month)
-            dn_ = f"Ocak–{AYLAR_[ya_ - 1]} {yy_}"
-            yb_ = pd.Series({k: ytd_buyume(S[k], yy_, ya_) for k in S.columns if k in ADLAR}).dropna()
-            en_iyi, en_kotu = yb_.nlargest(3), yb_.nsmallest(3)
+        kpi_ps, izgara_ps = [], []
 
-            def sira_html(baslik, ser_):
-                h_ = f'<div class="eyebrow" style="margin:.7rem 0 .25rem 0">{baslik}</div>'
-                for i_, (k_, v_) in enumerate(ser_.items(), start=1):
-                    h_ += (f'<div style="display:flex;justify-content:space-between;border-top:1px solid {LINE};'
-                           f'padding:.28rem 0;font-size:.9rem"><span><b style="color:{MUTED}">{i_}.</b> {kisa_sektor(k_)}'
-                           f'</span><b style="color:{TEAL if v_ >= 0 else RED}">{pct(v_, sign=True)}</b></div>')
-                return h_
-            b1_, b2_ = st.columns(2, gap="large")
-            b1_.markdown(sira_html(f"En yüksek üretim artışı · {dn_}", en_iyi), unsafe_allow_html=True)
-            b2_.markdown(sira_html(f"En düşük üretim artışı · {dn_}", en_kotu), unsafe_allow_html=True)
-            if PS is not None:
-                def sira_tab(ser_):
-                    return [[f"<b>{i_}.</b> {kisa_sektor(k_)}",
-                             f'<b><span style="color:{TEAL if v_ >= 0 else RED}">{pct(v_, sign=True)}</span></b>']
-                            for i_, (k_, v_) in enumerate(ser_.items(), start=1)]
-                PS.satir([[("eyebrow", f"En yüksek üretim artışı · {dn_}"),
-                           ("tablo", ["Sektör", "Değişim"], sira_tab(en_iyi), ["l", "r"], [3, 1])],
-                          [("eyebrow", f"En düşük üretim artışı · {dn_}"),
-                           ("tablo", ["Sektör", "Değişim"], sira_tab(en_kotu), ["l", "r"], [3, 1])]], h=1.25)
+        def sira3(k):
+            """Gösterge k'da imalat kartının dönemindeki sektör değerleri: (en yüksek 3, en düşük 3, dönem)."""
+            sk = ATLAS[k]["sektor"]
+            if sk is None or sk.empty:
+                return pd.Series(dtype=float), pd.Series(dtype=float), None
+            p_ = son_gecerli(mev[k])[0]
+            sat = sk.loc[p_] if p_ in sk.index else sk.dropna(how="all").iloc[-1]
+            sat = sat.dropna()
+            return sat.nlargest(3), sat.nsmallest(3).sort_values(), p_
+
+        def sira_bic(k, v):
+            return pct(v) if ATLAS[k]["seviye"] else pct(v, sign=True)
+
+        def sira_kutu(k):
+            ust3, alt3, _ = sira3(k)
+            h_ = ""
+            for bas_, ser_ in (("En yüksek 3", ust3), ("En düşük 3", alt3)):
+                h_ += f'<div class="eyebrow" style="margin:.45rem 0 .1rem 0;font-size:.62rem">{bas_}</div>'
+                for k_, v_ in ser_.items():
+                    rk = INK if ATLAS[k]["seviye"] or k == "ufe" else (TEAL if v_ >= 0 else RED)
+                    h_ += (f'<div style="display:flex;justify-content:space-between;gap:.4rem;border-top:1px solid {LINE};'
+                           f'padding:.12rem 0;font-size:.74rem"><span style="white-space:nowrap;overflow:hidden;'
+                           f'text-overflow:ellipsis">{kisa_sektor(k_)}</span><b style="color:{rk}">{sira_bic(k, v_)}</b></div>')
+            return h_
+
+        anahtarlar = list(mev.keys())
+        if siralama:
+            sira_gr = [anahtarlar[:4], anahtarlar[4:]]
+        else:
+            sira_gr = [anahtarlar]
+        for grp_ in sira_gr:
+            cols = st.columns(4 if siralama else len(grp_), gap="small")
+            for c, k in zip(cols, grp_):
+                ser = mev[k]
+                ek, ek_txt = "", ""
+                if k == "calisan" and kod != "C":  # imalat sanayii çalışanları içindeki pay
+                    p_c = son_gecerli(ser)[0]
+                    a_, t_ = atlas_tutar(k, kod, p_c), atlas_tutar(k, "C", p_c)
+                    if a_ and t_ and not np.isnan(a_) and not np.isnan(t_):
+                        pay_s = num(100 * a_ / t_, 1)
+                        ek_txt = f"İmalatın %{pay_s}'{iyelik_metin(pay_s)}"
+                        ek = f'<br><span style="color:{INK}">{ek_txt}</span>'
+                c.markdown(kpi_kart(k, ser, kod, k == "uretim", ek), unsafe_allow_html=True)
+                kp_ = kpi_pptx(k, ser, kod, k == "uretim", ek_txt)
+                kpi_ps.append(kp_)
+                if siralama:
+                    c.markdown(sira_kutu(k), unsafe_allow_html=True)
+                    ust3, alt3, _ = sira3(k)
+                    renk_ = lambda v_: INK if ATLAS[k]["seviye"] or k == "ufe" else (TEAL if v_ >= 0 else RED)
+                    izgara_ps.append((kp_, [(kisa_sektor(a), sira_bic(k, v), renk_(v)) for a, v in ust3.items()],
+                                      [(kisa_sektor(a), sira_bic(k, v), renk_(v)) for a, v in alt3.items()]))
+        if PS is not None:
+            if siralama:
+                PS.kpi_izgara(izgara_ps, sutun=4)
+            else:
+                PS.kartlar(kpi_ps, stil="kpi")
         src("TÜİK, sanayi üretim endeksi (takvim etkisinden arındırılmış, 2021=100), ciro, ücretli çalışan, "
-            "dış ticaret, Yİ-ÜFE · TCMB EVDS, kapasite kullanım oranı · yıllık değişim: yıllık ortalama endekse göre")
+            "dış ticaret, Yİ-ÜFE · TCMB EVDS, kapasite kullanım oranı · yıllık değişim: yıllık ortalama endekse göre"
+            + (" · kartların altındaki sıralamalar: 2'li NACE sektörlerinin kartla aynı dönemdeki değerleri"
+               if siralama else ""))
 
 
 with tab_sunum:
@@ -2515,13 +2535,16 @@ with tab_sunum:
         sira2 = ["C"] + list(b_sek["b26"].sort_values(ascending=False).index)
         ad_b = [kisa_sektor(k) for k in sira2]
         f2b = go.Figure()
-        for kol_, ad_, pos, neg in (("b25", f"{son_tam} (%)", NAVY, RED), ("b26", f"{dn2} (%)", OCHRE, "#E6B9B8")):
+        for kol_, ad_, pos, neg, yz in (("b25", f"{son_tam} (%)", NAVY, RED, "#FFFFFF"),
+                                        ("b26", f"{dn2} (%)", OCHRE, "#E6B9B8", INK)):
             v_ = B2.loc[sira2, kol_].values
             f2b.add_bar(x=ad_b, y=v_, name=ad_, marker_color=[pos if x >= 0 else neg for x in v_],
+                        text=[num(x, 1) for x in v_], textposition="inside", insidetextanchor="start",
+                        textangle=-90, textfont=dict(size=8, color=yz), constraintext="none",
                         hovertemplate="%{x}: %{y:.1f}%<extra>" + ad_ + "</extra>")
         f2b.add_scatter(x=ad_b, y=B2.loc[sira2, "b10"].values, mode="markers",
                         name=f"{son_tam - 9}–{son_tam} yıllık ortalama (%)",
-                        marker=dict(color=INK, size=7, symbol="diamond"),
+                        marker=dict(color="#2E8B57", size=7, symbol="diamond"),
                         hovertemplate="%{x}: %{y:.1f}% (10 yıllık ort.)<extra></extra>")
         f2b.update_layout(height=360, margin=dict(l=4, r=8, t=30, b=8), barmode="group", bargap=.25,
                           bargroupgap=.05, showlegend=True,
