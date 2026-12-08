@@ -238,6 +238,10 @@ class Sunum:
         ogeler: [(kpi_tuple, [(ad, değer, renk)]*3, [(ad, değer, renk)]*3)]"""
         return self._ekle(tur="kpi_izgara", ogeler=ogeler, sutun=sutun)
 
+    def grup_tablo(self, ust: list[tuple], alt: list[str], satirlar: list[list[tuple]]):
+        """İki başlık satırlı tablo: ust [(metin, sütun_sayısı)], alt [metin], satırlar [[(metin, yazı_rengi, dolgu)]]."""
+        return self._ekle(tur="grup_tablo", ust=ust, alt=alt, satirlar=satirlar)
+
     def karolar(self, ogeler: list[dict], sutun: int = 4):
         return self._ekle(tur="karolar", ogeler=ogeler, sutun=sutun)
 
@@ -401,6 +405,55 @@ class Slayt:
             ch_ = cizgi_grafigi(self.sl, x + kw - sp_w, y + (h - sp_h) / 2, sp_w, sp_h, seri, renk,
                                 rng=[lo_ - pay_, hi_ + pay_], ad=f"{duz(etiket)} (son 48 ay)")
             kitap_notu(ch_, f"{duz(etiket)}, son 48 ay", getattr(self, "kaynak", ""))
+
+    def _grup_tablo(self, b, y, h):
+        ust, alt, sat = b["ust"], b["alt"], b["satirlar"]
+        n_k, n_s = len(alt), len(sat) + 2
+        h_tab = min(h, .42 + .42 + .3 * len(sat))
+        gf = self.sl.shapes.add_table(n_s, n_k, Inches(ML), Inches(y), Inches(W), Inches(h_tab))
+        tbl = gf.table
+        tblPr = tbl._tbl.tblPr
+        tblPr.set("firstRow", "1")
+        tblPr.set("bandRow", "0")
+        sid = tblPr.find(qn("a:tableStyleId"))
+        if sid is None:
+            sid = tblPr.makeelement(qn("a:tableStyleId"), {})
+            tblPr.append(sid)
+        sid.text = "{2D5ABB26-0587-4C30-8999-92F81FD0307C}"
+        gen = [2.3] + [1.0 if (j - 1) % 4 < 2 else 1.05 for j in range(1, n_k)]
+        top = sum(gen)
+        for j, g in enumerate(gen):
+            tbl.columns[j].width = Inches(W * g / top)
+        tbl.rows[0].height, tbl.rows[1].height = Inches(.42), Inches(.42)
+        for i in range(2, n_s):
+            tbl.rows[i].height = Inches((h_tab - .84) / len(sat))
+
+        def hucre(c, metin, boy, renk, kalin, dolgu, hiza, html=True):
+            c.margin_left = c.margin_right = Inches(.04)
+            c.margin_top = c.margin_bottom = Inches(.01)
+            c.vertical_anchor = MSO_ANCHOR.MIDDLE
+            if dolgu:
+                c.fill.solid()
+                c.fill.fore_color.rgb = rgb(dolgu)
+            else:
+                c.fill.background()
+            tf = c.text_frame
+            tf.word_wrap = True
+            paragrafa_yaz(tf.paragraphs[0], tf, metin, boy, renk, kalin, hiza, 1.0, html=html)
+            _hucre_kenar(c, "FFFFFF" if dolgu in (R["NAVY"], "#E7E6E6") else "D9D9D9", 9525)
+        j = 0
+        for metin, span in ust:
+            c = tbl.cell(0, j)
+            if span > 1:
+                c.merge(tbl.cell(0, j + span - 1))
+            hucre(c, metin, 9, "#FFFFFF", True, R["NAVY"], "c", html=False)
+            j += span
+        for j, metin in enumerate(alt):
+            hucre(tbl.cell(1, j), metin, 7.5, R["INK"], True, "#E7E6E6", "c", html=False)
+        for i, s_ in enumerate(sat, start=2):
+            for j, (metin, renk, dolgu) in enumerate(s_):
+                hucre(tbl.cell(i, j), metin, 8.5, renk or R["INK"], False, dolgu or ("#F2F2F2" if j == 0 else None),
+                      "l" if j == 0 else "r", html=False)
 
     def _karolar(self, b, y, h):
         og, n = b["ogeler"], b["sutun"]
