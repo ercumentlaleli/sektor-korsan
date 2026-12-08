@@ -3996,17 +3996,21 @@ with tab_sunum:
                 with ml11:
                     st.markdown('<div class="sub" style="margin-bottom:.2rem">İlk 10 firma · satışlar içindeki pay</div>',
                                 unsafe_allow_html=True)
-                    rows11 = []
+                    # sütunlar: No, İSO 1000 sırası, firma adı, il, pay
+                    th11 = (f'<th style="text-align:{{a}};font-size:.7rem;color:{MUTED};font-weight:700;border:none;'
+                            f'padding:.2rem .3rem;border-bottom:1.5px solid {LINE}">{{t}}</th>')
+                    td11 = f'padding:.3rem .3rem;border:none;border-bottom:1px solid {LINE};font-size:.82rem'
+                    tb11 = ("<table style='width:100%;border-collapse:collapse;border:none;margin:0'><tr>"
+                            + th11.format(a="right", t="No") + th11.format(a="right", t="İSO 1000<br>sırası")
+                            + th11.format(a="left", t="Firma adı") + th11.format(a="left", t="İl")
+                            + th11.format(a="right", t="Pay") + "</tr>")
                     for i_, (_, r) in enumerate(pay11.head(10).iterrows(), start=1):
-                        rows11.append(
-                            f'<div style="border-top:1px solid {LINE};padding:.32rem 0;display:flex;'
-                            f'justify-content:space-between;gap:1rem;align-items:center">'
-                            f'<div><div style="font-size:.86rem"><b style="color:{MUTED};font-weight:600">{i_}.</b> '
-                            f'{r["unvan"]}</div><div class="sub" style="font-size:.7rem">İSO 1000 · sıra '
-                            f'{int(r["sira1000"])} · {r["il"]}</div></div>'
-                            f'<div style="font-weight:700;font-size:1.05rem;color:{NAVY}">'
-                            f'{pct(r["uretimden_satislar"] / top11 * 100)}</div></div>')
-                    st.markdown("".join(rows11), unsafe_allow_html=True)
+                        tb11 += (f"<tr><td style='{td11};text-align:right;color:{MUTED};font-weight:600'>{i_}</td>"
+                                 f"<td style='{td11};text-align:right'>{int(r['sira1000'])}</td>"
+                                 f"<td style='{td11}'>{r['unvan']}</td><td style='{td11}'>{r['il']}</td>"
+                                 f"<td style='{td11};text-align:right;font-weight:700;color:{NAVY}'>"
+                                 f"{pct(r['uretimden_satislar'] / top11 * 100)}</td></tr>")
+                    st.markdown(tb11 + "</table>", unsafe_allow_html=True)
                 with mr11:
                     kum11 = pay11["uretimden_satislar"].cumsum().values / top11 * 100
                     fc11 = base_fig(400)
@@ -4022,11 +4026,12 @@ with tab_sunum:
                     st.markdown('<div class="sub">İlk n firmanın satışlardaki toplam payı</div>', unsafe_allow_html=True)
                     st.plotly_chart(fc11, width="stretch", config=CFG, key=f"sunum_s11_{sn_kod}")
                 if PS is not None:
-                    satir11 = [[f"<b>{i_}.</b> {r['unvan']}", f"{r['il']} · {int(r['sira1000'])}",
+                    satir11 = [[f"<b>{i_}</b>", str(int(r['sira1000'])), r['unvan'], r['il'],
                                 f"<b>{pct(r['uretimden_satislar'] / top11 * 100)}</b>"]
                                for i_, (_, r) in enumerate(pay11.head(10).iterrows(), start=1)]
                     PS.satir([[("sub", "İlk 10 firma · satışlar içindeki pay"),
-                               ("tablo", ["Firma", "İl · İSO 1000 sırası", "Pay"], satir11, ["l", "l", "r"], [3.2, 1.6, .7])],
+                               ("tablo", ["No", "İSO 1000 sırası", "Firma adı", "İl", "Pay"], satir11,
+                                ["r", "r", "l", "l", "r"], [.35, .8, 3.0, 1.1, .6])],
                               [("sub", "İlk n firmanın satışlardaki toplam payı (x: firma sayısı)"), ("fig", fc11)]],
                              [1.15, 1])
                 src(f"İSO, Türkiye'nin 500 Büyük Sanayi Kuruluşu ve İkinci 500 Büyük Sanayi Kuruluşu {y11} (İSO 1000: iki "
