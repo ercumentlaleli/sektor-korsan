@@ -239,6 +239,11 @@ class Sunum:
     def riskler(self, ogeler: list[tuple], sutun: int = 4):
         return self._ekle(tur="riskler", ogeler=ogeler, sutun=sutun)
 
+    def ara_baslik(self, metin: str):
+        """Bölüm ayırıcı slayt (ör. "Ek slaytlar")."""
+        self.slaytlar.append(dict(no=None, baslik=metin, bloklar=[], ara=True))
+        return self
+
     def not_(self, html: str):
         return self._ekle(tur="not", html=html)
 
@@ -252,6 +257,11 @@ class Sunum:
         bos = prs.slide_layouts[6]
         for s in self.slaytlar:
             sl = prs.slides.add_slide(bos)
+            if s.get("ara"):
+                kutu(sl, ML, SH / 2 - .55, W, 1.1, R["DARK"], yuvarlak=.12)
+                metin_kutusu(sl, ML + .5, SH / 2 - .55, W - 1, 1.1, s["baslik"], 32, "#FFFFFF", True, dikey="m",
+                             html=False)
+                continue
             Slayt(sl, s).ciz()
         b = io.BytesIO()
         prs.save(b)
@@ -301,6 +311,7 @@ class Slayt:
 
         bloklar = self.k["bloklar"]
         kaynaklar = [b for b in bloklar if b["tur"] == "kaynak"]
+        self.kaynak = " · ".join(b["metin"] for b in kaynaklar)
         akis = [b for b in bloklar if b["tur"] != "kaynak"]
         kaynak_h = sum(self._sabit_h(b) for b in kaynaklar)
         alt = SH - MB - kaynak_h - (.06 if kaynaklar else 0)
@@ -354,8 +365,9 @@ class Slayt:
                 if seri is not None and len(seri) > 1:
                     lo_, hi_ = float(min(seri)), float(max(seri))
                     pay_ = (hi_ - lo_) * .08 or 1
-                    cizgi_grafigi(self.sl, x + kw - sp_w, y + (h - sp_h) / 2, sp_w, sp_h, seri, renk,
-                                  rng=[lo_ - pay_, hi_ + pay_])
+                    ch_ = cizgi_grafigi(self.sl, x + kw - sp_w, y + (h - sp_h) / 2, sp_w, sp_h, seri, renk,
+                                        rng=[lo_ - pay_, hi_ + pay_], ad=f"{duz(etiket)} (son 48 ay)")
+                    kitap_notu(ch_, f"{duz(etiket)}, son 48 ay", getattr(self, "kaynak", ""))
             else:
                 etiket, deger, not_ = o[:3]
                 metin_kutusu(self.sl, x, y, kw, .22, etiket, 9, R["MUTED"], True)
@@ -438,9 +450,12 @@ class Slayt:
         esnek = [o for o in kol if oh(o) is None]
         eh = max(h - sabit, .5) / max(len(esnek), 1)
         yy = y
+        veri_adi = self.k.get("baslik", "")
         for o in kol:
             hh = oh(o) or eh
             t = o[0]
+            if t in ("eyebrow", "baslik2", "metin") and duz(o[1]).strip():
+                veri_adi = duz(o[1]).strip()
             if t == "eyebrow":
                 metin_kutusu(self.sl, x, yy, w, hh, o[1].upper(), 8, R["BLUE"], True, html=False)
             elif t == "sub":
@@ -457,7 +472,7 @@ class Slayt:
                 if len(o) > 3 and o[3]:
                     metin_kutusu(self.sl, x, yy + .78, w, hh - .78, o[3], 10.5, satir=1.15)
             elif t == "fig":
-                grafik_ekle(self.sl, o[1], x, yy, w, hh)
+                grafik_ekle(self.sl, o[1], x, yy, w, hh, veri_adi=veri_adi, kaynak=getattr(self, "kaynak", ""))
             elif t == "tablo":
                 tablo_ekle(self.sl, x, yy, w, hh, *o[1:])
             elif t == "harita":
@@ -549,14 +564,19 @@ def _ters_cevirme(ser_el, i):
             return
 
 
+def _temiz(v):
+    return None if v is None or (isinstance(v, float) and math.isnan(v)) else float(v)
+
+
 def cubuk_grafigi(sl, x, y, w, h, kategoriler, seriler, yatay=False, yigin=False, bosluk=.3, ters=False,
-                  rng=None, lejant=False, yazi=8.5):
-    """seriler: [dict(ad, degerler, renkler, etiketler, etiket_boy)]."""
+                  rng=None, lejant=False, yazi=8.5, ekler=None, veri_adi="Değer"):
+    """seriler: [dict(ad, degerler, renkler, etiketler, etiket_boy)]. ekler: veri sayfasına eklenip sonra başka
+    grafik türüne taşınacak seriler [dict(ad, degerler)] (ör. nokta serileri)."""
+    ekler = ekler or []
     cd = CategoryChartData()
     cd.categories = kategoriler
-    for s in seriler:
-        cd.add_series(s["ad"] or " ", [None if v is None or (isinstance(v, float) and math.isnan(v)) else float(v)
-                                       for v in s["degerler"]])
+    for s in seriler + ekler:
+        cd.add_series(s.get("ad") or veri_adi or "Değer", [_temiz(v) for v in s["degerler"]])
     if yatay:
         tur = XL_CHART_TYPE.BAR_STACKED if yigin else XL_CHART_TYPE.BAR_CLUSTERED
     else:
@@ -573,8 +593,8 @@ def cubuk_grafigi(sl, x, y, w, h, kategoriler, seriler, yatay=False, yigin=False
     pl.overlap = 100 if yigin else (-5 if len(seriler) > 1 else 0)
     pl.vary_by_categories = False
     _ortak_eksen(ch, yazi, True, ters)
-    tum = [float(v) for s in seriler for v in s["degerler"] if v is not None and not
-           (isinstance(v, float) and math.isnan(v))]
+    tum = [float(v) for s in seriler + [e for e in ekler if not e.get("konum")] for v in s["degerler"]
+           if v is not None and not (isinstance(v, float) and math.isnan(v))]
     if yigin and seriler:
         n_ = len(seriler[0]["degerler"])
         tum = [sum(float(s["degerler"][i] or 0) for s in seriler) for i in range(n_)] + [0.0]
@@ -593,6 +613,7 @@ def cubuk_grafigi(sl, x, y, w, h, kategoriler, seriler, yatay=False, yigin=False
         ust_ = hi + (pay if hi > 0 else 0)
         rng = [alt_, ust_]
     _aralik(ch, rng)
+    ch._eksen_araligi = rng
     for s, ser in zip(seriler, pl.series):
         ser.invert_if_negative = False
         rk = s.get("renkler") or [None] * len(s["degerler"])
@@ -623,11 +644,11 @@ def cubuk_grafigi(sl, x, y, w, h, kategoriler, seriler, yatay=False, yigin=False
 
 
 def cizgi_grafigi(sl, x, y, w, h, degerler, renk, kategoriler=None, etiketler=None, alan=False, rng=None,
-                  eksen=False, yazi=8, isaret=False):
+                  eksen=False, yazi=8, isaret=False, ad="Değer"):
     v = [None if d is None or (isinstance(d, float) and math.isnan(d)) else float(d) for d in degerler]
     cd = CategoryChartData()
-    cd.categories = kategoriler or [str(i) for i in range(len(v))]
-    cd.add_series(" ", v)
+    cd.categories = kategoriler or [str(i + 1) for i in range(len(v))]
+    cd.add_series(ad or "Değer", v)
     tur = XL_CHART_TYPE.AREA if alan else (XL_CHART_TYPE.LINE_MARKERS if isaret else XL_CHART_TYPE.LINE)
     gf = sl.shapes.add_chart(tur, Inches(x), Inches(y), Inches(w), Inches(h), cd)
     ch = gf.chart
@@ -669,6 +690,190 @@ def cizgi_grafigi(sl, x, y, w, h, degerler, renk, kategoriler=None, etiketler=No
                         r_.font.color.rgb = rgb(renk)
                 dl.position = XL_LABEL_POSITION.ABOVE
     return ch
+
+
+def _renk_el(E, renk):
+    sf = E("a:solidFill")
+    sf.append(sf.makeelement(qn("a:srgbClr"), {"val": renk.lstrip("#").upper()[:6]}))
+    return sf
+
+
+def _isaret_spPr(E, renk):
+    """Çizgisiz, yalnızca işaretli seri biçimi: (spPr, marker)."""
+    spPr = E("c:spPr")
+    ln = spPr.makeelement(qn("a:ln"), {})
+    ln.append(ln.makeelement(qn("a:noFill"), {}))
+    spPr.append(ln)
+    marker = E("c:marker")
+    marker.append(E("c:symbol", val="diamond"))
+    marker.append(E("c:size", val=7))
+    m = E("c:spPr")
+    m.append(_renk_el(lambda t: m.makeelement(qn(t), {}), renk))
+    mln = m.makeelement(qn("a:ln"), {})
+    mln.append(_renk_el(lambda t: mln.makeelement(qn(t), {}), renk))
+    m.append(mln)
+    marker.append(m)
+    return spPr, marker
+
+
+def noktalari_ekle_dikey(ch, n_nokta, renkler):
+    """Çubuk grafiğindeki son n_nokta seriyi, aynı eksenleri kullanan yalnızca işaretli çizgi serisine taşır."""
+    plotArea = ch._chartSpace.chart.plotArea
+    bar = plotArea.find(qn("c:barChart"))
+    E = lambda tag, **a: plotArea.makeelement(qn(tag), {k: str(v) for k, v in a.items()})
+    sers = bar.findall(qn("c:ser"))[-n_nokta:]
+    eksen = [el.get("val") for el in bar.findall(qn("c:axId"))]
+    line = E("c:lineChart")
+    line.append(E("c:grouping", val="standard"))
+    line.append(E("c:varyColors", val=0))
+    for ser_el, renk in zip(sers, renkler):
+        bar.remove(ser_el)
+        for tag in ("c:invertIfNegative", "c:shape", "c:dLbls", "c:dPt", "c:spPr", "c:pictureOptions"):
+            for el in ser_el.findall(qn(tag)):
+                ser_el.remove(el)
+        spPr, marker = _isaret_spPr(E, renk)
+        tx = ser_el.find(qn("c:tx"))
+        (tx if tx is not None else ser_el.find(qn("c:order"))).addnext(spPr)
+        spPr.addnext(marker)
+        ser_el.append(E("c:smooth", val=0))
+        line.append(ser_el)
+    line.append(E("c:marker", val=1))
+    for a in eksen:
+        line.append(E("c:axId", val=a))
+    bar.addnext(line)
+
+
+def noktalari_ekle_yatay(ch, n_kat, renk, eksen_araligi):
+    """Yatay çubuk grafiğinde: son iki seri (nokta değerleri, konumlar) XY dağılım serisine taşınır; nokta her
+    kategorinin ortasına (konum = sıra + 0,5) gelir. Dağılım eksenleri gizlidir, değer ekseni çubuklarınkiyle aynıdır."""
+    plotArea = ch._chartSpace.chart.plotArea
+    bar = plotArea.find(qn("c:barChart"))
+    E = lambda tag, **a: plotArea.makeelement(qn(tag), {k: str(v) for k, v in a.items()})
+    s_deg, s_kon = bar.findall(qn("c:ser"))[-2:]
+    bar.remove(s_deg)
+    bar.remove(s_kon)
+    ser = E("c:ser")
+    for tag in ("c:idx", "c:order", "c:tx"):
+        el = s_deg.find(qn(tag))
+        if el is not None:
+            ser.append(el)
+    spPr, marker = _isaret_spPr(E, renk)
+    ser.append(spPr)
+    ser.append(marker)
+    xv, yv = E("c:xVal"), E("c:yVal")
+    xv.append(s_deg.find(qn("c:val")).find(qn("c:numRef")))
+    yv.append(s_kon.find(qn("c:val")).find(qn("c:numRef")))
+    ser.append(xv)
+    ser.append(yv)
+    ser.append(E("c:smooth", val=0))
+    sc = E("c:scatterChart")
+    sc.append(E("c:scatterStyle", val="lineMarker"))
+    sc.append(E("c:varyColors", val=0))
+    sc.append(ser)
+    sc.append(E("c:axId", val=60010))
+    sc.append(E("c:axId", val=60020))
+    bar.addnext(sc)
+    son = plotArea.findall(qn("c:valAx"))[-1]
+
+    def eksen(ax_id, pos, cross, lo, hi, crosses):
+        a = E("c:valAx")
+        a.append(E("c:axId", val=ax_id))
+        scl = E("c:scaling")
+        scl.append(E("c:orientation", val="minMax"))
+        scl.append(E("c:max", val=round(hi, 4)))
+        scl.append(E("c:min", val=round(lo, 4)))
+        a.append(scl)
+        a.append(E("c:delete", val=1))
+        a.append(E("c:axPos", val=pos))
+        a.append(E("c:numFmt", formatCode="General", sourceLinked=0))
+        a.append(E("c:majorTickMark", val="none"))
+        a.append(E("c:minorTickMark", val="none"))
+        a.append(E("c:tickLblPos", val="none"))
+        a.append(E("c:crossAx", val=cross))
+        a.append(E("c:crosses", val=crosses))
+        a.append(E("c:crossBetween", val="midCat"))
+        return a
+    lo, hi = eksen_araligi
+    ax_x = eksen(60010, "b", 60020, lo, hi, "autoZero")
+    ax_y = eksen(60020, "r", 60010, 0, n_kat, "max")
+    son.addnext(ax_x)
+    ax_x.addnext(ax_y)
+
+
+def coklu_cizgi_grafigi(sl, x, y, w, h, kategoriler, seriler, yazi=8, son_etiket=True, veri_adi="Değer"):
+    """Birden çok çizgi serisi (kesikli/düz, kalınlık) — ör. KKO, 12 aylık ortalama, 10 yıllık ortalama."""
+    from pptx.enum.dml import MSO_LINE_DASH_STYLE
+    cd = CategoryChartData()
+    cd.categories = kategoriler
+    for s in seriler:
+        cd.add_series(s.get("ad") or veri_adi, [_temiz(v) for v in s["degerler"]])
+    gf = sl.shapes.add_chart(XL_CHART_TYPE.LINE, Inches(x), Inches(y), Inches(w), Inches(h), cd)
+    ch = gf.chart
+    ch.has_legend = True
+    ch.legend.position = XL_LEGEND_POSITION.TOP
+    ch.legend.include_in_layout = False
+    ch.legend.font.size = Pt(yazi)
+    _ortak_eksen(ch, yazi, False, alt_etiket=False)
+    tum = [_temiz(v) for s in seriler for v in s["degerler"]]
+    tum = [v for v in tum if v is not None]
+    va = ch.value_axis
+    va.minimum_scale, va.maximum_scale = math.floor(min(tum) - 2), math.ceil(max(tum) + 2)
+    va.has_major_gridlines = True
+    va.major_gridlines.format.line.color.rgb = rgb("#E7E6E6")
+    va.tick_labels.font.size = Pt(yazi)
+    va.tick_labels.number_format = '"%"0'
+    va.tick_labels.number_format_is_linked = False
+    ca = ch.category_axis._element
+    adim = max(len(kategoriler) // 10, 1)
+    for tag in ("c:tickLblSkip", "c:tickMarkSkip"):
+        el = ca.makeelement(qn(tag), {"val": str(adim)})
+        ca.append(el)
+    for s, ser in zip(seriler, ch.plots[0].series):
+        ser.smooth = False
+        ser.marker.style = XL_MARKER_STYLE.NONE
+        ser.format.line.color.rgb = rgb(s.get("renk", R["NAVY"]))
+        ser.format.line.width = Pt(s.get("kalinlik", 1.75))
+        if s.get("kesik"):
+            ser.format.line.dash_style = MSO_LINE_DASH_STYLE.DASH
+    if son_etiket:
+        ser = ch.plots[0].series[0]
+        v0 = [_temiz(v) for v in seriler[0]["degerler"]]
+        i = max(i for i, v in enumerate(v0) if v is not None)
+        dl = ser.points[i].data_label
+        dl.text_frame.text = "%" + f"{v0[i]:.1f}".replace(".", ",")
+        dl.text_frame._txBody.find(qn("a:bodyPr")).set("wrap", "none")
+        for p in dl.text_frame.paragraphs:
+            for r_ in p.runs:
+                r_.font.size = Pt(yazi + .5)
+                r_.font.bold = True
+                r_.font.color.rgb = rgb(seriler[0].get("renk", R["NAVY"]))
+        dl.position = XL_LABEL_POSITION.RIGHT
+    return ch
+
+
+def kitap_notu(ch, veri_adi: str, kaynak: str):
+    """Grafiğin gömülü Excel sayfasına verinin adını ve kaynağını yazar (A1: başlık, verinin altında not)."""
+    try:
+        from openpyxl import load_workbook
+        wb_ = ch.part.chart_workbook
+        xp = wb_.xlsx_part
+        if xp is None:
+            return
+        kitap = load_workbook(io.BytesIO(xp.blob))
+        ws = kitap.worksheets[0]
+        if not ws["A1"].value:
+            ws["A1"] = "Kategori"
+        n = ws.max_row
+        ws.cell(row=n + 2, column=1, value="Veri")
+        ws.cell(row=n + 2, column=2, value=veri_adi or "")
+        ws.cell(row=n + 3, column=1, value="Kaynak")
+        ws.cell(row=n + 3, column=2, value=kaynak or "")
+        ws.column_dimensions["A"].width = 28
+        b = io.BytesIO()
+        kitap.save(b)
+        wb_.update_from_xlsx_blob(b.getvalue())
+    except Exception:
+        pass
 
 
 def karma_grafik(sl, x, y, w, h, kategoriler, seriler, cizgi_s, yazi=8.5):
@@ -847,12 +1052,20 @@ def karma_grafik(sl, x, y, w, h, kategoriler, seriler, cizgi_s, yazi=8.5):
     return ch
 
 
-def grafik_ekle(sl, fig, x, y, w, h):
-    """Plotly figürünü PowerPoint grafiğine çevirir (çubuk, yığılmış çubuk, çizgi, alan, çubuk + çizgi)."""
+def grafik_ekle(sl, fig, x, y, w, h, veri_adi="", kaynak=""):
+    """Plotly figürünü PowerPoint grafiğine çevirir; grafiğin Excel sayfasına verinin adı ve kaynağı yazılır."""
+    ch = _grafik_ekle(sl, fig, x, y, w, h, veri_adi)
+    if ch is not None:
+        kitap_notu(ch, veri_adi, kaynak)
+
+
+def _grafik_ekle(sl, fig, x, y, w, h, veri_adi=""):
+    """Çubuk, yığılmış çubuk, çubuk + nokta, çubuk + çizgi (ikincil eksen), çizgi(ler), alan."""
     izler = list(fig.data)
     lay = fig.layout
     cubuk = [t for t in izler if t.type == "bar"]
     cizgiler = [t for t in izler if t.type == "scatter" and "lines" in (t.mode or "lines")]
+    isaretler = [t for t in izler if t.type == "scatter" and (t.mode or "") == "markers"]
     yazilar = [t for t in izler if t.type == "scatter" and (t.mode or "") == "text"]
     if cubuk:
         yatay = (cubuk[0].orientation or "v") == "h"
@@ -891,10 +1104,31 @@ def grafik_ekle(sl, fig, x, y, w, h):
         if cizgiler and yigin:   # yığılmış çubuk + çizgi: tek grafik, çizgi sağ (ikincil) eksende
             t = cizgiler[0]
             etk = list(t.text) if t.text is not None and not isinstance(t.text, str) else None
-            karma_grafik(sl, x, y, w, h, kategoriler, seriler, dict(
+            return karma_grafik(sl, x, y, w, h, kategoriler, seriler, dict(
                 ad=duz(t.name or ""), degerler=[float(v) for v in t.y], renk=t.line.color or R["RED"],
                 etiketler=[duz(e) for e in etk] if etk else None), yazi=8.5)
-            return
+        if isaretler:            # çubuk + nokta (ör. 10 yıllık ortalama): tek grafik, aynı veri sayfası
+            n_kat = len(kategoriler)
+            yazi = 8 if n_kat <= 12 else (7 if n_kat <= 20 else 6.5)
+            kk = [duz(k) for k in kat_kaynak]
+            ekler, renkler = [], []
+            for t in isaretler:
+                eksen_v = list(t.x if yatay else t.y)
+                eksen_k = [duz(k) for k in (t.y if yatay else t.x)]
+                es = dict(zip(eksen_k, eksen_v))
+                ekler.append(dict(ad=duz(t.name or ""), degerler=[es.get(k) for k in kk]))
+                renkler.append(t.marker.color if isinstance(t.marker.color, str) else R["RED"])
+            if yatay:            # dağılım serisi için kategori ortası konumları
+                ekler = ekler[:1] + [dict(ad="Konum (grafik yardımcı sütunu)", degerler=[i + .5 for i in range(n_kat)],
+                                          konum=True)]
+            lejant_ = True
+            ch = cubuk_grafigi(sl, x, y, w, h, kategoriler, seriler, yatay, yigin, float(lay.bargap or .3), ters,
+                               None, lejant_, yazi, ekler=ekler, veri_adi=veri_adi)
+            if yatay:
+                noktalari_ekle_yatay(ch, n_kat, renkler[0], ch._eksen_araligi or [0, 100])
+            else:
+                noktalari_ekle_dikey(ch, len(ekler), renkler)
+            return ch
         cy, chh = y, h
         if cizgiler:  # çubuk + çizgi: çizgi üst bantta ayrı (düzenlenebilir) bir çizgi grafiği olarak
             t = cizgiler[0]
@@ -913,9 +1147,14 @@ def grafik_ekle(sl, fig, x, y, w, h):
             rng = None
         n_kat = len(kategoriler)
         yazi = 8.5 if n_kat <= 12 else (7.5 if n_kat <= 20 else 7)
-        cubuk_grafigi(sl, x, cy, w, chh, kategoriler, seriler, yatay, yigin, float(lay.bargap or .3), ters, rng,
-                      lejant, yazi)
-        return
+        return cubuk_grafigi(sl, x, cy, w, chh, kategoriler, seriler, yatay, yigin, float(lay.bargap or .3), ters,
+                             rng, lejant, yazi, veri_adi=veri_adi)
+    if len(cizgiler) > 1:      # birden çok çizgi (kesikli / sabit ortalama çizgileri)
+        kat = [duz(v) for v in cizgiler[0].x]
+        return coklu_cizgi_grafigi(sl, x, y, w, h, kat, [dict(
+            ad=duz(t.name or ""), degerler=list(t.y), renk=t.line.color or R["NAVY"],
+            kesik=(t.line.dash or "") in ("dash", "dot", "dashdot", "longdash"), kalinlik=float(t.line.width or 2) * .8)
+            for t in cizgiler], veri_adi=veri_adi)
     if cizgiler:
         t = cizgiler[0]
         alan = (t.fill or "") in ("tozeroy", "tonexty")
@@ -945,6 +1184,7 @@ def grafik_ekle(sl, fig, x, y, w, h):
         notlar = [duz(a.text) for a in (lay.annotations or [])]
         if notlar:
             metin_kutusu(sl, x + w * .45, y + h * .62, w * .5, .5, "\n".join(notlar), 8, R["INK"], hiza="r")
+        return ch
 
 
 # ---------------------------------------------------------------------------------------------- tablo
