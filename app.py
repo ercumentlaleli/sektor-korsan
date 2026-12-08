@@ -2504,8 +2504,8 @@ with tab_sunum:
     # Streamlit Cloud uygulama dosyası değişince app.py'yi yeniden çalıştırır ama içe aktarılmış yardımcı modülleri
     # bellekteki eski haliyle tutabilir; sunum modülleri her çalıştırmada güncel dosyadan yeniden yüklenir.
     import importlib as _il
-    import bolgeler as _m1, pptx_sunum as _m2, riskler as _m3, ulkeler as _m4
-    for _m in (_m1, _m2, _m3, _m4):
+    import bolgeler as _m1, pptx_sunum as _m2, riskler as _m3, ulkeler as _m4, data as _m5
+    for _m in (_m1, _m2, _m3, _m4, _m5):
         _il.reload(_m)
     from pptx_sunum import Sunum as _Sunum
     PS = _Sunum()   # bu sekmedeki slaytlar çizilirken düzenlenebilir PPTX için kaydedilir
@@ -4123,11 +4123,8 @@ with tab_sunum:
 
     # ---------------------------------------------------------- slayt 18: seçili kaynaklardan haberler ve raporlar
     from data import KAYNAK_EN, KAYNAK_TR, secili_kaynak_haberleri
-    gun13 = 90
-    hb13 = secili_kaynak_haberleri(sn_kod, gun13)
-    if len(hb13) < 40:  # az haber çıkan sektörlerde pencere genişletilir
-        gun13 = 180
-        hb13 = secili_kaynak_haberleri(sn_kod, gun13)
+    gun13 = 31   # son 31 gün (haberler ve kurumsal yayınlar)
+    hb13 = secili_kaynak_haberleri(sn_kod, gun13, kurumsal_gun=gun13)
 
     def kaynak_karisik(liste: list[dict], n: int) -> list[dict]:
         """Kaynaklar arasında sırayla seçim (her kaynakta Google'ın ilgi sırası); sonra tarihe göre."""
@@ -4156,7 +4153,7 @@ with tab_sunum:
             secd_yaz('Seçili kaynaklarda bu sektöre ilişkin haber bulunamadı ya da haber kaynağına şu an erişilemedi.')
         else:
             n_rap = sum(h["rapor"] for _, h in tum13)
-            secd_yaz(f'Son {gun13 // 30} ayda seçili ekonomi yayınlarında, son bir yılda ise kurumların sayfalarında '
+            secd_yaz(f'Son {gun13} günde seçili ekonomi yayınlarında ve kurumların sayfalarında '
                      f'başlığında sektörün geçtiği {len(tum13)} haber ve rapor derlenmiştir; bunların {n_rap} tanesi '
                      f'rapor, araştırma ya da kurumsal yayın niteliğindedir. Başlıklar ilgili sayfaya bağlantı '
                      f'içermektedir.')
@@ -4201,8 +4198,8 @@ with tab_sunum:
                     kol13.append(lst)
                 PS.satir([[("haber_tablosu", kol13)]])
         src("Google Haberler RSS, yalnızca şu kaynaklar: " + ", ".join(list(KAYNAK_TR.values()) + list(KAYNAK_EN.values()))
-            + f" · başlıkta sektör terimi geçenler · haberler son {gun13} gün, kurumsal yayınlar (TCMB, OECD, IMF, BM) son "
-              "365 gün · kaynak başına dengeli seçim, en yeni üstte")
+            + f" · başlıkta sektör terimi geçenler · haberler ve kurumsal yayınlar (TCMB, OECD, IMF, BM) son {gun13} gün · "
+              "kaynak başına dengeli seçim, en yeni üstte")
     slayt_ayrac()
 
     # ---------------------------------------------------------- slayt 19: sektöre ilişkin riskler

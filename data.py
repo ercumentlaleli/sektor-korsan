@@ -380,7 +380,7 @@ RAPOR_KELIME = ("rapor", "araştırma", "görünüm", "endeks", "anket", "report
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
-def secili_kaynak_haberleri(kod: str, gun: int = 90) -> list[dict]:
+def secili_kaynak_haberleri(kod: str, gun: int = 90, kurumsal_gun: int | None = 365) -> list[dict]:
     """Yalnızca seçili kaynaklardan (site:) başlığında sektör terimi geçen haber ve raporlar.
     Kurumsal kaynaklarda (TCMB, OECD, IMF, BM) rapor seyrek olduğundan 365 güne bakılır."""
     import re as _re
@@ -394,7 +394,7 @@ def secili_kaynak_haberleri(kod: str, gun: int = 90) -> list[dict]:
     def sorgu(alan: str, dil: str) -> list[dict]:
         terimler = tr_t if dil == "tr" else en_t
         it_ = " OR ".join(f'intitle:"{t}"' if " " in t else f"intitle:{t}" for t in terimler)
-        g = 365 if alan in KURUMSAL else gun
+        g = (kurumsal_gun or gun) if alan in KURUMSAL else gun
         yer = "hl=tr&gl=TR&ceid=TR:tr" if dil == "tr" else "hl=en-US&gl=US&ceid=US:en"
         url = f"https://news.google.com/rss/search?q={quote(f'({it_}) site:{alan} when:{g}d')}&{yer}"
         for deneme in range(3):
@@ -415,12 +415,15 @@ def secili_kaynak_haberleri(kod: str, gun: int = 90) -> list[dict]:
             baslik = (it.findtext("title") or "").removesuffix(f" - {kaynak}").strip()
             # liste/etiket sayfaları, KAP bildirimleri ve borsa kodu sayfaları
             if (not baslik or "Sayfa:" in baslik or "KAP Haberleri" in baslik or " | " in baslik
-                    or _re.fullmatch(r"[A-ZÇĞİÖŞÜ0-9 .\-]+", baslik)):
+                    or "Stock Price Quote" in baslik or _re.fullmatch(r"[A-ZÇĞİÖŞÜ0-9 .\-]+", baslik)):
                 continue
             try:
                 tarih = parsedate_to_datetime(it.findtext("pubDate"))
             except Exception:
                 tarih = None
+            # Google'ın "when:" süzgeci kesin değil: yayın tarihi pencerenin dışında kalanlar elenir
+            if tarih is None or tarih < pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=g + 1):
+                continue
             kurumsal = alan in KURUMSAL
             out.append({"baslik": baslik, "link": it.findtext("link"), "kaynak": ad, "tarih": tarih, "dil": dil,
                         "rapor": kurumsal or any(k in baslik.lower() for k in RAPOR_KELIME)})
