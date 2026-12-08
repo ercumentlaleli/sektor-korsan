@@ -2340,21 +2340,29 @@ def uretim_slayti(no: int, kod: str, ad: str, bant: bool = False, siralama: bool
         if bant:  # koyu başlık şeridi (diğer slaytlar gibi)
             slayt_baslik(no, ad)
         l, r = st.columns([1, 1.15], gap="large")
+        # 1. slayt: büyük rakam yılbaşından bugüne büyüme; sektör slaytı: son ayın yıllık değişimi
+        vurgu_ytd = siralama and b_ytd and len(b_y) > 0
+        buyuk_v = b_y.iloc[-1] if vurgu_ytd else u_v
+        buyuk_etiket = (f"Sanayi üretim endeksi, Ocak–{AYLAR_[b_ay - 1]} {b_y.index[-1]} ortalaması, geçen yılın aynı "
+                        f"dönemine göre değişim" if vurgu_ytd else "Sanayi üretim endeksi, yıllık değişim")
         with l:
             boy = "" if len(ad) < 22 else ' style="font-size:1.5rem"'
             ust_ = "" if bant else (f'<div class="eyebrow"><span class="sno">{no}</span>Aylık sanayi göstergeleri</div>'
                                     f'<div class="hero"{boy}>{ad}</div>')
             st.markdown(ust_ + f'<p style="margin:{".4rem" if bant else "1.4rem"} 0 .2rem 0;font-weight:600;font-size:.92rem">'
-                        f'Sanayi üretim endeksi, yıllık değişim</p>'
-                        + big_pct(u_v, "neg" if u_v < 0 else "pos"), unsafe_allow_html=True)
+                        f'{buyuk_etiket}</p>'
+                        + big_pct(buyuk_v, "neg" if buyuk_v < 0 else "pos"), unsafe_allow_html=True)
             c1 = (f"{ay(u_p)} itibarıyla sanayi üretimi geçen yılın aynı ayına göre "
                   f"<b>{deg_fiil(u_v)}</b>.")
             if not np.isnan(u_once):
                 c1 += (f" Bir yıl önce aynı ayda yıllık değişim {pct(u_once)} olarak gerçekleşmiştir.")
+            if vurgu_ytd:   # yılbaşından bugüne cümlesi önce, aylık değişim sonra (vurgusuz)
+                c1 = (f"Ocak–{AYLAR_[b_ay - 1]} {b_y.index[-1]} döneminde sanayi üretimi geçen yılın aynı dönemine göre "
+                      f"<b>{deg_fiil(buyuk_v)}</b>. " + c1)
             st.markdown(f'<div class="sub" style="margin-top:.8rem;font-size:.9rem;color:{INK}">{c1}</div>',
                         unsafe_allow_html=True)
             ytd_txt = ""
-            if b_ytd and len(b_y):
+            if b_ytd and len(b_y) and not vurgu_ytd:
                 v_ = b_y.iloc[-1]
                 ytd_txt = (f'Ocak–{AYLAR_[b_ay - 1]} {b_y.index[-1]} döneminde üretim, geçen yılın aynı dönemine göre '
                            f'<b style="font-weight:700;font-size:1.25rem;color:{TEAL if v_ >= 0 else RED}">'
@@ -2373,9 +2381,9 @@ def uretim_slayti(no: int, kod: str, ad: str, bant: bool = False, siralama: bool
             f_1 = yillik_bar(b_y, b_ytd, b_ay, ref=ref, ad=ad, h=250 if siralama else 330)
             st.plotly_chart(f_1, width="stretch", config=CFG, key=f"sunum_s{no}_bar_{kod}")
         if PS is not None:
-            buyuk_ = (f'<span style="color:{RED if u_v < 0 else NAVY}">{"−" if u_v < 0 else ""}'
-                      f'<span style="font-size:.6em">%</span>{num(abs(u_v))}</span>')
-            PS.satir([[("buyuk", "Sanayi üretim endeksi, yıllık değişim", buyuk_,
+            buyuk_ = (f'<span style="color:{RED if buyuk_v < 0 else NAVY}">{"−" if buyuk_v < 0 else ""}'
+                      f'<span style="font-size:.6em">%</span>{num(abs(buyuk_v))}</span>')
+            PS.satir([[("buyuk", buyuk_etiket, buyuk_,
                         c1 + (f"<br><br>{ytd_txt.replace('font-size:1.25rem', 'font-size:1.15em')}" if ytd_txt else ""))],
                       [("metin", "<b>Sanayi üretim endeksi</b>", 11),
                        ("sub", "● Yıllık ortalama, önceki yıla göre" + ek + lej), ("fig", f_1)]], [1, 1.15])
