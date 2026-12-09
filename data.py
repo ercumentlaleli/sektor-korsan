@@ -344,6 +344,27 @@ def pazar_tablosu(U: Urunler, yil: int, usd_ort: float) -> pd.DataFrame:
 import numpy as np  # noqa: E402  (pazar_tablosu için)
 
 
+@dataclass
+class Urunler6:
+    """6 haneli (CPA) sanayi ürün istatistikleri; gizli (c) değerler NaN."""
+    bilgi: pd.DataFrame        # kod -> ad, birim, nace, nace4
+    deger: pd.DataFrame        # kod x yıl, satış değeri TL
+    miktar: pd.DataFrame       # kod x yıl, satış miktarı
+    gizli: pd.DataFrame        # kod x yıl, True = gizli
+
+
+@st.cache_data(show_spinner=False)
+def load_urun6(surum: float = 0) -> Urunler6 | None:
+    if not (DATA_DIR / "urun6_deger.csv").exists():
+        return None
+    oku = lambda ad: pd.read_csv(DATA_DIR / ad, index_col=0, dtype={"kod": str})  # noqa: E731
+    bilgi = pd.read_csv(DATA_DIR / "urun6_bilgi.csv", dtype=str).set_index("kod")
+    deger, miktar, gizli = oku("urun6_deger.csv"), oku("urun6_miktar.csv"), oku("urun6_gizli.csv").astype(bool)
+    for d in (deger, miktar, gizli):
+        d.index = d.index.astype(str)
+    return Urunler6(bilgi, deger, miktar.reindex(deger.index), gizli.reindex(deger.index).fillna(False))
+
+
 @st.cache_data(show_spinner=False)
 def load_kredi(surum: float = 0) -> pd.DataFrame:
     """Sektör kredileri (TCMB sektör bilançoları): yil, seri (eski/yeni), sektor, nakdi, sorunlu (bin TL)."""

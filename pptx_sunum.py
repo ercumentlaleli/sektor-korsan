@@ -1597,7 +1597,7 @@ def kitap_notu(ch, veri_adi: str, kaynak: str):
         pass
 
 
-def karma_grafik(sl, x, y, w, h, kategoriler, seriler, cizgi_s, yazi=8.5):
+def karma_grafik(sl, x, y, w, h, kategoriler, seriler, cizgi_s, yazi=8.5, deger_ekseni=False):
     """Yığılmış sütun + çizgi (ikincil eksen) tek bir PowerPoint grafiği. Tüm seriler aynı veri sayfasındadır;
     çizgi serisi çubuk grafiğinden alınıp ikincil eksenli bir çizgi grafiğine taşınır."""
     tum = seriler + [dict(ad=cizgi_s["ad"], degerler=cizgi_s["degerler"])]
@@ -1613,7 +1613,13 @@ def karma_grafik(sl, x, y, w, h, kategoriler, seriler, cizgi_s, yazi=8.5):
     ch.legend.font.size = Pt(yazi)
     pl = ch.plots[0]
     pl.gap_width, pl.overlap = 55, 100
-    _ortak_eksen(ch, yazi, True)
+    _ortak_eksen(ch, yazi, not deger_ekseni)
+    if deger_ekseni:     # sütunların değer ekseni solda, yazılı
+        va = ch.value_axis
+        va.tick_label_position = XL_TICK_LABEL_POSITION.NEXT_TO_AXIS
+        va.tick_labels.font.size = Pt(EKSEN_YAZI)
+        va.tick_labels.font.color.rgb = rgb(R["MUTED"])
+        va.format.line.color.rgb = rgb(R["LINE"])
     # eksen veriye göre: en uzun sütun yüksekliğin %80'i (üstteki bant çizgi ve etiketleri için)
     yigin_top = [sum(float(s["degerler"][i] or 0) for s in seriler) for i in range(len(kategoriler))]
     ust_c = max([v for v in yigin_top if math.isfinite(v)] or [0])
@@ -1868,7 +1874,8 @@ def _grafik_ekle(sl, fig, x, y, w, h, veri_adi=""):
             etk = list(t.text) if t.text is not None and not isinstance(t.text, str) else None
             return karma_grafik(sl, x, y, w, h, kategoriler, seriler, dict(
                 ad=duz(t.name or ""), degerler=[float(v) for v in t.y], renk=t.line.color or R["RED"],
-                etiketler=[duz(e) for e in etk] if etk else None), yazi=8.5)
+                etiketler=[duz(e) for e in etk] if etk else None), yazi=8.5,
+                deger_ekseni=lay.yaxis.visible is not False)
         if isaretler:            # çubuk + nokta (ör. 10 yıllık ortalama): tek grafik, aynı veri sayfası
             n_kat = len(kategoriler)
             yazi = 8 if n_kat <= 12 else (7 if n_kat <= 20 else 6.5)

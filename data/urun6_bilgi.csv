@@ -1,0 +1,1472 @@
+kod,ad,birim,nace,nace4
+10.11.11,"Büyükbaş hayvan eti, taze veya soğutulmuş",Kilogram (kg),C10,C1011
+10.11.13,"Koyun eti, taze veya soğutulmuş",Kilogram (kg),C10,C1011
+10.11.20,"Büyükbaş hayvanlar ile domuz, koyun, keçi, at ve diğer at türü hayvanların yenilebilir sakatatları, taze veya soğutulmuş",Kilogram (kg),C10,C1011
+10.11.31,"Büyükbaş hayvanların etleri, dondurulmuş",Kilogram (kg),C10,C1011
+10.11.33,"Koyun eti, dondurulmuş",Kilogram (kg),C10,C1011
+10.11.36,"Diğer etler ve yenilebilir sakatatlar, taze, soğutulmuş ve dondurulmuş",Kilogram (kg),C10,C1011
+10.11.41,Posttan elde edilen yağlı yünler,Kilogram (kg),C10,C1011
+10.11.42,"Ham post ve deriler, bütün halde (büyükbaş veya at türü hayvanların)",Adet sayısı (p/st),C10,C1011
+10.11.43,"Ham post ve deriler, bütün halde olanlar hariç (büyükbaş veya at türü hayvanların)",Kilogram (kg),C10,C1011
+10.11.44,Ham post ve deriler (koyun ve kuzuların),Adet sayısı (p/st),C10,C1011
+10.11.45,Ham post ve deriler (keçi ve oğlakların),Adet sayısı (p/st),C10,C1011
+10.11.50,"Katı yağlar (büyükbaş hayvanlardan, koyunlardan, keçilerden ve domuzlardan elde edilenler)",Kilogram (kg),C10,C1011
+10.11.60,"İşlenmemiş sakatatlar, yenilemeyen",Kilogram (kg),C10,C1011
+10.12.10,"Kümes hayvanları etleri, taze veya soğutulmuş",Kilogram (kg),C10,C1012
+10.12.20,"Kümes hayvanları etleri, dondurulmuş",Kilogram (kg),C10,C1012
+10.12.30,Kümes hayvanları yağları,Kilogram (kg),C10,C1012
+10.12.40,Kümes hayvanlarının yenilebilir sakatatları,Kilogram (kg),C10,C1012
+10.13.12,"Büyükbaş hayvan etleri, tuzlanmış, kurutulmuş veya tütsülenmiş",Kilogram (kg),C10,C1013
+10.13.13,"Diğer et ve yenilebilir sakatatlar (tuzlanmış, salamura edilmiş, kurutulmuş veya tütsülenmiş); et veya sakatattan yenilebilir un ve kaba unlar",Kilogram (kg),C10,C1013
+10.13.14,"Sosis, pişmemiş köfte ve benzeri ürünler (et, sakatat veya kandan yapılanlar)",Kilogram (kg),C10,C1013
+10.13.15,"Diğer hazırlanmış ve korunmuş etler, sakatatlar veya kanlar",Kilogram (kg),C10,C1013
+10.13.16,"Et unu, kaba et unu ve peletleri (insan tüketimine uygun olmayan); kıkırdaklar",Kilogram (kg),C10,C1013
+10.13.91,Et ürünleri üretimi için pişirme ve diğer hazırlama hizmetleri,Türk Lirası (TL),C10,C1013
+10.20.11,"Balık filetosu ve diğer balık etleri (kıyılmış olsun veya olmasın), taze veya soğutulmuş",Kilogram (kg),C10,C1020
+10.20.13,"Balık, dondurulmuş",Kilogram (kg),C10,C1020
+10.20.14,"Balık filetosu, dondurulmuş",Kilogram (kg),C10,C1020
+10.20.15,"Balık eti (kıyılmış olsun veya olmasın), dondurulmuş",Kilogram (kg),C10,C1020
+10.20.16,"Balık ciğeri ve yumurtası, dondurulmuş",Kilogram (kg),C10,C1020
+10.20.21,"Balık filetosu (kurutulmuş, tuzlanmış veya salamura edilmiş, fakat tütsülenmemiş olanlar)",Kilogram (kg),C10,C1020
+10.20.22,"Balık ciğeri, yumurtası, yüzgeci, başı, kuyruğu, midesi ve yenilebilir kısımları (kurutulmuş, tütsülenmiş, tuzlanmış veya salamura edilmiş); insan tüketimine uygun balık unları, kaba unları ve peletleri",Kilogram (kg),C10,C1020
+10.20.23,"Balık, kurutulmuş (tuzlanmış veya salamura edilmiş olsun veya olmasın)",Kilogram (kg),C10,C1020
+10.20.24,"Balık, tütsülenmiş",Kilogram (kg),C10,C1020
+10.20.25,"Balık, başka şekilde hazırlanmış veya korunmuş (hazır balık yemekleri hariç)",Kilogram (kg),C10,C1020
+10.20.26,Havyar ve havyar ikameleri,Kilogram (kg),C10,C1020
+10.20.31,"Kabuklular, dondurulmuş, kurutulmuş, tuzlanmış veya salamura edilmiş",Kilogram (kg),C10,C1020
+10.20.32,"Yumuşakçalar, dondurulmuş, kurutulmuş, tuzlanmış veya salamura edilmiş",Kilogram (kg),C10,C1020
+10.20.33,"Diğer su omurgasızları ve su yosunları, dondurulmuş, kurutulmuş, tuzlanmış veya salamura edilmiş",Kilogram (kg),C10,C1020
+10.20.34,"Kabuklular, yumuşakçalar ve diğer su omurgasızları (başka şekillerde hazırlanmış veya korunmuş)",Kilogram (kg),C10,C1020
+10.20.41,"Balıkların, kabukluların, yumuşakçaların, diğer su omurgasızlarının veya su yosunlarının insan tüketimine uygun olmayan unları, kaba unları ve peletleri",Kilogram (kg),C10,C1020
+10.20.42,"Balıkların, kabukluların, yumuşakçaların, diğer su omurgasızlarının veya su ürünlerinin yenilemeyen diğer ürünleri",Kilogram (kg),C10,C1020
+10.31.11,"Patates, dondurulmuş",Kilogram (kg),C10,C1031
+10.31.13,"Patates, kurutulmuş (un, kaba un, pul, granül ve pelet formunda olanlar)",Kilogram (kg),C10,C1031
+10.31.14,"Patates, hazırlanmış veya korunmuş",Kilogram (kg),C10,C1031
+10.32.11,Domates suyu,Litre (l),C10,C1032
+10.32.12,Portakal suyu,Türk Lirası (TL),C10,C1032
+10.32.13,Greyfurt suyu,Litre (l),C10,C1032
+10.32.14,Ananas suyu,Litre (l),C10,C1032
+10.32.15,Üzüm suyu,Litre (l),C10,C1032
+10.32.16,Elma suyu,Litre (l),C10,C1032
+10.32.17,Meyve ve sebze suları karışımları,Litre (l),C10,C1032
+10.32.18,Diğer meyve ve sebze suları,Litre (l),C10,C1032
+10.39.11,"Sebze, dondurulmuş (patates hariç)",Kilogram (kg),C10,C1039
+10.39.12,"Sebze, geçici olarak korunmuş (patates hariç)",Kilogram (kg),C10,C1039
+10.39.13,"Sebze, kurutulmuş (patates hariç)",Kilogram (kg),C10,C1039
+10.39.14,"Sebze ve meyveler, kesilmiş ve paketlenmiş",Kilogram (kg),C10,C1039
+10.39.15,"Fasulye, sirke veya asetik asit dışında korunmuş (hazır sebze yemekleri hariç)",Kilogram (kg),C10,C1039
+10.39.16,"Bezelye, sirke veya asetik asit dışında korunmuş (hazır sebze yemekleri hariç)",Kilogram (kg),C10,C1039
+10.39.17,"Diğer sebzeler (patates hariç), sirke veya asetik asit dışında korunmuş (hazır sebze yemekleri hariç)",Kilogram (kg),C10,C1039
+10.39.18,"Sebze (patates hariç), meyve, sert kabuklu yemişler ve diğer bitkilerin yenilebilir kısımları, hazır veya sirke ya da asetik asit kullanılarak korunmuş",Kilogram (kg),C10,C1039
+10.39.21,"Meyve ve sert kabuklu yemişler, dondurulmuş (pişirilmemiş veya pişirilmiş)",Kilogram (kg),C10,C1039
+10.39.22,"Reçeller, meyve marmelatları ve meyve veya sert kabuklu yemişlerin püreleri ve ezmeleri",Kilogram (kg),C10,C1039
+10.39.23,"Sert kabuklu yemişler ve yer fıstığı (kavrulmuş, tuzlanmış veya başka şekilde hazırlanmış)",Kilogram (kg),C10,C1039
+10.39.24,"Meyve ve sert kabuklu yemişler (geçici olarak korunmuş, hemen tüketime hazır olmayan)",Kilogram (kg),C10,C1039
+10.39.25,"Yer fıstığı ve sert kabuklu meyveler, kabuğu soyulmuş",Kilogram (kg),C10,C1039
+10.39.26,"Diğer hazırlanmış, kurutulmuş veya korunmuş meyveler ve sert kabuklu yemişler",Kilogram (kg),C10,C1039
+10.39.30,Sebze/meyve posaları ve atıkları ile sebze/meyve artıkları ve yan ürünleri,Kilogram (kg),C10,C1039
+10.39.91,Meyve ve sebzelerin saklanması için pişirme ve diğer hazırlama hizmetleri,Türk Lirası (TL),C10,C1039
+10.41.11,"Domuz donyağı (stearin), domuz sıvı yağı, oleostearin, hayvandan elde edilen sıvı yağ (oleo-oil) ve yenilemeyen sıvı don yağı (tallow oil) (emülsiyon yapılmamış veya karıştırılmamış veya başka şekilde hazırlanmamış)",Kilogram (kg),C10,C1041
+10.41.12,Balıkların ve deniz memelilerinin katı ve sıvı yağları ile bunların fraksiyonları,Kilogram (kg),C10,C1041
+10.41.13,"Diğer hayvansal katı ve sıvı yağlar ile bunların fraksiyonları (rafine edilsin veya edilmesin, kimyasal olarak değiştirilmemiş)",Kilogram (kg),C10,C1041
+10.41.21,"Yer fıstığı yağı, ham",Kilogram (kg),C10,C1041
+10.41.22,"Zeytinyağı, ham",Kilogram (kg),C10,C1041
+10.41.23,"Ayçiçeği yağı, ham",Kilogram (kg),C10,C1041
+10.41.24,"Kanola, kolza ve hardal yağları, ham",Kilogram (kg),C10,C1041
+10.41.25,"Palm yağı, ham",Kilogram (kg),C10,C1041
+10.41.26,"Diğer bitkisel yağlar, ham",Kilogram (kg),C10,C1041
+10.41.30,Pamuk linterleri,Kilogram (kg),C10,C1041
+10.41.41,Küspe ve diğer katı artıklar (bitkisel katı veya sıvı yağ imalatından kalan),Kilogram (kg),C10,C1041
+10.41.42,Yağlı tohumların veya yağlı meyvelerin un ve kaba unları (hardaldan yapılanlar hariç),Kilogram (kg),C10,C1041
+10.41.51,Soya yağı ve fraksiyonları (rafine edilmiş fakat kimyasal olarak değiştirilmemiş),Kilogram (kg),C10,C1041
+10.41.52,Yer fıstığı yağı ve fraksiyonları (rafine edilmiş fakat kimyasal olarak değiştirilmemiş),Kilogram (kg),C10,C1041
+10.41.53,Zeytinyağı ve fraksiyonları (rafine edilmiş fakat kimyasal olarak değiştirilmemiş),Kilogram (kg),C10,C1041
+10.41.54,Ayçiçeği yağı ve fraksiyonları (rafine edilmiş fakat kimyasal olarak değiştirilmemiş),Kilogram (kg),C10,C1041
+10.41.55,Pamuk yağı ve fraksiyonları (rafine edilmiş fakat kimyasal olarak değiştirilmemiş),Kilogram (kg),C10,C1041
+10.41.56,"Kanola, kolza ve hardal yağları ile bunların fraksiyonları (rafine edilmiş fakat kimyasal olarak değiştirilmemiş)",Kilogram (kg),C10,C1041
+10.41.57,Palm yağı ve fraksiyonları (rafine edilmiş fakat kimyasal olarak değiştirilmemiş),Kilogram (kg),C10,C1041
+10.41.58,Hindistan cevizi yağı ve fraksiyonları (rafine edilmiş fakat kimyasal olarak değiştirilmemiş),Kilogram (kg),C10,C1041
+10.41.59,Başka yerde sınıflandırılmamış yağlar ve bunların fraksiyonları (rafine edilmiş fakat kimyasal olarak değiştirilmemiş); başka yerde sınıflandırılmamış sabit (uçucu olmayan) bitkisel katı yağlar ve diğer bitkisel sıvı yağlar (mısır yağı hariç) ile bunların fraksiyonları (rafine edilmiş fakat kimyasal olarak değiştirilmemiş),Kilogram (kg),C10,C1041
+10.41.60,"Hayvansal veya bitkisel katı ve sıvı yağlar ile bunların fraksiyonları (hidrojene edilmiş, esterleştirilmiş, fakat daha fazla hazırlanmamış)",Kilogram (kg),C10,C1041
+10.41.72,Degra; yağlı maddelerin veya hayvansal ya da bitkisel mumların işlenmesinden ortaya çıkan artıklar,Kilogram (kg),C10,C1041
+10.42.10,Margarin ve benzeri yenilebilir katı yağlar,Kilogram (kg),C10,C1042
+10.51.11,"İşlenmiş sıvı süt, yağ oranı <= %6",Kilogram (kg),C10,C1051
+10.51.12,"Süt ve krema (ağırlığına göre, yağ içeriği > % 6 olan, konsantre edilmemiş veya tatlandırılmamış)",Kilogram (kg),C10,C1051
+10.51.21,"Süt ve süt tozu, yağı alınmış",Kilogram (kg),C10,C1051
+10.51.22,"Süt ve süt tozu, yağlı",Kilogram (kg),C10,C1051
+10.51.30,"Tereyağı ve süt ürünleri, sürülebilir olanlar",Kilogram (kg),C10,C1051
+10.51.40,Peynir ve lor,Kilogram (kg),C10,C1051
+10.51.51,"Süt ve krema, katı formda olmayanlar (konsantre edilmiş veya şeker ya da diğer tatlandırıcılar ilave edilmiş)",Kilogram (kg),C10,C1051
+10.51.52,Yoğurt ve diğer mayalanmış veya ekşitilmiş süt ya da krema,Kilogram (kg),C10,C1051
+10.51.53,Süt esaslı içecekler,Litre (l),C10,C1051
+10.51.54,Kazein,Kilogram (kg),C10,C1051
+10.51.55,Laktoz ve laktoz şurubu,Kilogram (kg),C10,C1051
+10.51.56,Peynir altı suyu (kesilmiş sütün suyu),Kilogram (kg),C10,C1051
+10.51.59,Başka yerde sınıflandırılmamış diğer süt ürünleri,Kilogram (kg),C10,C1051
+10.52.10,Dondurma ve diğer yenilebilir buzlar,Litre (l),C10,C1052
+10.61.11,"Kahverengi pirinç, kabuğu alınmış",Kilogram (kg),C10,C1061
+10.61.12,"Pirinç, kısmen veya tamamen beyazlatılmış ya da kırılmış",Kilogram (kg),C10,C1061
+10.61.21,Buğday veya meslin unu,Kilogram (kg),C10,C1061
+10.61.22,Diğer tahıl unları,Kilogram (kg),C10,C1061
+10.61.23,Sebze unları ve kaba unları,Kilogram (kg),C10,C1061
+10.61.24,Fırıncılık ürünlerinin hazırlanması için karışımlar ve hamurlar,Kilogram (kg),C10,C1061
+10.61.31,Dövülmüş kabuksuz buğday ve kaba buğday unu,Kilogram (kg),C10,C1061
+10.61.32,"Diğer dövülmüş kabuksuz diğer tahıllar, bunların kaba unları ve peletleri",Kilogram (kg),C10,C1061
+10.61.33,Tahıldan yapılmış kahvaltılık yiyecekler ve diğer taneli tahıl ürünleri,Kilogram (kg),C10,C1061
+10.61.40,"Kepek, kavuz ve diğer artıklar (tahılların işlenmesinden kalan)",Kilogram (kg),C10,C1061
+10.62.11,Nişastalar; inülin; buğday gluteni; dekstrin ve diğer modifiye nişastalar,Kilogram (kg),C10,C1062
+10.62.13,Glikoz ve glikoz şurubu; fruktoz ve fruktoz şurubu; invert şeker; diğer şekerler ve şeker şurupları,Kilogram (kg),C10,C1062
+10.62.14,Mısır yağı,Kilogram (kg),C10,C1062
+10.62.20,Nişasta imalatı artıkları ve benzeri artıklar,Kilogram (kg),C10,C1062
+10.71.11,Taze ekmek,Kilogram (kg),C10,C1071
+10.71.12,"Taze pastane ürünleri, börekler ve kekler",Kilogram (kg),C10,C1071
+10.72.11,"Gevrek ekmek, peksimet, kızarmış ekmek ve benzeri kızarmış ürünler",Kilogram (kg),C10,C1072
+10.72.12,Zencefilli çörek ve benzerleri; tatlı bisküviler; gofret ve kağıt helvalar,Kilogram (kg),C10,C1072
+10.72.13,Diğer kuru veya dayanıklı fırın ürünleri,Kilogram (kg),C10,C1072
+10.73.11,"Makarna, şehriye, erişte ve benzeri unlu mamuller",Kilogram (kg),C10,C1073
+10.73.12,Kuskus,Kilogram (kg),C10,C1073
+10.81.12,"Şeker kamışı veya şeker pancarı şekeri (rafine edilmiş) ve kimyasal olarak saf sakkaroz (katı formda, ilave tatlandırıcı veya renklendirici madde içermeyen)",Kilogram (kg),C10,C1081
+10.81.13,"Şeker kamışı veya şeker pancarı şekeri, rafine edilmiş (ilave aroma veya renklendirici madde içeren); akçaağaç şekeri ve akçaağaç şurubu",Kilogram (kg),C10,C1081
+10.81.14,Melas,Kilogram (kg),C10,C1081
+10.81.20,"Pancar küspesi, şeker kamışı posası ve şeker imalatından kalan diğer atıklar",Kilogram (kg),C10,C1081
+10.82.11,"Kakao hamuru, yağı çıkarılmış olsun veya olmasın",Kilogram (kg),C10,C1082
+10.82.12,"Kakao yağı, katı ve sıvı",Kilogram (kg),C10,C1082
+10.82.13,Kakao tozu (ilave şeker veya diğer tatlandırıcı maddeler içermeyen),Kilogram (kg),C10,C1082
+10.82.14,Kakao tozu (ilave şeker veya diğer tatlandırıcı maddeler içeren),Kilogram (kg),C10,C1082
+10.82.21,"Çikolatalar ve kakao içeren gıda müstahzarları, dökme halinde (tatlandırılmış kakao tozu ve beyaz çikolata hariç)",Kilogram (kg),C10,C1082
+10.82.22,Çikolatalar ve kakao içeren gıda müstahzarları (dökme halinde olanlar ile tatlandırılmış kakao tozu ve beyaz çikolata hariç),Kilogram (kg),C10,C1082
+10.82.23,"Şekerlemeler, kakao içermeyen",Kilogram (kg),C10,C1082
+10.82.24,"Şekerle korunmuş meyveler, sert kabuklu yemişler, meyve kabukları ve bitkilerin diğer kısımları",Kilogram (kg),C10,C1082
+10.83.11,"Kahve, kafeinsiz veya kavrulmuş",Kilogram (kg),C10,C1083
+10.83.12,"Kahve ikameleri; kahve ve kahve ikamelerinin ekstresi, esansı ve konsantreleri; kahve kabuk ve iç kabukları",Kilogram (kg),C10,C1083
+10.83.13,"Yeşil çay (mayalanmamış), siyah çay (mayalanmış) ve kısmen mayalanmış çaylar (3 kg veya daha az miktarlarda, hemen tüketilmeye hazır paketler halinde)",Kilogram (kg),C10,C1083
+10.83.14,"Çay veya Paraguay çayının (mate) ekstreleri, esansları, konsantreleri ve müstahzarları",Kilogram (kg),C10,C1083
+10.83.15,Şifalı bitki çayları,Kilogram (kg),C10,C1083
+10.84.11,Sirke ve asetik asitten elde edilen sirke ikameleri,Litre (l),C10,C1084
+10.84.12,Soslar; karışık baharat ve karışık çeşniler; hardal unu ve kaba hardal unu ve hazır hardal,Kilogram (kg),C10,C1084
+10.84.21,"Karabiber, işlenmiş",Kilogram (kg),C10,C1084
+10.84.22,"Biber (pul biber vb.), kuru, işlenmiş",Kilogram (kg),C10,C1084
+10.84.23,"Tarçın (canella), işlenmiş; diğer işlenmiş baharatlar",Kilogram (kg),C10,C1084
+10.84.30,Gıda tuzu,Kilogram (kg),C10,C1084
+10.85.11,"Hazır yemek (esas olarak et, sakatat veya kan içeren)",Kilogram (kg),C10,C1085
+10.85.12,"Hazır yemek (esas olarak balık, kabuklu veya yumuşakça içeren)",Kilogram (kg),C10,C1085
+10.85.13,Hazır yemek (esas olarak sebze içeren),Kilogram (kg),C10,C1085
+10.85.14,Hazır yemek (esas olarak makarna içeren),Kilogram (kg),C10,C1085
+10.85.15,Diğer hazır yemekler,Kilogram (kg),C10,C1085
+10.86.10,Homojenize gıda müstahzarları ve diyetetik gıdalar,Kilogram (kg),C10,C1086
+10.89.11,"Çorbalar, et ve balık suları ile bunlardan yapılan ürünler",Kilogram (kg),C10,C1089
+10.89.12,Kabuksuz yumurta ve yumurta sarıları (taze veya korunmuş); kabuklu yumurtalar (korunmuş veya pişmiş); yumurta akı (albümin),Kilogram (kg),C10,C1089
+10.89.13,Mayalar (aktif veya inaktif); diğer tek hücreli ölü mikro organizmalar; hazır kabartma tozları,Kilogram (kg),C10,C1089
+10.89.14,"Et, balık ve su omurgasızlarının ekstreleri ve suları",Kilogram (kg),C10,C1089
+10.89.16,"Hazır çabuk bozulabilir gıda ürünleri, sandviçler ve taze pizza gibi",Kilogram (kg),C10,C1089
+10.89.17,"Destek gıdalar, insan tüketimi için",Kilogram (kg),C10,C1089
+10.89.19,Başka yerde sınıflandırılmamış diğer çeşitli gıda ürünleri,Kilogram (kg),C10,C1089
+10.91.10,"Hazır yemler, çiftlik hayvanları için (kaba yonca (alfalfa) unları ve peletleri hariç)",Kilogram (kg),C10,C1091
+10.92.10,Ev hayvanları için hazır gıdalar,Kilogram (kg),C10,C1092
+11.01.10,"Damıtılmış, rektifiye edilmiş ve harmanlanmış alkollü içkiler",Saf alkol (% 100) litresi,C11,C1101
+11.02.11,"Köpüklü şarap, taze üzümden",Litre (l),C11,C1102
+11.02.12,Taze üzüm şarabı (köpüklü şarap hariç); üzüm şırası,Litre (l),C11,C1102
+11.02.20,"Şarap, alkolsüz",Litre (l),C11,C1102
+11.03.10,"Diğer mayalı içecekler (örneğin elma şarabı, armut şarabı, bal likörü); alkol içeren karışık içecekler",Litre (l),C11,C1103
+11.04.10,Diğer damıtılmamış mayalı içecekler,Litre (l),C11,C1104
+11.05.11,"Bira, alkollü",Litre (l),C11,C1105
+11.05.12,"Bira, alkolsüz",Litre (l),C11,C1105
+11.05.20,Bira imalatı sırasında elde edilen posalar,Kilogram (kg),C11,C1105
+11.06.10,Malt,Kilogram (kg),C11,C1106
+11.07.11,Maden suyu ve gazlı sular (tatlandırılmış ve aromalı olanlar hariç),Litre (l),C11,C1107
+11.07.12,Diğer alkolsüz içecekler,Litre (l),C11,C1107
+12.00.11,"Tütünden veya tütün ikamelerinden puro, uçları açık puro, sigarillo (küçük puro) ve sigaralar",Adet sayısı (p/st),C12,C1200
+12.00.13,Diğer imal edilmiş tütün ve ikameleri; homojenize veya yeniden yapılandırılmış tütünler; tütün ekstreleri ve esansları,Kilogram (kg),C12,C1200
+13.10.10,Yün yağı,Kilogram (kg),C13,C1310
+13.10.21,Ham ipek (bükülmemiş),Kilogram (kg),C13,C1310
+13.10.22,"Yün, yağı alınmış veya karbonize edilmiş (kardelenmemiş veya taranmamış)",Kilogram (kg),C13,C1310
+13.10.23,Yün veya ince hayvan kıllarının tarak altı döküntüsü,Kilogram (kg),C13,C1310
+13.10.24,Yün ve ince veya kaba hayvan kılı (kardelenmiş veya taranmış),Kilogram (kg),C13,C1310
+13.10.25,Pamuk (kardelenmiş veya taranmış),Kilogram (kg),C13,C1310
+13.10.26,"Jüt ve diğer tekstil elyafları, işlenmiş fakat eğirilmemiş",Kilogram (kg),C13,C1310
+13.10.27,"Diğer bitkisel tekstil elyafları, işlenmiş fakat eğirilmemiş",Kilogram (kg),C13,C1310
+13.10.31,"Sentetik devamsız elyaf (eğirilme için kardelenmiş, taranmış veya başka şekilde işlenmiş)",Kilogram (kg),C13,C1310
+13.10.32,"Suni devamsız elyaf (eğirilme için kardelenmiş, taranmış veya başka şekilde işlenmiş)",Kilogram (kg),C13,C1310
+13.10.40,İpek iplikler ve ipek döküntülerinden iplikler,Kilogram (kg),C13,C1310
+13.10.50,"Yün iplikler, perakende satış için olsun veya olmasın; ince veya kaba hayvan kılından ya da at kılından iplikler",Kilogram (kg),C13,C1310
+13.10.61,Pamuktan iplikler (dikiş ipliği hariç),Kilogram (kg),C13,C1310
+13.10.62,Pamuktan dikiş iplikleri,Kilogram (kg),C13,C1310
+13.10.71,Keten iplikler,Kilogram (kg),C13,C1310
+13.10.72,Jüt veya diğer tekstil bitki kabuğu elyaflarından yapılan iplikler; diğer bitkisel tekstil elyaflarından iplikler; kağıt iplikleri,Kilogram (kg),C13,C1310
+13.10.81,"Suni ve sentetik filament iplikler, katlı veya bükülü (dikiş iplikleri ve poliamidlerden, polyesterlerden veya viskoz suni ipeklerden olan yüksek dayanırlıkta iplikler hariç), perakende satışa hazır olmayan; perakende satışa hazır suni ve sentetik filament iplikler (dikiş iplikleri hariç)",Kilogram (kg),C13,C1310
+13.10.82,"İplikler, ağırlığına göre sentetik devamsız elyaf içeriği >= % 85 olanlar (dikiş ipliği hariç)",Kilogram (kg),C13,C1310
+13.10.83,"İplikler, ağırlığına göre sentetik devamsız elyaf içeriği < % 85 olanlar (dikiş ipliği hariç)",Kilogram (kg),C13,C1310
+13.10.84,Suni devamsız elyaftan iplikler (dikiş ipliği hariç),Kilogram (kg),C13,C1310
+13.10.85,Suni ve sentetik filamentlerden ve elyaftan iplikler ile dikiş iplikleri,Kilogram (kg),C13,C1310
+13.10.92,Taraklama aşamasından kalan döküntüler ve diğer pamuk atıkları,Kilogram (kg),C13,C1310
+13.20.11,İpekten veya ipek döküntülerinden dokuma kumaşlar,Metrekare (m2),C13,C1320
+13.20.12,"Dokuma kumaşlar (kardelenmiş veya taranmış yünden, ince hayvan kılından, kaba hayvan kılından veya at kılından)",Metrekare (m2),C13,C1320
+13.20.13,"Dokuma kumaşlar, ketenden",Metrekare (m2),C13,C1320
+13.20.14,"Dokuma kumaşlar, jüt ve diğer tekstil bitki kabuğu elyaflarından",Metrekare (m2),C13,C1320
+13.20.15,"Dokuma kumaşlar, diğer bitkisel tekstil elyaflarından veya kağıt ipliğinden",Metrekare (m2),C13,C1320
+13.20.20,"Dokuma kumaşlar, pamuktan",Metrekare (m2),C13,C1320
+13.20.31,"Dokuma kumaşlar, sentetik filament ipliklerden ve suni filament ipliklerden",Metrekare (m2),C13,C1320
+13.20.32,"Dokuma kumaşlar, sentetik devamsız elyaftan",Metrekare (m2),C13,C1320
+13.20.33,"Dokuma kumaşlar, suni devamsız elyaftan",Metrekare (m2),C13,C1320
+13.20.41,Dokuma havlı kumaşlar (tüylendirilmiş kumaş gibi) ve şönil kumaşlar (havlu ve dar kumaşlar hariç),Metrekare (m2),C13,C1320
+13.20.42,"Havlu kumaşlar ve benzeri ilmeği kesilmemiş dokuma kumaşlar, pamuktan olanlar (dar kumaşlar hariç)",Metrekare (m2),C13,C1320
+13.20.43,Diğer havlu kumaşlar ve benzeri ilmeği kesilmemiş dokuma kumaşlar (dar kumaşlar hariç),Metrekare (m2),C13,C1320
+13.20.44,"Gazlı dokumalar (tülbent, şile bezi gibi seyrek dokumalar) (dar kumaşlar hariç)",Metrekare (m2),C13,C1320
+13.20.45,"Tafting (püsküllü) dokuma kumaşlar, halılar hariç",Metrekare (m2),C13,C1320
+13.30.01,Tekstil elyaf ve ipliklerini ağartma ve boyama hizmetleri,Türk Lirası (TL),C13,C1330
+13.30.02,Tekstil elyaf ve ipliklerini ağartma hizmetleri,Türk Lirası (TL),C13,C1330
+13.30.03,Tekstil elyaf ve ipliklerini boyama hizmetleri,Türk Lirası (TL),C13,C1330
+13.30.04,Tekstil ve tekstil ürünlerine ilişkin diğer bitirilme hizmetleri,Türk Lirası (TL),C13,C1330
+13.91.11,"Havlı kumaşlar (tüylendirilmiş kumaşlar gibi), ilmekli kumaşlar (örgü (triko) ve tığ işi (kroşe) olanlar)",Kilogram (kg),C13,C1391
+13.91.12,Diğer örgü (triko) ve tığ işi (kroşe) kumaşlar,Türk Lirası (TL),C13,C1391
+13.92.11,Battaniyeler ve seyahat battaniyeleri (elektrikli battaniyeler hariç),Adet sayısı (p/st),C13,C1392
+13.92.12,"Yatak takımları, çarşafları ve yastık kılıfları",Kilogram (kg),C13,C1392
+13.92.13,Masa örtüsü,Kilogram (kg),C13,C1392
+13.92.14,Tuvalet ve mutfakta kullanılan örtüler,Kilogram (kg),C13,C1392
+13.92.15,Perdeler ve iç storlar; perde veya yatak saçakları ve farbelaları,Metrekare (m2),C13,C1392
+13.92.16,"Diğer mefruşat ürünleri; halı, duvar halısı ve benzerlerinin yapımı için kullanılan, işlemeye hazır dokuma kumaş ve iplik setleri",Türk Lirası (TL),C13,C1392
+13.92.21,"Çuval, torba, çanta ve benzerleri (eşya paketleme amacıyla kullanılanlar)",Kilogram (kg),C13,C1392
+13.92.22,"Yorgan, kuş tüyü yorgan, minder, puf, yastık, uyku tulumu ve benzerleri (yaylı veya dolgulu ya da içi herhangi bir malzeme ile doldurulmuş olanlar veya gözenekli kauçuktan ya da plastikten olanlar)",Adet sayısı (p/st),C13,C1392
+13.92.29,Başka yerde sınıflandırılmamış diğer hazır tekstil ürünleri,Kilogram (kg),C13,C1392
+13.93.11,Halı ve diğer tekstil yer döşemeleri (düğümlü olanlar),Metrekare (m2),C13,C1393
+13.93.12,"Halı ve diğer tekstil yer döşemeleri, dokuma (tafting (püsküllü ) veya floklu (tüylü) olanlar hariç)",Metrekare (m2),C13,C1393
+13.93.13,"Halı ve diğer tekstil yer döşemeleri, tafting (püsküllü)",Metrekare (m2),C13,C1393
+13.93.14,Diğer halılar ve tekstil yer döşemeleri,Metrekare (m2),C13,C1393
+13.94.11,"Kınnap, halat, urgan veya kordon, jüt veya diğer tekstil bitki kabuğu elyaflarından",Kilogram (kg),C13,C1394
+13.94.12,"Kınnap, halat veya urgandan düğümlü ağlar, tekstil malzemesinden hazır ağlar; diğer iplikten, şeritten ürünler",Kilogram (kg),C13,C1394
+13.95.10,Dokusuz kumaşlar ve dokusuz kumaştan yapılan ürünler,Kilogram (kg),C13,C1395
+13.96.11,Metalize iplikler veya metalize gipe iplikler,Kilogram (kg),C13,C1396
+13.96.12,Diğer metal iplikten dokuma kumaşlar ve metalize iplikten dokuma kumaşlar,Kilogram (kg),C13,C1396
+13.96.13,"Kauçuk iplik veya kordon, tekstil kaplanmış; tekstil iplik ve şerit, kauçuk veya plastikle kaplanmış veya emdirilmiş (emprenye edilmiş)",Kilogram (kg),C13,C1396
+13.96.14,"Diğer tekstil kumaşlar (emdirilmiş (emprenye edilmiş), giydirilmiş veya kaplanmış)",Metrekare (m2),C13,C1396
+13.96.15,"Lastik kord bezi (yüksek dayanırlıkta naylon veya diğer poliamid, polyester veya viskoz ipeği ipliklerinden)",Metrekare (m2),C13,C1396
+13.96.16,"Teknik kullanım amaçlı tekstil ürünleri ve eşyaları (fitil, lüks lambası gömleği, tekstil malzemesinden hortumlar, taşıma veya konveyör bantları, elek bezi ve süzgeç bezi dahil)",Kilogram (kg),C13,C1396
+13.96.17,"Dar dokuma kumaşlar; yapışkanla birleştirilen atkısız çözgülü dar kumaşlar; dokuma etiketler, süsler ve benzerleri",Türk Lirası (TL),C13,C1396
+13.96.18,Cam elyafından dokunmuş kumaşlar,Kilogram (kg),C13,C1396
+13.96.21,"Brandalar, tenteler ve storlar; gemi, yelkenli sörf veya çıkartma gemileri için yelkenler; çadır ve kamp malzemesi",Kilogram (kg),C13,C1396
+13.96.22,Paraşütler ve rotoşütler; bunların parçaları,Kilogram (kg),C13,C1396
+13.99.11,"Tül ve diğer ağ kumaşlar (dokuma, örgü (triko) veya tığ işi (kroşe) kumaşlar hariç); dantel (parça, şerit veya motif şeklinde)",Türk Lirası (TL),C13,C1399
+13.99.12,"Nakış (parça, şerit veya motif şeklinde)",Türk Lirası (TL),C13,C1399
+13.99.13,"Keçe (giydirilmiş, kaplanmış veya lamine edilmiş)",Kilogram (kg),C13,C1399
+13.99.14,"Tekstil lifleri (uzunluğu 5 milimetreye eşit veya kısa olan (flok)), tekstil toz, kırpıntı ve döküntüleri",Kilogram (kg),C13,C1399
+13.99.15,Gipe iplikler ve şeritler; şönil iplikler; şenet iplikler,Kilogram (kg),C13,C1399
+13.99.16,"Kapitone tekstil ürünleri, parça şeklinde",Metrekare (m2),C13,C1399
+13.99.19,Başka yerde sınıflandırılmamış diğer tekstiller ve tekstil ürünleri,Adet sayısı (p/st),C13,C1399
+14.10.11,"Külotlu çorap, tayt çorap, kadın çorabı, erkek çorabı ve diğer çoraplar (örgü (triko) veya tığ işi (kroşe)), dereceli varis çorapları hariç",Türk Lirası (TL),C14,C1410
+14.10.12,Dereceli varis çorapları,Çift sayısı  (pa),C14,C1410
+14.10.21,"Erkekler veya erkek çocukları için külot, slip, gecelik, pijama, bornoz, ropdöşambır ve benzeri ürünler (örgü (triko) veya tığ işi (kroşe))",Adet sayısı (p/st),C14,C1410
+14.10.22,"Kadınlar veya kız çocukları için kombinezon, iç etek, jüpon, slip, külot, gecelik, pijama, sabahlık, bornoz ve benzeri ürünler (örgü (triko) veya tığ işi (kroşe))",Adet sayısı (p/st),C14,C1410
+14.10.23,"Tişört, atlet ve diğer fanilalar (örgü (triko) veya tığ işi (kroşe))",Adet sayısı (p/st),C14,C1410
+14.10.31,Erkekler veya erkek çocukları için gömlekler (örgü (triko) veya tığ işi (kroşe)),Adet sayısı (p/st),C14,C1410
+14.10.32,"Erkekler veya erkek çocukları için palto, kaban, harmani, pelerin, anorak, rüzgarlık ve benzeri ürünler (örgü (triko) veya tığ işi (kroşe))",Adet sayısı (p/st),C14,C1410
+14.10.33,"Erkekler veya erkek çocukları için takım, kombine takım, ceket, blazer, pantolon, bahçıvan tipi tulum, binici/külot pantolonu ve şortlar (örgü (triko) veya tığ işi (kroşe))",Adet sayısı (p/st),C14,C1410
+14.10.41,"Kadınlar veya kız çocukları için bluz, gömlek ve gömlek bluzlar (örgü (triko) veya tığ işi (kroşe))",Adet sayısı (p/st),C14,C1410
+14.10.42,"Kadınlar veya kız çocukları için palto, kaban, harmani, pelerin, anorak, rüzgarlık ve benzeri ürünler (örgü (triko) veya tığ işi (kroşe))",Adet sayısı (p/st),C14,C1410
+14.10.43,"Kadınlar veya kız çocukları için takım, kombine takım, ceket, blazer, elbise, etek, pantolon-etek, pantolon, bahçıvan tipi tulum, binici/külot pantolonu ve şortlar (örgü (triko) veya tığ işi (kroşe))",Adet sayısı (p/st),C14,C1410
+14.10.51,"Süveter, kazak, hırka, yelek ve benzeri eşyalar (örgü (triko) veya tığ işi (kroşe))",Adet sayısı (p/st),C14,C1410
+14.10.52,"Bebek elbiseleri, örgü (triko) veya tığ işi (kroşe)",Türk Lirası (TL),C14,C1410
+14.10.53,"Eşofmanlar, kayak giysileri, mayolar ve diğer giysiler (örgü (triko) veya tığ işi (kroşe))",Türk Lirası (TL),C14,C1410
+14.21.11,"Erkekler veya erkek çocukları için palto, yağmurluk, kaban, harmani, pelerin, anorak, rüzgarlık ve benzeri ürünler, tekstil kumaşlarından yapılmış, (örgü (triko) veya tığ işi (kroşe) hariç)",Adet sayısı (p/st),C14,C1421
+14.21.12,"Erkekler veya erkek çocukları için takımlar ve kombine takımlar, tekstil kumaşlarından yapılmış (örgü (triko) veya tığ işi (kroşe) hariç)",Adet sayısı (p/st),C14,C1421
+14.21.13,"Erkekler veya erkek çocukları için ceket ve blazerler, tekstil kumaşlarından yapılmış (örgü (triko) veya tığ işi (kroşe) hariç)",Adet sayısı (p/st),C14,C1421
+14.21.14,"Erkekler veya erkek çocukları için pantolonlar, bahçıvan tipi iş tulumlar, binici/külot pantolonları ve şortlar , tekstil kumaşlarından yapılmış (örgü (triko) veya tığ işi (kroşe) hariç)",Adet sayısı (p/st),C14,C1421
+14.21.15,"Erkekler veya erkek çocukları için gömlekler ve tişörtler,  tekstil kumaşlarından yapılmış (örgü (triko) veya tığ işi (kroşe) hariç)",Adet sayısı (p/st),C14,C1421
+14.21.21,"Kadınlar veya kız çocukları için palto, yağmurluk, kaban, harmani, pelerin, anorak, rüzgarlık ve benzeri ürünler, tekstil kumaşlarından yapılmış, (örgü (triko) veya tığ işi (kroşe) hariç)",Adet sayısı (p/st),C14,C1421
+14.21.22,"Kadınlar veya kız çocukları için takımlar ve kombine takımlar, tekstil kumaşlarından yapılmış (örgü (triko) veya tığ işi (kroşe) hariç)",Adet sayısı (p/st),C14,C1421
+14.21.23,"Kadınlar veya kız çocukları için ceket ve blazerler, tekstil kumaşlarından yapılmış (örgü (triko) veya tığ işi (kroşe) hariç)",Adet sayısı (p/st),C14,C1421
+14.21.24,"Kadınlar veya kız çocukları için elbise, etek ve pantolon etekler, tekstil kumaşlarından yapılmış (örgü (triko) veya tığ işi (kroşe) hariç)",Adet sayısı (p/st),C14,C1421
+14.21.25,"Kadınlar ve kız çocukları için pantolonlar, bahçıvan tipi iş tulumlar, binici/külot pantolonları ve şortlar, tekstil kumaşlarından yapılmış (örgü (triko) veya tığ işi (kroşe) hariç)",Adet sayısı (p/st),C14,C1421
+14.21.26,"Kadınlar veya kız çocukları için bluz, gömlek, gömlek bluzlar ve tişörtler, tekstil kumaşından yapılmış (örgü (triko) veya tığ işi (kroşe) hariç)",Adet sayısı (p/st),C14,C1421
+14.21.30,Bebekler için dış giyim (örgü (triko) veya tığ işi (kroşe) hariç),Türk Lirası (TL),C14,C1421
+14.22.11,"Erkekler veya erkek çocukları için atlet ve diğer fanilalar, külot, slip, gecelik, pijama, bornoz, mayo, ropdöşambır ve benzeri giysiler, tekstil kumaşından yapılmış (örgü (triko) veya tığ işi (kroşe) hariç)",Adet sayısı (p/st),C14,C1422
+14.22.12,"Kadınlar veya kız çocukları için atlet ve diğer fanilalar, slip, iç etekler, jüpon, külot, gecelik, pijama, sabahlık, bornoz, mayo ropdöşambır ve benzeri giysiler, tekstil kumaşından yapılmış (örgü (triko) veya tığ işi (kroşe) hariç)",Adet sayısı (p/st),C14,C1422
+14.22.13,"Sutyen, korse, pantolon askısı, çorap askısı, jartiyer ve benzeri ürünler ile bunların parçaları (örgü (triko) veya tığ işi (kroşe) olsun ya da olmasın)",Türk Lirası (TL),C14,C1422
+14.22.14,"Bebekler için iç giyim, tekstil kumaşından yapılmış (örgü (triko) veya tığ işi (kroşe) hariç)",Türk Lirası (TL),C14,C1422
+14.23.11,"Erkekler için takımlar, ceketler ve blazerler (endüstriyel ve mesleki)",Adet sayısı (p/st),C14,C1423
+14.23.12,"Erkekler için pantolonlar, bahçıvan tipi iş tulumlar, binici/külot pantolonları ve şortlar (endüstriyel ve mesleki)",Adet sayısı (p/st),C14,C1423
+14.23.21,"Kadın takımları, ceketler ve blazerler, endüstriyel ve mesleki",Adet sayısı (p/st),C14,C1423
+14.23.22,"Kadınlar için pantolonlar, bahçıvan tipi iş tulumları, binici/külot pantolonları ve şortlar (endüstriyel ve mesleki)",Adet sayısı (p/st),C14,C1423
+14.23.30,Diğer iş giysileri,Adet sayısı (p/st),C14,C1423
+14.24.10,Deri veya deri bileşimli giyim eşyası,Adet sayısı (p/st),C14,C1424
+14.24.20,"Kürklü deriden yapılmış giyim eşyası, giyim aksesuarları ve diğer eşyalar (başlıklar hariç)",Türk Lirası (TL),C14,C1424
+14.29.11,"Eşofmanlar, kayak giysileri ve diğer spor giysileri, (örgü (triko) veya tığ işi (kroşe) hariç)",Adet sayısı (p/st),C14,C1429
+14.29.12,"Eldivenler, parmaksız ve tek parmaklı eldivenler (örgü (triko) veya tığ işi (kroşe))",Türk Lirası (TL),C14,C1429
+14.29.13,Diğer hazır giyim aksesuarları ile giysi parçaları veya giysi aksesuarlarının parçaları (örgü (triko) veya tığ işi (kroşe)),Türk Lirası (TL),C14,C1429
+14.29.14,"Başka yerde sınıflandırılmamış mendil, şal, eşarp, peçe, boyunbağı, kravat, eldiven ve diğer giysi aksesuarları; giysilerin veya giyim aksesuarlarının parçaları (örgü (triko) veya tığ işi (kroşe) hariç tekstil kumaşlarından olanlar)",Türk Lirası (TL),C14,C1429
+14.29.21,"Giysi aksesuarları, deriden veya deri bileşimlerinden yapılmış (spor eldivenleri hariç)",Türk Lirası (TL),C14,C1429
+14.29.22,Giysiler (keçeden veya dokusuz kumaştan ya da emdirilmiş (emprenye edilmiş) veya kaplanmış tekstil kumaşından),Adet sayısı (p/st),C14,C1429
+14.29.31,"Şapka kalıpları, şapka taslakları ve kapüşonlar (keçeden); tabla ve manşonlar (el kürkleri) (keçeden); şapka şekilleri (hasır, vb. malzemeden örülerek veya herhangi malzemeden şeritlerin birleştirilmesiyle yapılmış)",Adet sayısı (p/st),C14,C1429
+14.29.32,"Şapka ve diğer başlıklar (keçeden yapılmış, hasır vb. malzemeden örülerek veya herhangi bir malzemeden şeritler birleştirilerek yapılmış, örgü (triko) veya tığ işi (kroşe), parçalar halindeki dantelden veya diğer tekstil kumaşlarından yapılmış); saç fileleri",Adet sayısı (p/st),C14,C1429
+14.29.33,"Diğer başlıklar (kauçuk veya plastikten yapılmış başlıklar, güvenlik başlıkları ve asbest başlıklar hariç); bu şapkalara ilişkin şerit, astar, kılıf, şapka astarları, şapka çatısı, siperliği ve çenealtı kayışı",Türk Lirası (TL),C14,C1429
+15.11.10,Tabaklanmış veya işlenmiş kürklü deri,Türk Lirası (TL),C15,C1511
+15.11.21,Güderi,Metrekare (m2),C15,C1511
+15.11.22,Rugan deri ve rugan lame deri; metalize deri,Metrekare (m2),C15,C1511
+15.11.31,"Deri (büyükbaş hayvan derileri, kılsız ve bütün halde)",Kilogram (kg),C15,C1511
+15.11.32,"Deri (büyükbaş hayvan derileri, kılsız), bütün halde olmayan",Kilogram (kg),C15,C1511
+15.11.33,"Deri (at ve at benzeri hayvan derileri, kılsız)",Kilogram (kg),C15,C1511
+15.11.41,"Deri (koyun veya kuzu derileri, yünsüz)",Türk Lirası (TL),C15,C1511
+15.11.42,"Deri (keçi veya oğlak derileri, kılsız)",Türk Lirası (TL),C15,C1511
+15.11.43,Domuz derisi,Türk Lirası (TL),C15,C1511
+15.11.51,"Deri, diğer hayvanlardan elde edilen, kılsız",Kilogram (kg),C15,C1511
+15.11.52,Deri veya deri elyafı esaslı deri bileşimleri,Metrekare (m2),C15,C1511
+15.12.11,"Saraçlık ve koşum takımı (herhangi bir hayvan için, herhangi bir malzemeden)",Adet sayısı (p/st),C15,C1512
+15.12.12,"Bavul, el çantaları ve benzerleri (deriden, deri bileşimlerinden, plastik levhadan, tekstil malzemesinden, vulkanize (ebonit) elyaf veya mukavvadan); kişisel bakım, dikiş veya ayakkabı ya da elbise temizlemek için seyahat setleri",Türk Lirası (TL),C15,C1512
+15.12.13,"Saat kayışları (metal hariç), saat bantları ve saat bilezikleri ile bunların parçaları",Adet sayısı (p/st),C15,C1512
+15.12.19,Başka yerde sınıflandırılmamış deriden veya deri bileşimlerinden diğer ürünler (makinelerde veya mekanik cihazlarda kullanılan veya diğer teknik kullanımlar için ürünler dahil),Türk Lirası (TL),C15,C1512
+15.20.11,"Su geçirmez ayakkabı, bot vb., tabanı ve sayası kauçuk veya plastik olanlar (koruyucu metal burunlu olanlar hariç)",Çift sayısı  (pa),C15,C1520
+15.20.12,"Ayakkabı, bot vb., tabanı ve sayası kauçuk veya plastik olanlar (su geçirmez ayakkabılar veya spor ayakkabılar hariç)",Çift sayısı  (pa),C15,C1520
+15.20.13,"Ayakkabı, bot vb., sayası deri olan (spor ayakkabılar, koruyucu metal burunlu ayakkabılar ve çeşitli özel ayakkabılar hariç)",Çift sayısı  (pa),C15,C1520
+15.20.14,"Ayakkabı, bot, terlik vb., sayası tekstil malzemesinden olanlar (spor ayakkabılar hariç)",Çift sayısı  (pa),C15,C1520
+15.20.21,"Spor ayakkabılar, tenis, basketbol, jimnastik, antrenman vb. için",Çift sayısı  (pa),C15,C1520
+15.20.22,Diğer spor ayakkabılar (kayak ve paten ayakkabıları hariç),Çift sayısı  (pa),C15,C1520
+15.20.31,"Ayakkabı, bot vb. (koruyucu metal burunlu olanlar)",Çift sayısı  (pa),C15,C1520
+15.20.32,"Tahta ayakkabılar, çeşitli özel ayakkabılar ve diğer ayakkabılar",Çift sayısı  (pa),C15,C1520
+15.20.40,"Deri, kauçuk, plastik ve diğer malzemelerden yapılmış ayakkabı parçaları",Türk Lirası (TL),C15,C1520
+16.11.11,"Kereste (kalınlığı > 6 mm, uzunlamasına biçilmiş veya yontulmuş, dilimlenmiş veya kabuğu soyulmuş), ibreli ağaçlardan",Metreküp (1000 litre) (m3),C16,C1611
+16.11.12,"Kereste (kalınlığı > 6 mm, uzunlamasına biçilmiş veya yontulmuş, dilimlenmiş veya kabuğu soyulmuş), yapraklı ağaçlardan",Türk Lirası (TL),C16,C1611
+16.11.13,"Demir yolu veya tramvay traversleri, emprenye edilmemiş ahşaptan",Metreküp (1000 litre) (m3),C16,C1611
+16.11.21,"Kereste (herhangi bir yüzü veya kenarı boylu boyunca şekillendirilmiş), ibreli ağaçlardan",Kilogram (kg),C16,C1611
+16.11.22,"Kereste (herhangi bir yüzü veya kenarı boylu boyunca şekillendirilmiş), bambudan",Kilogram (kg),C16,C1611
+16.11.23,"Kereste (herhangi bir yüzü veya kenarı boylu boyunca şekillendirilmiş), diğer ağaçlardan",Kilogram (kg),C16,C1611
+16.11.24,Ağaç yünü; ağaç unu,Kilogram (kg),C16,C1611
+16.11.25,Ağaç talaş ve yongaları,Kilogram (kg),C16,C1611
+16.11.31,"Kereste, kaba halde (boya, vernik, kreozot veya diğer koruyucularla işlem görmüş)",Metreküp (1000 litre) (m3),C16,C1611
+16.11.32,"Ahşap demir yolu veya tramvay traversleri, emdirilmiş (emprenye edilmiş)",Metreküp (1000 litre) (m3),C16,C1611
+16.11.33,"Diğer keresteler, kaba halde",Metreküp (1000 litre) (m3),C16,C1611
+16.12.00,Ahşabın işlenmesi ve bitirilmesi hizmetleri,Türk Lirası (TL),C16,C1612
+16.21.11,"Kontrplak, ahşap kaplama paneli ve benzeri lamine ahşap malzeme (bambudan yapılmış)",Metreküp (1000 litre) (m3),C16,C1621
+16.21.12,Yonga levhalar,Metreküp (1000 litre) (m3),C16,C1621
+16.21.13,Yönlendirilmiş yonga levha (OSB),Metreküp (1000 litre) (m3),C16,C1621
+16.21.14,"Diğer levhalar, ağaç veya diğer odunsu maddelerden yapılan",Metreküp (1000 litre) (m3),C16,C1621
+16.21.15,"Lifli levhalar, ağaç veya diğer odunsu maddelerden yapılan",Metrekare (m2),C16,C1621
+16.21.16,"Kontrplak, ahşap kaplama paneli ve benzeri lamine ahşap malzeme, ibreli ağaçlardan",Metreküp (1000 litre) (m3),C16,C1621
+16.21.17,"Kontrplak, ahşap kaplama paneli ve benzeri lamine ahşap malzeme, en azından dış katı tropikal ağaçlardan",Metreküp (1000 litre) (m3),C16,C1621
+16.21.18,"Kontrplak, ahşap kaplama paneli ve benzeri lamine ahşap malzeme, diğer ağaçlardan",Metreküp (1000 litre) (m3),C16,C1621
+16.21.21,"Yoğunluğu artırılmış ahşap (blok, levha, şerit veya profil halinde)",Metreküp (1000 litre) (m3),C16,C1621
+16.21.22,"Ahşap kaplama plakaları ve plakalar, kontrplak ve diğer ahşaplar için (kalınlığı <= 6 mm, testere ile uzunlamasına kesilmiş, dilimlenmiş/soyulmuş), ibreli ağaçlardan",Metreküp (1000 litre) (m3),C16,C1621
+16.21.23,"Ahşap kaplama plakaları ve plakalar, kontrplak ve diğer ahşaplar için (kalınlığı <= 6 mm, testere ile uzunlamasına kesilmiş, dilimlenmiş/soyulmuş), tropikal ağaçlardan",Metreküp (1000 litre) (m3),C16,C1621
+16.21.24,"Ahşap kaplama plakaları ve plakalar, kontrplak ve diğer ahşaplar için (kalınlığı <= 6 mm, testere ile uzunlamasına kesilmiş, dilimlenmiş/soyulmuş), diğer ağaçlardan",Metreküp (1000 litre) (m3),C16,C1621
+16.22.10,Birleştirilmiş parke yer döşemeleri,Metrekare (m2),C16,C1622
+16.23.11,"Beton kalıpları (beton inşaat işleri için), kiremitler ve çatı padavraları (ahşaptan yapılmış)",Kilogram (kg),C16,C1623
+16.23.12,Mühendislik ürünü ahşap yapı ürünleri,Kilogram (kg),C16,C1623
+16.23.19,Başka yerde sınıflandırılmamış inşaat doğrama ve marangozluk ürünleri (ahşaptan yapılmış),Kilogram (kg),C16,C1623
+16.23.20,Prefabrik ahşap yapılar,Türk Lirası (TL),C16,C1623
+16.24.11,"Paletler, palet sandıklar ve tahtadan diğer yük tablaları",Adet sayısı (p/st),C16,C1624
+16.24.12,Ahşap varil ve fıçıcı ürünleri,Kilogram (kg),C16,C1624
+16.24.13,Diğer ahşap konteynerler ve bunların parçaları,Kilogram (kg),C16,C1624
+16.25.10,"Pencereler, pencereli kapılar (Fransız penceresi) ve bunların kasaları ile kapılar ve bunların kasaları ve eşikleri (ahşaptan yapılmış)",Adet sayısı (p/st),C16,C1625
+16.26.10,Bitkisel biyokütleden elde edilen katı yakıtlar,Kilogram (kg),C16,C1626
+16.28.11,"Ahşaptan yapılan iş aletleri, alet gövdeleri, alet sapları, süpürge veya fırça gövdeleri ve sapları, pipo imalatı için ağaç bloklar, ayakkabı ve botların çeşitli tipteki kalıpları",Kilogram (kg),C16,C1628
+16.28.12,Ahşap sofra ve mutfak eşyası,Kilogram (kg),C16,C1628
+16.28.13,"Kakma ahşap işleri, kakma ile süslü ahşap eşyalar, mücevher veya kaşık-çatal takımı ve benzeri eşyalar için ahşap kutular, ahşap biblo ve diğer süsler",Türk Lirası (TL),C16,C1628
+16.28.14,"Ahşap çerçeve (tablo, fotoğraf, ayna ve benzeri nesneler için) ve ahşaptan diğer eşyalar",Türk Lirası (TL),C16,C1628
+16.28.21,"Doğal mantar (dış kabuğu alınmış veya kabaca köşelendirilmiş veya blok, levha, tabaka ya da şerit şeklinde); ezilmiş, granül haline getirilmiş veya öğütülmüş mantar; döküntü mantar",Kilogram (kg),C16,C1628
+16.28.22,Doğal mantardan yapılan eşya,Kilogram (kg),C16,C1628
+16.28.23,"Aglomera mantardan yapılmış blok, levha, tabaka ve şeritler ile her biçimdeki karolar ve dolu silindirler",Kilogram (kg),C16,C1628
+16.28.24,Aglomera mantar; aglomera mantardan yapılmış diğer eşyalar,Kilogram (kg),C16,C1628
+16.28.25,"Hasır, halfa otu veya diğer örme malzemelerinden (saz, saman vb.) mamul eşyalar; sepet ve sepet işi eşyalar",Kilogram (kg),C16,C1628
+17.11.11,"Kimyasal kağıt hamuru, çözünür derecede",% 90 kuru olan maddenin kilogramı (kg (% 90 kuru mad.)),C17,C1711
+17.11.14,Mekanik kağıt hamuru; yarı kimyasal kağıt hamuru; ağaç dışındaki lifli selülozik maddelerden kağıt hamuru,% 90 kuru olan maddenin kilogramı (kg (% 90 kuru mad.)),C17,C1711
+17.12.11,Gazete kağıdı (rulo veya tabaka halinde),Kilogram (kg),C17,C1712
+17.12.12,El yapımı kağıt ve mukavva,Kilogram (kg),C17,C1712
+17.12.13,"Kağıt ve mukavva (ışık, ısı veya elektriğe duyarlı kağıt imalatı için kullanılanlar); karbon kağıdı; duvar kağıdı",Kilogram (kg),C17,C1712
+17.12.14,Diğer kağıt ve mukavvalar (grafik amaçlı),Kilogram (kg),C17,C1712
+17.12.20,"Tuvalet kağıdı veya kağıt mendil, kağıt havlu veya peçete, selüloz vatka ve selüloz liflerinden ağlar",Kilogram (kg),C17,C1712
+17.12.31,"Kraftliner (ağartılmamış, kaplanmamış)",Kilogram (kg),C17,C1712
+17.12.32,Beyaz kraftliner; kaplanmış kraftliner,Kilogram (kg),C17,C1712
+17.12.33,Yarı kimyasal fluting kağıtlar,Kilogram (kg),C17,C1712
+17.12.34,Geri dönüştürülmüş fluting kağıtlar ve diğer fluting kağıtlar,Kilogram (kg),C17,C1712
+17.12.35,Testliner (geri dönüştürülmüş tabakalı mukavva),Kilogram (kg),C17,C1712
+17.12.41,"Kraft kağıt, kaplanmamış; kraft torba kağıdı, krepon veya kırışık kağıt",Kilogram (kg),C17,C1712
+17.12.42,"Sülfitli ambalaj kağıdı ve diğer kaplanmamış kağıtlar (yazı, baskı ve diğer grafik amaçlı kullanılanlar hariç)",Kilogram (kg),C17,C1712
+17.12.43,Filtre kağıdı ve mukavvaları; keçe kağıtları,Kilogram (kg),C17,C1712
+17.12.51,"Mukavva, kaplanmamış, iç tarafı gri olanlar",Kilogram (kg),C17,C1712
+17.12.59,"Başka yerde sınıflandırılmamış diğer mukavvalar, kaplanmamış",Kilogram (kg),C17,C1712
+17.12.60,"Bitkisel parşömen, yağlı kağıtlar, aydınger ve saydam kağıtlar ile diğer saten saydam veya yarı saydam kağıtlar",Kilogram (kg),C17,C1712
+17.12.71,Kompozit kağıt ve mukavvalar (yüzeyi kaplanmamış veya emdirilmemiş (emprenye edilmemiş)),Kilogram (kg),C17,C1712
+17.12.72,"Kağıt ve mukavvalar (krepon, kırışık, kabartmalı veya perfore (delikli) olanlar)",Kilogram (kg),C17,C1712
+17.12.73,"Kağıt ve mukavvalar, kaolinle veya diğer inorganik maddelerle kaplanmış (yazı, baskı veya diğer grafik amaçlar için kullanılanlar)",Kilogram (kg),C17,C1712
+17.12.74,"Kraft kağıt, kaolinle veya diğer inorganik maddelerle kaplanmış (yazı, baskı ve diğer grafik amaçlı kullanılanlar hariç)",Kilogram (kg),C17,C1712
+17.12.76,"Karbon kağıdı, kendinden kopyalı kağıt ve diğer kopyalama veya transfer kağıtları (rulo veya tabaka halinde)",Kilogram (kg),C17,C1712
+17.12.77,"Kağıt, mukavva, selüloz vatkaları ve selüloz liflerinden ağlar, rulo veya tabaka halinde (kaplanmış, emdirilmiş (emprenye edilmiş), yüzeyi renklendirilmiş veya baskı yapılmış)",Kilogram (kg),C17,C1712
+17.12.78,"İçi gri mukavva, kaolin veya diğer inorganik maddelerle kaplanmış (yazı, basım veya diğer grafik amaçlı kullanılanlar hariç)",Kilogram (kg),C17,C1712
+17.12.79,"Diğer mukavvalar, kaolinle veya diğer inorganik maddelerle kaplanmış (yazı, basım veya diğer grafik amaçlı kullanılanlar hariç)",Kilogram (kg),C17,C1712
+17.21.11,"Oluklu kağıt ve mukavvalar, rulo veya tabaka halinde",Kilogram (kg),C17,C1721
+17.21.12,"Torbalar ve çantalar, kağıttan",Kilogram (kg),C17,C1721
+17.21.13,"Koli, kutu ve benzeri muhafazalar, oluklu kağıttan veya mukavvalardan",Kilogram (kg),C17,C1721
+17.21.14,"Katlanır koli, kutu ve benzeri muhafazalar, oluklu olmayan kağıttan veya mukavvalardan",Kilogram (kg),C17,C1721
+17.21.15,"Kutu tipi klasörler, evrak rafları, saklama kutuları ve benzeri eşyalar, kağıttan yapılmış (büro, mağaza ve benzeri yerlerde kullanılan)",Kilogram (kg),C17,C1721
+17.22.11,"Tuvalet kağıdı, kağıt mendil, temizlik veya yüz temizleme için kağıt mendil ve havlular, masa örtüsü ve peçeteler (kağıt hamurundan, kağıttan, selüloz vatkadan veya selüloz lifli ağlardan yapılmış)",Kilogram (kg),C17,C1722
+17.22.12,"Hijyenik havlu ve tamponlar, bebekler için pedler ve bebek bezleri ile benzeri hijyenik ürünler, giyim eşyası ve giysi aksesuarları (kağıt hamurundan, kağıttan, selüloz vatkadan veya selüloz lifli ağlardan yapılmış)",Kilogram (kg),C17,C1722
+17.22.13,"Tepsi, tabak, kase, bardak ve benzerleri, kağıt veya mukavvadan yapılmış",Kilogram (kg),C17,C1722
+17.23.11,"Karbon kağıdı, kendinden kopyalı kağıt ve diğer kopyalama veya transfer kağıtları, rulo veya tabaka halinde olanlar hariç; çoğaltıcı şablon ve ofset plakaları",Kilogram (kg),C17,C1723
+17.23.12,"Zarf, mektup kartı, baskısız kartpostal, kartpostal (kağıttan veya mukavvadan yapılmış); kağıt kırtasiye ürünlerini içeren kutu, poşet, portföy dosya ve yazı seti (kağıttan veya mukavvadan yapılmış)",Kilogram (kg),C17,C1723
+17.23.13,"Sicil defterleri, muhasebe defterleri, klasörler, formlar ve diğer kırtasiye ürünleri, kağıttan veya mukavvadan yapılmış",Türk Lirası (TL),C17,C1723
+17.23.14,"Diğer kağıt ve mukavvalar (yazı, baskı ve diğer grafik amaçlı kullanılanlar), baskılı, kabartmalı veya delikli (perfore)",Kilogram (kg),C17,C1723
+17.24.11,Duvar kağıdı ve benzeri duvar kaplamaları; şeffaf pencere kağıtları,Kilogram (kg),C17,C1724
+17.24.12,Tekstil duvar kaplamaları,Kilogram (kg),C17,C1724
+17.25.11,"Etiketler, kağıttan veya mukavvadan yapılmış",Kilogram (kg),C17,C1725
+17.25.12,"Filtre blokları, kalın tabakaları (slab) ve levhaları, kağıt hamurundan yapılmış",Kilogram (kg),C17,C1725
+17.25.19,"Sigara kağıdı (genişliği <= 5 cm); kağıt veya mukavvadan bobin, makara, masura ve benzeri destekler; filtre kağıtları ve mukavvaları; başka yerde sınıflandırılmamış diğer kağıt ve mukavva ürünler",Kilogram (kg),C17,C1725
+18.11.00,Gazete basım hizmetleri,Türk Lirası (TL),C18,C1811
+18.12.01,"Posta pulu, damga pulu, matbu belgeler, tapu senetleri, akıllı kart, çek ve diğer kıymetli evrakların ve benzerlerinin basım hizmetleri",Türk Lirası (TL),C18,C1812
+18.12.02,"Tanıtım katalogları, tanıtım broşürleri, posterler ve diğer basılı ilanların basım hizmetleri",Türk Lirası (TL),C18,C1812
+18.12.03,"Gazete, dergi ve süreli yayınların basım hizmetleri (haftada dört kereden az yayınlananlar)",Türk Lirası (TL),C18,C1812
+18.12.04,"Kitap, harita, hidrografi veya her türlü benzeri haritalar, resim, desen, fotoğraf ve kartpostal basım hizmetleri",Türk Lirası (TL),C18,C1812
+18.12.05,Etiket ve yafta basım hizmetleri,Türk Lirası (TL),C18,C1812
+18.12.06,Kağıt dışındaki malzemelerin üstüne doğrudan basım hizmetleri,Türk Lirası (TL),C18,C1812
+18.12.09,Başka yerde sınıflandırılmamış diğer basım hizmetleri,Türk Lirası (TL),C18,C1812
+18.13.10,Basım öncesi hizmetler,Türk Lirası (TL),C18,C1813
+18.13.20,Basım işinde kullanmak üzere baskı klişeleri ya da silindirleri ve basımda kullanılan diğer basım unsurları,Türk Lirası (TL),C18,C1813
+18.13.30,Basım ile ilgili yardımcı hizmetler,Türk Lirası (TL),C18,C1813
+18.14.00,Ciltçilik ve ilgili hizmetler,Türk Lirası (TL),C18,C1814
+18.20.10,Ses kayıtlarının çoğaltılması hizmetleri,Türk Lirası (TL),C18,C1820
+18.20.20,Görüntü (video) kayıtlarının çoğaltılması hizmetleri,Türk Lirası (TL),C18,C1820
+18.20.30,Yazılımların çoğaltılması hizmetleri,Türk Lirası (TL),C18,C1820
+19.10.11,"Kok ve yarı kok kömürü, taşkömüründen veya linyitten elde edilen",Kilogram (kg),C19,C1910
+19.10.20,"Katran (taşkömüründen, linyitten veya turbadan damıtılmış); diğer maden katranları",Kilogram (kg),C19,C1910
+19.10.30,Zift ve zift koku,Kilogram (kg),C19,C1910
+19.20.11,"Briket kömürü, yumurta biçiminde (pres kömür) olanlar ve benzeri katı yakıtlar (taşkömüründen imal edilmiş)",Kilogram (kg),C19,C1920
+19.20.12,"Briket kömürü, yumurta biçiminde (pres kömür) olanlar ve benzeri katı yakıtlar (linyitten imal edilmiş)",Kilogram (kg),C19,C1920
+19.20.21,Benzin ve hava taşıtlarında kullanılan benzin,Kilogram (kg),C19,C1920
+19.20.22,Beyaz benzin,Kilogram (kg),C19,C1920
+19.20.23,Benzin tipi ve gazyağı jet yakıtı,Kilogram (kg),C19,C1920
+19.20.24,Gaz oiller (motorin dahil),Kilogram (kg),C19,C1920
+19.20.25,Gaz oiller (motorin dahil),Kilogram (kg),C19,C1920
+19.20.26,Orta petrol yağları; diğer orta müstahzarlar,Kilogram (kg),C19,C1920
+19.20.27,Diğer petrol türevi yakıtlar,Kilogram (kg),C19,C1920
+19.20.28,Petrolden makine yağları (yağlama yağları); diğer ağır müstahzarlar,Kilogram (kg),C19,C1920
+19.20.31,"Propan ve bütan, sıvılaştırılmış",Kilogram (kg),C19,C1920
+19.20.32,"Etilen, propilen, bütilen, bütadien",Kilogram (kg),C19,C1920
+19.20.41,Saf vazelin; parafin mumu; petrol mumu ve diğer mumlar,Kilogram (kg),C19,C1920
+19.20.42,Petrol koku; petrol bitümü ve diğer petrol yağlarının artıkları,Kilogram (kg),C19,C1920
+20.11.11,"Hidrojen, argon, asal gazlar, azot ve oksijen",Metreküp (1000 litre) (m3),C20,C2011
+20.11.12,Karbondioksit ve ametallerin diğer inorganik oksijen bileşikleri,Kilogram (kg),C20,C2011
+20.11.13,Sıvı ve sıkıştırılmış hava,Kilogram (kg),C20,C2011
+20.12.11,Çinko oksit ve peroksit; titanyum oksit,Türk Lirası (TL),C20,C2012
+20.12.12,"Krom, manganez, kurşun ve bakır oksitler ile hidroksitleri",Kilogram (kg),C20,C2012
+20.12.13,"Diğer metal oksitler, peroksitler ve hidroksitler, lityum oksit ve hidroksit hariç",Kilogram (kg),C20,C2012
+20.12.21,Sentetik organik renklendirme maddeleri ve bunlara dayalı müstahzarlar; bir tür floresan parlatıcı olarak veya luminofor (ışık saçıcı) olarak kullanılan sentetik organik ürünler; renkli laklar ve bunlara dayalı müstahzarlar,Kilogram (kg),C20,C2012
+20.12.22,"Tabaklama ekstreleri, bitkisel kökenli; tanenler ve tuzları, eterleri, esterleri ve diğer türevleri; bitkisel veya hayvansal kökenli renklendirme maddeleri",Kilogram (kg),C20,C2012
+20.12.23,Sentetik organik tabaklama maddeleri; inorganik tabaklama maddeleri; tabaklama müstahzarları; ön tabaklama için enzimatik müstahzarlar,Kilogram (kg),C20,C2012
+20.12.24,Diğer renklendirme maddeleri; bir tür luminofor (ışık saçıcı) olarak kullanılan inorganik ürünler,Türk Lirası (TL),C20,C2012
+20.13.21,Metaloidler (yarı metaller),Kilogram (kg),C20,C2013
+20.13.22,Ametallerin halojen veya kükürtlü bileşikleri,Kilogram (kg),C20,C2013
+20.13.23,"Alkali veya toprak alkali metaller; nadir toprak metalleri, skandiyum ve itriyum; cıva",Kilogram (kg),C20,C2013
+20.13.24,Hidrojen klorür; oleum; difosfor pentaoksit; diğer inorganik asitler; silisyum ve kükürt dioksit,Türk Lirası (TL),C20,C2013
+20.13.26,"Diğer oksitler, hidroksitler ve peroksitler; hidrazin ve hidroksilamin ile bunların inorganik tuzları",Türk Lirası (TL),C20,C2013
+20.13.31,Metalik halojenler,Türk Lirası (TL),C20,C2013
+20.13.32,"Hipokloritler, kloratlar ve perkloratlar",Kilogram (kg),C20,C2013
+20.13.41,"Sülfitler (sülfürler), sülfitler ve sülfatlar",Kilogram (kg),C20,C2013
+20.13.42,"Fosfinatlar, fosfonatlar, fosfatlar, polifosfatlar ve nitratlar (potasyumlu olanlar hariç)",Türk Lirası (TL),C20,C2013
+20.13.43,Karbonatlar,Türk Lirası (TL),C20,C2013
+20.13.51,Oksometalik veya peroksometalik asitlerin tuzları; koloidal değerli metaller,Kilogram (kg),C20,C2013
+20.13.52,Diğer inorganik bileşikler; amalgamlar (değerli metallerin amalgamları hariç),Kilogram (kg),C20,C2013
+20.13.62,"Siyanürler (siyanid), siyanür oksitler ve kompleks siyanürler; fülminatlar, siyanatlar ve tiyosiyanatlar; silikatlar; boratlar; perboratlar; inorganik asitlerin veya peroksoasitlerin diğer tuzları",Türk Lirası (TL),C20,C2013
+20.13.63,Hidrojen peroksit,Hidrojen peroksitin kilogramı (kg H2O2),C20,C2013
+20.13.64,Fosfidler; karbürler; hidritler; nitritler; azitler; silisidler ve boridler,Kilogram (kg),C20,C2013
+20.13.66,"Kükürt (süblime kükürt, çöktürülmüş kükürt, koloidal kükürt hariç)",Kilogram (kg),C20,C2013
+20.13.67,Kavrulmuş demir piritler,Kilogram (kg),C20,C2013
+20.14.11,Asiklik (halkasız) hidrokarbonlar,Kilogram (kg),C20,C2014
+20.14.12,Siklik (halkalı) hidrokarbonlar,Kilogram (kg),C20,C2014
+20.14.13,Asiklik (halkasız) hidrokarbonların klorlanmış türevleri,Kilogram (kg),C20,C2014
+20.14.14,"Hidrokarbonların sülfolanmış, nitrolanmış veya nitrozolanmış türevleri (halojenlenmiş olsun veya olmasın)",Kilogram (kg),C20,C2014
+20.14.15,Diğer hidrokarbon türevleri,Kilogram (kg),C20,C2014
+20.14.21,Sanayi tipi yağ alkolleri,Kilogram (kg),C20,C2014
+20.14.22,Monohidrik alkoller,Kilogram (kg),C20,C2014
+20.14.23,"Dioller, polialkoller, siklik alkoller ve bunların türevleri",Kilogram (kg),C20,C2014
+20.14.24,Fenoller; fenol alkoller ve fenol türevleri,Kilogram (kg),C20,C2014
+20.14.31,Sanayi tipi monokarboksilik yağ asitleri; rafine işlemleri sırasında ortaya çıkan asit yağları,Kilogram (kg),C20,C2014
+20.14.32,Doymuş asiklik monokarboksilik asitler ve bunların türevleri,Kilogram (kg),C20,C2014
+20.14.33,"Doymamış monokarboksilik, siklanik, siklenik veya sikloterpenik asiklik polikarboksilik asitler ve bunların türevleri",Kilogram (kg),C20,C2014
+20.14.34,Aromatik polikarboksilik ve karboksilik asitler (ilave oksijen fonksiyonlu) ve bunların türevleri (salisilik asit ve tuzları hariç),Kilogram (kg),C20,C2014
+20.14.41,Amin fonksiyonlu bileşikler,Kilogram (kg),C20,C2014
+20.14.42,Oksijen fonksiyonlu amino bileşikler (lisin ve glutamik asitler hariç),Kilogram (kg),C20,C2014
+20.14.43,"Üreinler; karboksimid fonksiyonlu bileşikler, nitril fonksiyonlu bileşikler; bunların türevleri",Kilogram (kg),C20,C2014
+20.14.44,Diğer azot fonksiyonlu bileşikler,Kilogram (kg),C20,C2014
+20.14.51,Organo-kükürt bileşikler; diğer organo-inorganik bileşikler,Kilogram (kg),C20,C2014
+20.14.52,Diğer heterosiklik bileşikler; nükleik asitler ve bunların tuzları,Kilogram (kg),C20,C2014
+20.14.53,"Fosforik esterler ve bunların tuzları veya diğer inorganik asit esterleri ve tuzları; ve bunların halojenlenmiş, sülfolanmış, nitrolanmış veya nitrozolanmış türevleri",Kilogram (kg),C20,C2014
+20.14.61,Aldehit fonksiyonlu bileşikler,Kilogram (kg),C20,C2014
+20.14.62,Keton ve kinon fonksiyonlu bileşikler,Kilogram (kg),C20,C2014
+20.14.63,"Eterler, organik peroksitler, epoksitler, asetaller ve hemiasetaller ile bunların türevleri",Kilogram (kg),C20,C2014
+20.14.64,Enzimler ve diğer organik bileşikler,Kilogram (kg),C20,C2014
+20.14.71,Bitkisel ürünlerin veya reçine ürünlerinin türevleri,Kilogram (kg),C20,C2014
+20.14.72,Odun kömürü,Kilogram (kg),C20,C2014
+20.14.73,Taşkömürü katranının yüksek sıcaklıkta damıtılması ile elde edilen yağ ve diğer ürünler ile benzeri ürünler,Kilogram (kg),C20,C2014
+20.14.74,"Etil alkol (doğal özellikleri değiştirilmemiş (denature edilmemiş), alkol derecesi % 80 veya daha fazla olan)",Litre (l),C20,C2014
+20.14.75,"Etil alkol ve diğer alkoller (doğal özellikleri değiştirilmiş (denature edilmiş), herhangi bir derecede olan)",Litre (l),C20,C2014
+20.15.10,Nitrik asit; sülfonitrik asit; amonyak,Nitrojenin kilogramı (kg N),C20,C2015
+20.15.20,Amonyum klorür (nişadır); nitritler,Türk Lirası (TL),C20,C2015
+20.15.31,Üre,Nitrojenin kilogramı (kg N),C20,C2015
+20.15.32,Amonyum sülfat,Nitrojenin kilogramı (kg N),C20,C2015
+20.15.33,Amonyum nitrat,Nitrojenin kilogramı (kg N),C20,C2015
+20.15.34,Çift tuzlar ile kalsiyum nitrat ve amonyum nitrat karışımları,Nitrojenin kilogramı (kg N),C20,C2015
+20.15.35,Amonyum nitratla kalsiyum karbonatın veya diğer inorganik gübre olmayan maddelerin karışımı,Nitrojenin kilogramı (kg N),C20,C2015
+20.15.36,Üre ve amonyum nitrat solüsyonları,Nitrojenin kilogramı (kg N),C20,C2015
+20.15.37,"Diğer azotlu gübreler, mineral veya kimyasal",Nitrojenin kilogramı (kg N),C20,C2015
+20.15.41,Süper fosfatlar,Fosfor pentoksidin (difosfor pentoksit) kilogramı (fosforik anhidrit) (kg P2O5),C20,C2015
+20.15.42,Diğer fosfatlı gübreler,Fosfor pentoksidin (difosfor pentoksit) kilogramı (fosforik anhidrit) (kg P2O5),C20,C2015
+20.15.52,Potasyum sülfat (potas sülfatı),Potasyum oksidin kilogramı (kg K2O),C20,C2015
+20.15.53,Diğer potaslı gübreler,Potasyum oksidin kilogramı (kg K2O),C20,C2015
+20.15.71,"Gübreler, üç besin maddesi (azot, fosfor ve potasyum) içeren",Kilogram (kg),C20,C2015
+20.15.72,Diamonyum hidrojenortofosfat (diamonyum fosfat),Kilogram (kg),C20,C2015
+20.15.74,"Gübreler, iki besin maddesi (azot ve fosfor) içeren",Kilogram (kg),C20,C2015
+20.15.75,"Gübreler, iki besin maddesi (fosfor ve potasyum) içeren",Kilogram (kg),C20,C2015
+20.15.76,Potasyum nitratlar,Nitrojenin kilogramı (kg N),C20,C2015
+20.15.79,"Başka yerde sınıflandırılmamış en az iki besin maddesi (azot, fosfat, potas) içeren mineral veya kimyasal gübreler",Kilogram (kg),C20,C2015
+20.15.80,Hayvansal veya bitkisel gübreler,Kilogram (kg),C20,C2015
+20.16.10,"Etilen polimerleri, birincil formda",Kilogram (kg),C20,C2016
+20.16.20,"Stiren polimerleri, birincil formda",Kilogram (kg),C20,C2016
+20.16.30,"Vinil klorür polimerleri veya diğer halojenli olefinlerin polimerleri, birincil formda",Kilogram (kg),C20,C2016
+20.16.40,"Poliasetal, diğer polieterler ve epoksi reçineler (birincil formda); polikarbonatlar, alkit reçineler, polialil esterler ve diğer polyesterler (birincil formda)",Kilogram (kg),C20,C2016
+20.16.51,"Propilenlerin veya diğer olefinlerin polimerleri, birincil formda",Kilogram (kg),C20,C2016
+20.16.52,"Vinil asetatların veya diğer vinil esterlerin polimerleri ve diğer vinil polimerler, birincil formda",Kilogram (kg),C20,C2016
+20.16.53,"Akrilik polimerler, birincil formda",Kilogram (kg),C20,C2016
+20.16.54,"Poliamidler, birincil formda",Kilogram (kg),C20,C2016
+20.16.55,"Üre reçineleri, tiyoüre ve melamin reçineleri, birincil formda",Kilogram (kg),C20,C2016
+20.16.56,"Diğer amino reçineler, fenolik reçineler ve poliüretanlar, birincil formda",Kilogram (kg),C20,C2016
+20.16.57,"Silisyumlar, birincil formda",Kilogram (kg),C20,C2016
+20.16.59,"Başka yerde sınıflandırılmamış diğer plastikler, birincil formda",Kilogram (kg),C20,C2016
+20.17.10,"Sentetik kauçuklar, birincil formda",Kilogram (kg),C20,C2017
+20.20.11,Haşere ilaçları,Aktif edilen maddelerin kilogramı (kg (aktif mad.)),C20,C2020
+20.20.12,Yabancı ot ilaçları,Aktif edilen maddelerin kilogramı (kg (aktif mad.)),C20,C2020
+20.20.13,Çimlenmeyi önleyici ürünler ve bitki gelişimini düzenleyiciler,Aktif edilen maddelerin kilogramı (kg (aktif mad.)),C20,C2020
+20.20.14,Dezenfektanlar,Aktif edilen maddelerin kilogramı (kg (aktif mad.)),C20,C2020
+20.20.15,Mantar ilaçları,Aktif edilen maddelerin kilogramı (kg (aktif mad.)),C20,C2020
+20.20.16,Tehlikeli haşere ilaçları,Aktif edilen maddelerin kilogramı (kg (aktif mad.)),C20,C2020
+20.20.17,Diğer haşere ilaçları ve zirai kimyasal ürünler,Aktif edilen maddelerin kilogramı (kg (aktif mad.)),C20,C2020
+20.30.11,"Boya ve vernikler, akrilik ve vinil polimer esaslı (sulu ortamda dağılan ve çözülenler)",Kilogram (kg),C20,C2030
+20.30.12,"Boya ve vernikler, polyester, akrilik ve vinil polimer esaslı (susuz ortamda dağılan ve çözülenler); çözeltiler",Kilogram (kg),C20,C2030
+20.30.21,"Hazır boya pigmentleri, matlaştırıcılar (opaklaştırıcı) ve renklendiriciler, camlaştırılabilir emay ve sırlar, astarlar, sıvı cilalar ve benzerleri; cam firit",Kilogram (kg),C20,C2030
+20.30.22,Diğer boya ve vernikler; hazır kurutucu maddeler,Kilogram (kg),C20,C2030
+20.30.23,"Ressam, öğrenci veya tabelacıların boyaları, renk ayarlayıcılar, eğlence amaçlı boyalar ve benzerleri",Kilogram (kg),C20,C2030
+20.30.24,Matbaa mürekkebi,Kilogram (kg),C20,C2030
+20.41.10,Gliserol,Kilogram (kg),C20,C2041
+20.41.20,"Organik yüzey aktif maddeler, sabun hariç",Kilogram (kg),C20,C2041
+20.41.31,"Sabun ve organik yüzey aktif ürünler ile sabun olarak kullanılan müstahzarlar; sabun veya deterjanla emdirilmiş (emprenye edilmiş) veya kaplanmış kağıt, vatka, keçe ve dokusuz kumaşlar",Kilogram (kg),C20,C2041
+20.41.32,Deterjanlar ve yıkama müstahzarları,Kilogram (kg),C20,C2041
+20.41.41,Oda parfümleri veya deodorantları,Türk Lirası (TL),C20,C2041
+20.41.42,Suni mumlar ve hazır mumlar,Kilogram (kg),C20,C2041
+20.41.43,"Cila ve kremler (ayakkabı, mobilya, yer döşemesi, kaporta, cam veya metal için)",Kilogram (kg),C20,C2041
+20.41.44,Ovalama kremleri ve tozları ile benzeri ovalama müstahzarları,Kilogram (kg),C20,C2041
+20.42.11,Parfümler ve koku verici diğer sıvı ürünler (kolonya vb. dahil),Litre (l),C20,C2042
+20.42.12,Dudak ve göz makyajı ürünleri,Türk Lirası (TL),C20,C2042
+20.42.13,Manikür ve pedikür müstahzarları,Türk Lirası (TL),C20,C2042
+20.42.14,Pudralar (kozmetik veya kişisel bakım amaçlı),Türk Lirası (TL),C20,C2042
+20.42.15,"Diğer güzellik, makyaj veya cilt bakım ürünleri (bronzlaşma için kullanılanlar dahil)",Türk Lirası (TL),C20,C2042
+20.42.16,"Şampuanlar, saç spreyleri, jöleleri ve benzerleri ile perma veya saç düzleştirme ürünleri",Türk Lirası (TL),C20,C2042
+20.42.17,Diğer saç için kullanılan losyonlar ve diğer müstahzarlar (saç renklendirme ürünleri dahil),Türk Lirası (TL),C20,C2042
+20.42.18,"Ağız veya diş bakım ürünleri (diş macunu vb. ile takma dişleri ağızda sabit tutmaya yarayan macun ve tozlar dahil), diş temizleme iplikleri",Türk Lirası (TL),C20,C2042
+20.42.19,"Tıraş ürünleri; vücut deodorantları ve terlemeyi önleyici deodorantlar; kişisel temizlik ve banyo ürünleri; başka yerde sınıflandırılmamış diğer parfümeri, kozmetik veya kişisel bakım ürünleri",Türk Lirası (TL),C20,C2042
+20.51.10,Sıvı biyoyakıtlar,Kilogram (kg),C20,C2051
+20.59.11,"Fotoğrafçılıkta kullanılan tabaka ve filmler ile anında baskılanan filmler, hassaslaştırılmış, ışığa maruz kalmamış (hiç pozlanmamış) olanlar; fotoğraf basım kartları",Metrekare (m2),C20,C2059
+20.59.12,Fotoğrafçılıkta kullanılan hassas emülsiyonlar; fotoğrafçılıkta kullanılan diğer kimyasal müstahzarlar,Kilogram (kg),C20,C2059
+20.59.20,"Hayvansal veya bitkisel katı ve sıvı yağlar, kimyasal olarak değiştirilmiş; yenilmeyen hayvansal veya bitkisel katı ve sıvı yağ karışımları",Kilogram (kg),C20,C2059
+20.59.30,Yazım ve çizim mürekkepleri ve diğer mürekkepler,Kilogram (kg),C20,C2059
+20.59.41,Yağlama müstahzarları,Kilogram (kg),C20,C2059
+20.59.42,Vuruntu önleyici müstahzarlar; mineral yağlar için katkı maddeleri ve benzeri ürünler,Kilogram (kg),C20,C2059
+20.59.43,Hidrolik fren sıvıları; antifriz müstahzarları ve buz çözücü hazır sıvılar,Kilogram (kg),C20,C2059
+20.59.51,"Diğer peptonlar, diğer protein maddeleri ve bunların türevleri; deri tozu",Kilogram (kg),C20,C2059
+20.59.52,"Model hamurları; dişçilik mumları ve dişçilikte kullanılan, alçıya dayalı diğer müstahzarlar; yangın söndürücüler için müstahzarlar ve dolum malzemeleri; mikro organizmaların gelişimi için hazır kültür ortamları; diğer kompozit diyagnostik (tanı) reaktifler veya laboratuvar reaktifleri",Türk Lirası (TL),C20,C2059
+20.59.53,Elektronikte kullanmak için disk formunda kimyasal elementler ile macun kıvamında (dope edilmiş) kimyasal bileşikler,Kilogram (kg),C20,C2059
+20.59.54,Aktif karbonlar,Kilogram (kg),C20,C2059
+20.59.55,"Bitirme maddeleri, boya hammaddesi ve benzeri ürünlerin sabitlenmesini veya boyayıcılığını hızlandıran boya taşıyıcı maddeler",Kilogram (kg),C20,C2059
+20.59.56,Dekapaj (temizleme) müstahzarları; eritkenler; hazır vulkanizasyon hızlandırıcı maddeler; kauçuk veya plastikler için plastikleştirici bileşikler ve stabilizatörler; diğer katalitik müstahzarlar; diğer karışık alkil benzenler ve karışık alkalinaftalenler,Kilogram (kg),C20,C2059
+20.59.57,"Hazır bağlayıcılar, dökümhane kalıpları veya maçaları için; kimyasal ürünler",Kilogram (kg),C20,C2059
+20.59.59,Başka yerde sınıflandırılmamış çeşitli diğer kimyasal ürünler,Türk Lirası (TL),C20,C2059
+20.59.61,Jelatin ve jelatin türevleri,Kilogram (kg),C20,C2059
+20.59.62,Tutkallar,Kilogram (kg),C20,C2059
+20.59.70,Uçucu yağlar,Kilogram (kg),C20,C2059
+20.59.81,Sevk barutu ve hazır patlayıcılar,Kilogram (kg),C20,C2059
+20.59.82,Emniyet fitilleri; infilak fitilleri; kapsüller; ateşleyiciler; elektrikli kapsüller,Türk Lirası (TL),C20,C2059
+20.59.83,Havai fişekler,Kilogram (kg),C20,C2059
+20.59.84,"Sinyal fişekleri, yağmur roketleri, sis sinyalleri ve diğer piroteknik ürünler",Kilogram (kg),C20,C2059
+20.59.85,Kibritler,Kilogram (kg),C20,C2059
+20.60.11,"Sentetik devamsız elyaf ve lifler, kardelenmemiş ve taranmamış",Kilogram (kg),C20,C2060
+20.60.12,"Yüksek dayanırlıkta filament iplikler, poliamidden ve polyesterden",Kilogram (kg),C20,C2060
+20.60.13,"Diğer sentetik filament iplikler, tek kat",Kilogram (kg),C20,C2060
+20.60.14,Sentetik monofilament; sentetik tekstil malzemelerinden şeritler ve benzerleri,Kilogram (kg),C20,C2060
+20.60.22,"Yüksek dayanırlıklı filament iplikler, viskos ipeğinden",Kilogram (kg),C20,C2060
+20.60.23,"Diğer suni filament iplikler, tek kat",Kilogram (kg),C20,C2060
+20.60.24,Suni monofilament; suni tekstil malzemelerinden şeritler ve benzerleri,Kilogram (kg),C20,C2060
+21.10.10,"Salisilik asit, O-asetilsalisilik asit, bunların tuzları ve esterleri",Kilogram (kg),C21,C2110
+21.10.20,"Lisin, glutamik asitler ve bunların tuzları; dörtlü amonyum tuzları ve hidroksitleri; fosfoaminolipitler; amidler ve bunların türevleri ve tuzları",Kilogram (kg),C21,C2110
+21.10.31,"Diğer laktonlar, yalnızca azot atomları ile oluşan heterosiklik bileşikler; yapısında başka bir halkayla birleşmemiş pirazol halkası olan bileşikler; yapısında bir pirimidin halkası, bir piperazin halkası, başka bir halkayla birleşmemiş triazin halkası veya bir fenotiazin halkası olan bileşikler (daha fazla birleşmemiş olanlar); hidantoin ve türevleri",Kilogram (kg),C21,C2110
+21.10.32,Sülfonamidler,Kilogram (kg),C21,C2110
+21.10.40,"Diğer şekerler, kimyasal olarak saf; diğer şeker eterleri ve esterleri ile bunların tuzları",Kilogram (kg),C21,C2110
+21.10.51,"Provitaminler, vitaminler ve bunların türevleri",Türk Lirası (TL),C21,C2110
+21.10.52,Hormonlar ve bunların türevleri; esas itibariyle hormon olarak kullanılan diğer steroidler,Gram (g),C21,C2110
+21.10.53,"Glikosidler, bitkisel alkaloidler, bunların tuzları, eterleri, esterleri ve diğer türevleri",Türk Lirası (TL),C21,C2110
+21.10.54,Antibiyotikler (ilaç hammaddesi),Kilogram (kg),C21,C2110
+21.10.60,Diğer salgı bezleri ve diğer organlar ile bunların ekstreleri ve diğer insan ve hayvan kaynaklı maddeler,Türk Lirası (TL),C21,C2110
+21.20.11,"Tıbbi ilaçlar, penisilin veya diğer antibiyotikleri içeren",Türk Lirası (TL),C21,C2120
+21.20.12,"Tıbbi ilaçlar, hormon içeren fakat antibiyotik içermeyenler",Türk Lirası (TL),C21,C2120
+21.20.19,Başka yerde sınıflandırılmamış ilaçlar,Türk Lirası (TL),C21,C2120
+21.20.21,Antiserumlar ve aşılar,Türk Lirası (TL),C21,C2120
+21.20.22,"Kimyasal kontraseptik müstahzarlar, hormon ve spermisit esaslı",Türk Lirası (TL),C21,C2120
+21.20.23,Diyagnostik (tanı) reaktifleri ve diğer eczacılık müstahzarları,Türk Lirası (TL),C21,C2120
+21.20.24,"Yapışkanlı bandajlar, katgütler ve benzeri malzemeler; ilk yardım çantaları",Türk Lirası (TL),C21,C2120
+22.11.11,"Yeni havalı (pnömatik) lastikler, kauçuktan yapılmış, otomobillerde kullanılanlar",Adet sayısı (p/st),C22,C2211
+22.11.12,"Yeni havalı (pnömatik) lastikler, kauçuktan yapılmış, motosikletlerde ve bisikletlerde kullanılanlar",Adet sayısı (p/st),C22,C2211
+22.11.13,"Yeni havalı (pnömatik) lastikler, kauçuktan yapılmış, otobüslerde, kamyonlarda veya hava taşıtlarında kullanılanlar",Adet sayısı (p/st),C22,C2211
+22.11.14,"Tarım lastikleri ve diğer yeni havalı (pnömatik) lastikler, kauçuktan",Adet sayısı (p/st),C22,C2211
+22.11.15,"İç lastikler, dolgu veya alçak basınçlı lastikler, dış lastikler için değişebilir sırtlar ve kolonlar, kauçuktan",Türk Lirası (TL),C22,C2211
+22.11.16,"Şeritler, kauçuk lastiklere yeniden sırt geçirmede kullanılanlar",Kilogram (kg),C22,C2211
+22.11.20,"Dış lastikler, havalı (pnömatik), sırt geçirilmiş, kauçuk olanlar",Adet sayısı (p/st),C22,C2211
+22.12.10,"Rejenere kauçuk, birincil formda veya levha, tabaka veya şerit halinde",Kilogram (kg),C22,C2212
+22.12.20,"Vulkanize edilmemiş kauçuk ve bundan eşyalar; vulkanize edilmiş kauçuktan ip, kordon, levha, tabaka, şerit, çubuk ve profiller (sert kauçuktan olanlar hariç)",Kilogram (kg),C22,C2212
+22.12.30,"Tüp, boru ve hortumlar, vulkanize edilmiş kauçuktan (sert kauçuktan olanlar hariç)",Kilogram (kg),C22,C2212
+22.12.40,"Konveyör bantları veya taşıma kayışları, vulkanize kauçuktan",Kilogram (kg),C22,C2212
+22.12.50,"Tekstil kumaşlar, kauçuklu dokumadan (su geçirmez hale getirilmiş kumaşlar), kord bezi hariç",Kilogram (kg),C22,C2212
+22.12.60,"Giyim eşyası ve giysi aksesuarları, vulkanize kauçuktan olanlar (sert kauçuktan olanlar hariç)",Türk Lirası (TL),C22,C2212
+22.12.71,"Hijyenik ürünler ve eczacılık ürünleri (bebek emziği dahil), vulkanize kauçuktan (sert kauçuktan olanlar hariç)",Türk Lirası (TL),C22,C2212
+22.12.72,"Yer döşemeleri ve paspaslar, vulkanize kauçuktan (gözenekli kauçuktan olanlar hariç)",Kilogram (kg),C22,C2212
+22.12.73,Vulkanize kauçuktan diğer eşyalar; bütün şekillerde sert kauçuk ve bunlardan yapılan eşyalar; gözenekli vulkanize kauçuktan yapılmış yer döşemeleri ve paspaslar,Kilogram (kg),C22,C2212
+22.21.10,"Monofilamentler, enine kesitinin boyutu > 1 mm olanlar, çubuk ve profil halinde, plastikten",Kilogram (kg),C22,C2221
+22.21.21,"Suni bağırsaklar, sertleştirilmiş proteinlerden veya selülozik maddelerden yapılmış; sert (rijit) tüp, boru ve hortumlar, plastikten",Kilogram (kg),C22,C2221
+22.21.22,"Diğer tüp, boru ve hortumlar ile bunların bağlantı elemanları, plastikten",Kilogram (kg),C22,C2221
+22.21.30,"Tabakalar, levhalar, filmler, folyolar ve şeritler, gözeneksiz plastiklerden yapılmış, takviye edilmemiş, lamine edilmemiş, desteklenmemiş veya diğer malzemelerle benzer şekilde birleştirilmemiş",Kilogram (kg),C22,C2221
+22.21.41,"Kendinden yapışkanlı tabaka, levha, bant, şerit, film, folyo ve diğer yassı şekiller, plastikten (genişliği <= 20 cm olan rulolar halinde)",Kilogram (kg),C22,C2221
+22.21.42,"Diğer kendinden yapışkanlı tabaka, levha, bant, şerit, film, folyo ve diğer yassı şekiller, plastikten",Kilogram (kg),C22,C2221
+22.21.43,"Diğer tabakalar, levhalar, filmler, folyolar ve şeritler, gözenekli, plastikten",Kilogram (kg),C22,C2221
+22.21.44,"Diğer tabakalar, levhalar, filmler, folyolar ve şeritler, gözeneksiz, plastikten",Kilogram (kg),C22,C2221
+22.22.11,"Torba ve çantalar, etilen polimerlerinden",Kilogram (kg),C22,C2222
+22.22.12,"Torba ve çantalar, diğer plastiklerden (etilen polimerlerinden olanlar hariç)",Kilogram (kg),C22,C2222
+22.22.13,"Kutu, kasa, sandık ve benzeri eşyalar, plastikten",Kilogram (kg),C22,C2222
+22.22.14,"Damacana, şişe, matara ve benzeri eşyalar, plastikten",Adet sayısı (p/st),C22,C2222
+22.22.19,Başka yerde sınıflandırılmamış plastik ambalaj malzemeleri,Kilogram (kg),C22,C2222
+22.23.10,"Kapı, pencere ve bunların kasaları ile pervazları ve kapı eşikleri; panjurlar, storlar, jaluziler ve benzeri eşyalar ile bunların parçaları, plastikten",Türk Lirası (TL),C22,C2223
+22.24.11,"Zemin, duvar veya tavan kaplamaları, plastikten, rulo veya karo şeklinde",Metrekare (m2),C22,C2224
+22.24.12,"Yer muşambası ve sert plastik olmayan zemin kaplamaları, örneğin vinil, linolyum gibi elastiki zemin kaplamaları",Metrekare (m2),C22,C2224
+22.24.13,"Banyo küvetleri, lavabolar, alafranga/alaturka tuvaletler, klozet kapakları, oturakları ve rezervuarları ile benzeri sıhhi ürünler, plastikten",Adet sayısı (p/st),C22,C2224
+22.24.14,"Depolar, tanklar, fıçılar ve benzeri kaplar, kapasitesi > 300 litre, plastikten",Kilogram (kg),C22,C2224
+22.24.19,Başka yerde sınıflandırılmamış plastikten inşaat malzemeleri,Kilogram (kg),C22,C2224
+22.24.20,"Prefabrik yapılar, plastikten",Türk Lirası (TL),C22,C2224
+22.26.10,"Giyim eşyası ve giysi aksesuarları, plastikten",Kilogram (kg),C22,C2226
+22.26.21,"Sofra, mutfak, diğer ev eşyası ile tuvalet eşyası, plastikten",Kilogram (kg),C22,C2226
+22.26.22,"Lambaların ve aydınlatma armatürlerinin, ışıklı işaretlerin, isim tabelalarının ve benzerlerinin parçaları, plastikten",Türk Lirası (TL),C22,C2226
+22.26.23,"Büro ve okul malzemesi, plastikten",Kilogram (kg),C22,C2226
+22.26.24,"Bağlantı parçaları, mobilya, kaporta ve benzerleri için, plastikten; biblo ve diğer süs eşyaları, plastikten",Kilogram (kg),C22,C2226
+22.26.25,Diğer plastik ürünler,Türk Lirası (TL),C22,C2226
+22.26.91,Diğer plastik ürünlerin imalat hizmetleri,Türk Lirası (TL),C22,C2226
+23.11.11,"Cam, dökülmüş, haddelenmiş, çekilmiş veya üflenmiş, levha halinde (başka şekilde işlenmemiş)",Türk Lirası (TL),C23,C2311
+23.11.12,"Float cam ve yüzeyi cilalanmış veya parlatılmış cam, levha halinde, başka şekilde işlenmemiş veya telli desenli camlar",Metrekare (m2),C23,C2311
+23.12.11,"Cam, levha şeklinde, kavislendirilmiş, kenarları işlenmiş, gravür yapılmış, delinmiş, emayelenmiş/sırlanmış veya başka bir şekilde işlenmiş, fakat çerçevelenmemiş veya monte edilmemiş",Kilogram (kg),C23,C2312
+23.12.12,Emniyet camları,Türk Lirası (TL),C23,C2312
+23.12.13,"Cam aynalar, çerçeveli olsun ya da olmasın",Kilogram (kg),C23,C2312
+23.12.14,"Float cam ve yüzeyi cilalanmış veya parlatılmış cam, levha halinde, telli desenli olmayan ve emici, yansıtıcı veya yansıtıcı olmayan bir tabakaya sahip olan  (başka şekilde işlenmemiş)",Metrekare (m2),C23,C2312
+23.12.20,Çok katlı yalıtım camları,Metrekare (m2),C23,C2312
+23.13.11,"Şişe, kavanoz, ilaç şişesi ve diğer muhafaza kapları, camdan (ampuller hariç); tıpa, kapak ve diğer kapama araçları, camdan",Türk Lirası (TL),C23,C2313
+23.13.12,"Bardaklar, cam seramiğinden olanlar hariç",Adet sayısı (p/st),C23,C2313
+23.13.13,"Cam eşyalar, sofra veya mutfak eşyası olarak kullanılanlar, tuvalet, büro, iç dekorasyon ve benzeri amaçlarla kullanılanlar",Adet sayısı (p/st),C23,C2313
+23.13.14,Termos veya diğer vakumlu kapların camdan yapılmış iç yüzeyleri,Adet sayısı (p/st),C23,C2313
+23.13.91,Bardakların ve sofra veya mutfakta kullanılan diğer cam eşyaların tamamlanması hizmetleri,Türk Lirası (TL),C23,C2313
+23.14.11,"Şerit, fitil, iplik ve iplik teli kırpıntıları, cam elyafından",Kilogram (kg),C23,C2314
+23.14.12,"Cam tülü, örtü, keçe, şilte, pano vb. eşyalar, cam elyafından (dokunmuş kumaştan olanlar hariç)",Kilogram (kg),C23,C2314
+23.15.11,"Külçe cam; cam bilye (mikrosferler (kürecikler) hariç), çubuk ve borular, işlenmemiş",Kilogram (kg),C23,C2315
+23.15.12,"Döşeme blokları, tuğlalar, karolar ve diğer ürünler, sıkıştırılmış veya kalıplanmış camdan; kurşunlu lambalar ve benzerleri; blok, plaka veya benzer şekillerdeki gözenekli veya köpüklü camlar",Kilogram (kg),C23,C2315
+23.15.22,"Camlar, saatler veya gözlükler için (optik işlem görmemiş); bu tür camların imalatı için kullanılan içi boş küreler ve bunların parçaları",Kilogram (kg),C23,C2315
+23.15.23,"Cam eşyalar, laboratuvar, hijyen veya eczacılık ile ilgili olanlar; cam ampuller (serum ampulleri)",Türk Lirası (TL),C23,C2315
+23.15.24,"Lambaların ve aydınlatma armatürlerinin, ışıklı işaretlerin, isim tabelalarının ve benzerlerinin parçaları, camdan",Türk Lirası (TL),C23,C2315
+23.15.25,"Elektrik yalıtkanları (izolatörleri), camdan",Kilogram (kg),C23,C2315
+23.15.29,Başka yerde sınıflandırılmamış diğer teknik cam ve cam eşyalar,Türk Lirası (TL),C23,C2315
+23.20.11,"Tuğlalar, bloklar, karolar ve diğer seramik ürünler, silisli fosil kaba unlarından veya topraktan yapılanlar",Kilogram (kg),C23,C2320
+23.20.12,"Ateşe dayanıklı (refrakter) tuğla, blok, karo ve benzeri ateşe dayanıklı seramik yapı malzemeleri (silisli fosil unlarından ve topraktan yapılanlar hariç)",Kilogram (kg),C23,C2320
+23.20.13,"Diğer ateşe dayanıklı (refrakter) çimento, harç, beton ve benzeri karışımlar",Kilogram (kg),C23,C2320
+23.20.14,Ateşe dayanıklı (refrakter) pişirilmemiş ürünler ve diğer ateşe dayanıklı seramik ürünler,Kilogram (kg),C23,C2320
+23.31.10,Seramik karo ve kaldırım taşları,Metrekare (m2),C23,C2331
+23.32.11,"İnşaat tuğlaları, zemin döşeme blokları, destek veya dolgu karoları ve benzerleri, ateşe dayanıklı (refrakter) olmayan seramikten",Türk Lirası (TL),C23,C2332
+23.32.12,"Kiremitler, baca şapkaları, baca boruları, baca astarları, mimari süsler ve diğer seramik inşaat malzemesi",Türk Lirası (TL),C23,C2332
+23.32.13,"Borular, nakil boruları, oluklar (yağmur olukları vb.) ve boru bağlantı parçaları, seramikten",Kilogram (kg),C23,C2332
+23.41.11,"Sofra ve mutfak eşyaları ile diğer ev ve tuvalet eşyaları, porselenden veya çiniden",Kilogram (kg),C23,C2341
+23.41.12,Sofra ve mutfak eşyaları ile diğer ev ve tuvalet eşyaları (porselen veya çiniden yapılmış olanlar hariç),Kilogram (kg),C23,C2341
+23.41.13,"Biblolar ve diğer süs eşyaları, seramikten",Türk Lirası (TL),C23,C2341
+23.42.10,Seramik sıhhi ürünler,Adet sayısı (p/st),C23,C2342
+23.43.10,Seramik yalıtkanlar (izolatörler) ve yalıtım bağlantı parçaları,Kilogram (kg),C23,C2343
+23.44.11,"Seramik eşyalar, laboratuvarda, kimyasal veya diğer teknik amaçlarla kullanılanlar (porselenden veya çiniden)",Kilogram (kg),C23,C2344
+23.44.12,"Seramik eşyalar, laboratuvarda, kimyasal veya diğer teknik amaçlarla kullanılanlar (porselenden veya çiniden yapılmış olanlar hariç)",Kilogram (kg),C23,C2344
+23.45.11,"Seramik eşyalar, tarımda ve malzeme taşımada veya paketlemede kullanılanlar",Kilogram (kg),C23,C2345
+23.45.19,Başka yerde sınıflandırılmamış yapısal olmayan diğer seramik eşyalar,Kilogram (kg),C23,C2345
+23.51.11,Çimento klinkeri,Kilogram (kg),C23,C2351
+23.51.12,"Portland çimentosu, alüminli (şaplı) çimento, cüruf çimentosu ve benzeri hidrolik çimentolar",Kilogram (kg),C23,C2351
+23.52.10,"Sönmemiş kireç, sönmüş kireç ve su kireci (su altında sertleşen kireç)",Kilogram (kg),C23,C2352
+23.52.20,Alçı,Kilogram (kg),C23,C2352
+23.52.30,"Dolomit, yanmış (kalsine edilmiş) veya aglomera edilmiş",Kilogram (kg),C23,C2352
+23.61.11,"Karolar, döşeme taşları, tuğlalar ve benzeri ürünler, çimentodan, betondan veya suni taştan",Kilogram (kg),C23,C2361
+23.61.12,"Prefabrik yapı elemanları, çimentodan, betondan veya suni taştan (bina veya bina dışı inşaat işleri için)",Kilogram (kg),C23,C2361
+23.61.20,"Prefabrik binalar, betondan",Türk Lirası (TL),C23,C2361
+23.62.10,"Alçıdan ürünler, inşaat amaçlı",Metrekare (m2),C23,C2362
+23.63.10,Hazır beton,Kilogram (kg),C23,C2363
+23.64.10,Harçlar,Kilogram (kg),C23,C2364
+23.65.11,"Levha, blok ve benzeri ürünler (bitkisel lif, saman veya ağaç döküntülerinin mineral bağlayıcılar ile aglomera edilmesiyle elde edilenler)",Metrekare (m2),C23,C2365
+23.65.12,"Asbestli çimentodan, selüloz lifli çimentodan ve benzerlerinden yapılan ürünler",Türk Lirası (TL),C23,C2365
+23.66.11,Alçı veya alçı esaslı bileşenlerden diğer ürünler,Kilogram (kg),C23,C2366
+23.66.12,"Çimento, beton veya suni taştan yapılmış diğer ürünler",Kilogram (kg),C23,C2366
+23.70.11,"Mermer, traverten, kaymaktaşı (su mermeri), işlenmiş ve bunlardan yapılmış ürünler (kaldırım döşeme taşı, kaldırım kenar taşı, büyük ve yassı döşeme taşı, karo, parke taşı ve benzeri ürünler hariç); mermer, traverten ve kaymaktaşının yapay olarak renklendirilmiş granülleri, küçük parçaları ve tozları",Kilogram (kg),C23,C2370
+23.70.12,Diğer işlenmiş süsleme veya yapı taşları ile bunlardan yapılmış ürünler; diğer doğal taşların suni olarak renklendirilmiş granülleri ve tozları; aglomera edilmiş kayağan taşından (arduvaz/kayraktaşı) yapılan ürünler,Kilogram (kg),C23,C2370
+23.91.11,"Değirmen taşı, bileği taşı, bileği çarkları ve benzerleri ile bunların parçaları, çembersiz (doğal taştan, aglomera edilmiş doğal veya yapay aşındırıcılardan veya seramikten yapılmış olanlar)",Kilogram (kg),C23,C2391
+23.91.12,"Zımpara kağıdı vb. gibi yumuşak zeminli aşındırıcı ürünler (aşındırıcı tozlar veya parçacıklar, tekstil kumaşı, kağıt veya mukavvaya tutturulmuş)",Metrekare (m2),C23,C2391
+23.99.11,"Asbest (amyant) lifleri, işlenmiş; asbest ve magnezyum karbonat esaslı karışımlar; bu karışımlardan veya asbestten yapılan ürünler; fren, debriyaj ve benzerleri için sürtünme malzemesi (fren balatası vb.), monte edilmemiş",Kilogram (kg),C23,C2399
+23.99.12,Asfalt veya benzeri malzemeden ürünler,Türk Lirası (TL),C23,C2399
+23.99.13,"Bitümlü karışımlar (doğal veya suni taştan malzemeler ile bir bağlayıcı olarak bitüm, doğal asfalt veya ilgili maddelerin karıştırılmasıyla elde edilenler)",Kilogram (kg),C23,C2399
+23.99.14,"Suni grafit, koloidal veya yarı koloidal grafit, yarı mamul durumdaki grafit veya diğer karbon esaslı müstahzarlar",Kilogram (kg),C23,C2399
+23.99.19,Başka yerde sınıflandırılmamış diğer çeşitli metalik olmayan mineral ürünler,Kilogram (kg),C23,C2399
+24.10.11,"Pik demir ve manganezli dökme demir (aynalı demir), külçe (pik), blok veya diğer birincil formda",Kilogram (kg),C24,C2410
+24.10.12,Ferro alaşımlar,Kilogram (kg),C24,C2410
+24.10.13,"Demirli ürünler (demir cevherinin doğrudan indirgenmesiyle elde edilenler) ve diğer sünger demir ürünleri, pelet, parça veya benzer şekillerde; demir (demir içeriği ağırlığına göre en az % 99.94 olan), pelet, parça veya benzer şekillerde",Kilogram (kg),C24,C2410
+24.10.14,"Granüller ve tozlar, pik demirden ve manganezli dökme demirden (aynalı demir) veya çelikten olanlar",Kilogram (kg),C24,C2410
+24.10.21,"Demir ve alaşımsız çelik (kütük (ingot) veya diğer birincil formda) ve yarı mamul ürünler, demir veya alaşımsız çeliten",Kilogram (kg),C24,C2410
+24.10.22,Paslanmaz çelik (kütük (ingot) veya diğer birincil formda) ve yarı mamul paslanmaz çelik ürünler,Kilogram (kg),C24,C2410
+24.10.23,Diğer çelik alaşımları (kütük (ingot) veya diğer birincil formda) ve diğer alaşımlı çelikten yarı mamul ürünler,Kilogram (kg),C24,C2410
+24.10.31,"Haddelenmiş yassı ürünler, demir veya alaşımsız çelikten, sıcak haddeden daha fazla işlenmemiş, genişliği >= 600 mm",Kilogram (kg),C24,C2410
+24.10.32,"Haddelenmiş yassı ürünler, demir veya alaşımsız çelikten, sıcak haddeden daha fazla işlenmemiş, genişliği < 600 mm",Kilogram (kg),C24,C2410
+24.10.33,"Haddelenmiş yassı ürünler, paslanmaz çelikten, sıcak haddeden daha fazla işlenmemiş, genişliği >= 600 mm",Kilogram (kg),C24,C2410
+24.10.34,"Haddelenmiş yassı ürünler, paslanmaz çelikten, sıcak haddeden daha fazla işlenmemiş, genişliği < 600 mm",Kilogram (kg),C24,C2410
+24.10.35,"Haddelenmiş yassı ürünler, diğer alaşımlı çelikten, sıcak haddeden daha fazla işlenmemiş, genişliği >= 600 mm",Kilogram (kg),C24,C2410
+24.10.36,"Haddelenmiş yassı ürünler, diğer alaşımlı çelikten, sıcak haddeden daha fazla işlenmemiş, genişliği < 600 mm (silisyumlu elektrik çeliği/transformatör çeliği ürünleri hariç)",Kilogram (kg),C24,C2410
+24.10.41,"Haddelenmiş yassı ürünler, demir veya alaşımsız çelikten, soğuk haddeden daha fazla işlenmemiş, genişliği >= 600 mm",Kilogram (kg),C24,C2410
+24.10.42,"Haddelenmiş yassı ürünler, paslanmaz çelikten, soğuk haddeden daha fazla işlenmemiş, genişliği >= 600 mm",Kilogram (kg),C24,C2410
+24.10.43,"Haddelenmiş yassı ürünler, diğer alaşımlı çelikten, soğuk haddeden daha fazla işlenmemiş, genişliği >= 600 mm",Kilogram (kg),C24,C2410
+24.10.51,"Haddelenmiş yassı ürünler, demir veya alaşımsız çelikten, genişliği >= 600 mm, çeşitli tekniklerle kaplanmış",Kilogram (kg),C24,C2410
+24.10.52,"Haddelenmiş yassı ürünler, diğer alaşımlı çelikten, genişliği >= 600 mm, çeşitli tekniklerle kaplanmış",Kilogram (kg),C24,C2410
+24.10.53,"Haddelenmiş yassı ürünler, silisyumlu elektrik çeliğinden/transformatör çeliğinden, genişliği >= 600 mm",Kilogram (kg),C24,C2410
+24.10.54,"Haddelenmiş yassı ürünler, silisyumlu elektrik çeliğinden/transformatör çeliğinden, genişliği < 600 mm",Kilogram (kg),C24,C2410
+24.10.55,"Haddelenmiş yassı ürünler, yüksek hız çeliğinden, genişliği < 600 mm",Kilogram (kg),C24,C2410
+24.10.61,"Bar ve çubuklar, sıcak haddelenmiş, kangal şeklinde, demir veya alaşımsız çelikten",Kilogram (kg),C24,C2410
+24.10.62,"Diğer bar ve çubuklar, demir veya çelikten (dövme, sıcak haddeleme, sıcak çekme veya kalıptan çekme işlemlerinden daha ileri işlem görmemiş olanlar) (haddelendikten sonra bükülmüş olanlar dahil)",Kilogram (kg),C24,C2410
+24.10.63,"Bar ve çubuklar, sıcak haddelenmiş, kangal şeklinde, paslanmaz çelikten",Kilogram (kg),C24,C2410
+24.10.64,"Diğer bar ve çubuklar, paslanmaz çelikten (dövme, sıcak haddeleme, sıcak çekme veya kalıptan çekme işlemlerinden daha ileri işlem görmemiş olanlar) (haddelendikten sonra bükülmüş olanlar dahil)",Kilogram (kg),C24,C2410
+24.10.65,"Bar ve çubuklar, sıcak haddelenmiş, kangal şeklinde, diğer alaşımlı çelikten",Kilogram (kg),C24,C2410
+24.10.66,"Diğer bar ve çubuklar, diğer alaşımlı çelikten (dövme, sıcak haddeleme, sıcak çekme veya kalıptan çekme işlemlerinden daha ileri işlem görmemiş olanlar) (haddelendikten sonra bükülmüş olanlar dahil)",Kilogram (kg),C24,C2410
+24.10.67,"Bar ve çubuklar, içi boş, sondaj işlerinde kullanılanlar",Kilogram (kg),C24,C2410
+24.10.71,"Açık profiller, demirden veya alaşımsız çelikten (sıcak haddeleme, sıcak çekme veya kalıptan çekme işlemlerinden daha ileri işlem görmemiş olanlar)",Kilogram (kg),C24,C2410
+24.10.72,"Açık profiller, paslanmaz çelikten (sıcak haddeleme, sıcak çekme veya kalıptan çekme işlemlerinden daha ileri işlem görmemiş olanlar)",Kilogram (kg),C24,C2410
+24.10.73,"Açık profiller, diğer alaşımlı çelikten (sıcak haddeleme, sıcak çekme veya kalıptan çekme işlemlerinden daha ileri işlem görmemiş olanlar)",Kilogram (kg),C24,C2410
+24.10.74,"Levha kazıkları (palplanş) ve kaynaklı açık profiller, demir veya çelikten",Kilogram (kg),C24,C2410
+24.10.75,"Demir yolu veya tramvay yolu yapım malzemesi, demir veya çelikten",Kilogram (kg),C24,C2410
+24.20.11,"Hat boruları, petrol veya gaz boru hatları için, dikişsiz, demir veya çelikten",Kilogram (kg),C24,C2420
+24.20.12,"Sondaj muhafaza boruları, borular ve sondaj boruları, petrol veya gaz sondajı için kullanılan, dikişsiz, demir veya çelikten",Kilogram (kg),C24,C2420
+24.20.13,"Diğer tüp ve borular, dairesel kesitli, demir veya çelikten",Kilogram (kg),C24,C2420
+24.20.14,"Tüpler ve borular, dairesel kesitli olmayanlar ile içi boş profillerden olanlar, demir veya çelikten",Kilogram (kg),C24,C2420
+24.20.21,"Hat boruları, petrol veya gaz boru hatları için kullanılan, kaynaklı, dış çapı > 406,4 mm, demir veya çelikten",Kilogram (kg),C24,C2420
+24.20.22,"Sondaj muhafaza boruları ve borular, petrol veya gaz sondajı için kullanılan, kaynaklı, dış çapı > 406,4 mm, demir veya çelikten",Kilogram (kg),C24,C2420
+24.20.23,"Diğer tüpler ve borular, dairesel kesitli, kaynaklı, dış çapı > 406,4 mm, demir veya çelikten",Kilogram (kg),C24,C2420
+24.20.24,"Diğer tüpler ve borular, dairesel kesitli, açık dikişli, kenetli, perçinli veya benzer şekilde kapatılmış, dış çapı > 406,4 mm, demir veya çelikten",Kilogram (kg),C24,C2420
+24.20.31,"Hat boruları, petrol veya gaz boru hatları için kullanılan, kaynaklı, dış çapı <= 406,4 mm, demir veya çelikten",Kilogram (kg),C24,C2420
+24.20.32,"Sondaj muhafaza boruları ve borular, petrol veya gaz sondajı için kullanılan, kaynaklı, dış çapı <= 406,4 mm, demir veya çelikten",Kilogram (kg),C24,C2420
+24.20.33,"Diğer tüpler ve borular, dairesel kesitli, kaynaklı, dış çapı <= 406,4 mm, demir veya çelikten",Kilogram (kg),C24,C2420
+24.20.34,"Tüpler, borular ve içi boş profiller, kaynaklı, dairesel kesitli olmayanlar, kaynaklı, demir veya çelikten",Kilogram (kg),C24,C2420
+24.20.35,"Diğer tüpler, borular ve içi boş profiller, açık dikişli, kenetli, perçinli veya benzer şekilde kapatılmış, dış çapı ? 406,4 mm, demir veya çelikten",Kilogram (kg),C24,C2420
+24.20.40,"Tüplerin ve boruların bağlantı parçaları, dökme olmayan demir veya çelikten",Kilogram (kg),C24,C2420
+24.31.10,"Barlar ve içi dolu profiller, soğuk çekilmiş, demir veya alaşımsız çelikten",Kilogram (kg),C24,C2431
+24.31.20,"Barlar ve içi dolu profiller, soğuk çekilmiş, alaşımlı çelikten (paslanmaz çelikten olanlar hariç)",Kilogram (kg),C24,C2431
+24.31.30,"Barlar ve içi dolu profiller, soğuk çekilmiş, paslanmaz çelikten",Kilogram (kg),C24,C2431
+24.32.10,"Demir veya çelik ürünler, yassı, soğuk haddelenmiş, kaplanmamış, genişliği < 600 mm",Kilogram (kg),C24,C2432
+24.32.20,"Demir veya çelik ürünler, yassı, soğuk haddelenmiş, çeşitli yöntemlerle kaplanmış, genişliği < 600 mm",Kilogram (kg),C24,C2432
+24.33.11,"Açık profiller, soğuk şekillendirilmiş veya katlanmış, demir veya alaşımsız çelikten",Kilogram (kg),C24,C2433
+24.33.12,"Açık profiller, soğuk şekillendirilmiş veya katlanmış, paslanmaz çelikten",Kilogram (kg),C24,C2433
+24.33.20,"Nervürlü levhalar, demir veya alaşımsız çelikten",Kilogram (kg),C24,C2433
+24.33.30,"Sandviç paneller, kaplanmış demir veya çelik levhadan",Kilogram (kg),C24,C2433
+24.34.11,"Tel, soğuk çekilmiş, demir veya alaşımsız çelikten",Kilogram (kg),C24,C2434
+24.34.12,"Tel, soğuk çekilmiş, paslanmaz çelikten",Kilogram (kg),C24,C2434
+24.34.13,"Tel, soğuk çekilmiş, diğer alaşımlı çelikten",Kilogram (kg),C24,C2434
+24.41.10,"Gümüş, işlenmemiş, yarı mamul veya toz halde",Kilogram (kg),C24,C2441
+24.41.20,"Altın, işlenmemiş, yarı mamul veya toz halde",Kilogram (kg),C24,C2441
+24.41.30,"Platin, işlenmemiş, yarı mamul veya toz halde",Kilogram (kg),C24,C2441
+24.41.50,"Gümüşle baskı, yapıştırma vb. yöntemlerle giydirilmiş adi metaller ile platinle baskı, yapıştırma vb. yöntemlerle giydirilmiş gümüş, altın veya adi metaller (yarı mamulden daha fazla işlem görmemiş)",Kilogram (kg),C24,C2441
+24.42.11,"Alüminyum, işlenmemiş",Kilogram (kg),C24,C2442
+24.42.12,"Alüminyum oksit, suni korindon hariç",Kilogram (kg),C24,C2442
+24.42.21,Alüminyum tozları ve pulları,Kilogram (kg),C24,C2442
+24.42.22,"Bar, çubuk ve profiller, alüminyumdan",Kilogram (kg),C24,C2442
+24.42.23,Alüminyum teller,Kilogram (kg),C24,C2442
+24.42.24,"Tabakalar, levhalar ve şeritler, alüminyumdan, kalınlığı > 0,2 mm olanlar",Kilogram (kg),C24,C2442
+24.42.25,"Alüminyum folyo, kalınlığı <= 0,2 mm olanlar",Kilogram (kg),C24,C2442
+24.42.26,"Alüminyum tüpler, borular ve bunların bağlantı parçaları",Kilogram (kg),C24,C2442
+24.43.11,"Kurşun, işlenmemiş",Kilogram (kg),C24,C2443
+24.43.12,"Çinko, işlenmemiş",Kilogram (kg),C24,C2443
+24.43.13,"Kalay, işlenmemiş",Kilogram (kg),C24,C2443
+24.43.21,"Kurşun tabakalar, levhalar, şeritler ve folyolar; kurşun tozları ve pulları",Kilogram (kg),C24,C2443
+24.43.22,Çinko tozları ve pulları,Kilogram (kg),C24,C2443
+24.43.23,"Çinko barlar, çubuklar, profiller ve teller; çinko tabakalar, levhalar, şeritler ve folyolar",Kilogram (kg),C24,C2443
+24.43.24,"Kalay barlar, çubuklar, profiller ve teller",Kilogram (kg),C24,C2443
+24.44.11,Bakır matları; çöktürülmüş bakır (semente bakır),Kilogram (kg),C24,C2444
+24.44.12,"Bakır, rafine edilmemiş; elektrolitik rafine için bakır anotları",Kilogram (kg),C24,C2444
+24.44.13,"Rafine bakır ve bakır alaşımları, işlenmemiş; bakırın ön alaşımları",Kilogram (kg),C24,C2444
+24.44.21,Bakır tozları ve pulları,Kilogram (kg),C24,C2444
+24.44.22,"Bakır barlar, çubuklar ve profiller",Kilogram (kg),C24,C2444
+24.44.23,Bakır teller,Kilogram (kg),C24,C2444
+24.44.24,"Bakır tabakalar, levhalar ve şeritler, kalınlığı > 0,15 mm olanlar",Kilogram (kg),C24,C2444
+24.44.25,"Bakır folyo, kalınlığı <= 0,15 mm olanlar",Kilogram (kg),C24,C2444
+24.44.26,"Bakır tüpler, borular ve bunların bağlantı parçaları",Kilogram (kg),C24,C2444
+24.45.11,"Nikel, işlenmemiş",Kilogram (kg),C24,C2445
+24.45.21,Nikel tozları ve pulları,Kilogram (kg),C24,C2445
+24.45.22,"Nikel barlar, çubuklar, profiller ve teller",Kilogram (kg),C24,C2445
+24.45.24,"Nikel tüpler, borular ve bunların bağlantı parçaları",Kilogram (kg),C24,C2445
+24.45.30,Diğer demir dışı metaller ve bunlardan yapılmış ürünler; sermetler; metal veya metalik bileşik içeren kül ve artıklar,Kilogram (kg),C24,C2445
+24.51.11,Dövülebilir (temper) dökme demir döküm hizmetleri,Kilogram (kg),C24,C2451
+24.51.12,Küresel (sfero) dökme demir döküm hizmetleri,Kilogram (kg),C24,C2451
+24.51.13,Gri dökme demir döküm hizmetleri,Kilogram (kg),C24,C2451
+24.51.20,"Tüpler, borular ve içi boş profiller, dökme demirden",Kilogram (kg),C24,C2451
+24.51.30,"Tüplerin ve boruların bağlantı parçaları, dökme demirden",Kilogram (kg),C24,C2451
+24.52.10,Çelik döküm hizmetleri,Kilogram (kg),C24,C2452
+24.52.30,"Tüplerin ve boruların bağlantı parçaları, dökme çelikten",Kilogram (kg),C24,C2452
+24.53.00,Hafif metallerin döküm hizmetleri,Kilogram (kg),C24,C2453
+24.54.00,"Bakır, çinko ve diğer demir dışı metallerin döküm hizmetleri",Kilogram (kg),C24,C2454
+25.11.10,"Prefabrik yapılar, metalden",Türk Lirası (TL),C25,C2511
+25.11.21,"Köprüler ve köprü kısımları, demir veya çelikten",Kilogram (kg),C25,C2511
+25.11.22,"Kuleler ve kafes direkler, demir veya çelikten",Kilogram (kg),C25,C2511
+25.11.23,"Diğer yapılar ve yapı parçaları; yapılarda kullanılan tabakalar, çubuklar, köşebentler ve diğer şekillerde olanlar (demirden, çelikten veya alüminyumdan)",Kilogram (kg),C25,C2511
+25.12.10,"Kapılar, pencereler ve bunların kasaları ile kapı eşikleri, metalden",Adet sayısı (p/st),C25,C2512
+25.21.11,"Merkezi ısıtma radyatörleri, elektrikle ısıtılmayanlar, demir veya çelikten",Türk Lirası (TL),C25,C2521
+25.21.12,Buhar üretim kazanları; kızgın su kazanları (boyler),Adet sayısı (p/st),C25,C2521
+25.21.13,Kazanlar (boylerler) için yardımcı üniteler; buhar veya diğer buhar güç üniteleri için kondansatörler,Kilogram (kg),C25,C2521
+25.21.14,Buhar jeneratörlerinin parçaları,Türk Lirası (TL),C25,C2521
+25.22.11,"Rezervuarlar, tanklar, fıçılar ve benzeri konteynerler (sıkıştırılmış veya sıvılaştırılmış gazlar için olanlar hariç), demirden, çelikten veya alüminyumdan, kapasitesi > 300 litre olanlar (mekanik veya termal ekipmanlı olanlar hariç)",Kilogram (kg),C25,C2522
+25.22.12,"Konteynerler, sıkıştırılmış veya sıvılaştırılmış gaz için olanlar (metalden)",Kilogram (kg),C25,C2522
+25.30.11,"Tabanca, revolver (altıpatlar), askeri amaçlı olmayan ateşli silahlar ve benzeri aletler",Adet sayısı (p/st),C25,C2530
+25.30.12,"Askeri silahlar, (tabanca, revolver (altıpatlar) ve benzerleri hariç)",Türk Lirası (TL),C25,C2530
+25.30.13,"Bomba, füze ve benzeri savaş gereçleri; fişekler, diğer mermi ve mühimmatlar ile bunların parçaları",Türk Lirası (TL),C25,C2530
+25.30.14,Askeri silahların ve diğer silahların parçaları,Türk Lirası (TL),C25,C2530
+25.40.10,Metalin dövülmesi hizmetleri,Türk Lirası (TL),C25,C2540
+25.40.20,Sac (metal) levha presleme ve damgalama hizmetleri,Türk Lirası (TL),C25,C2540
+25.40.30,Diğer metal şekillendirme hizmetleri,Türk Lirası (TL),C25,C2540
+25.40.40,Toz metalürjisi,Türk Lirası (TL),C25,C2540
+25.51.01,Metallerin metalik kaplanması hizmetleri,Türk Lirası (TL),C25,C2551
+25.51.02,Metallerin metal olmayan malzemelerle kaplanması hizmetleri,Türk Lirası (TL),C25,C2551
+25.52.00,Metallerin ısıl işlem hizmetleri (metalik kaplama hariç),Türk Lirası (TL),C25,C2552
+25.53.10,Metal parçaların tornalanması hizmetleri,Türk Lirası (TL),C25,C2553
+25.53.20,Makinede diğer işleme hizmetleri,Türk Lirası (TL),C25,C2553
+25.61.11,"Bıçaklar (makineler için olanlar hariç), makaslar ve bunların ağızları",Adet sayısı (p/st),C25,C2561
+25.61.12,Tıraş makineleri ve usturalar,Türk Lirası (TL),C25,C2561
+25.61.13,Diğer kesici aletler; manikür veya pedikür setleri ve aletleri,Türk Lirası (TL),C25,C2561
+25.61.14,"Kaşık, çatal, kepçe, kevgir, servis spatulası, balık bıçağı, kahvaltı ve meyve bıçağı, şeker maşası ve benzeri mutfak gereçleri ve sofra takımları",Adet sayısı (p/st),C25,C2561
+25.61.15,"Kılıç, pala, kasatura, mızrak ve benzeri silahlar ile bunların parçaları",Kilogram (kg),C25,C2561
+25.62.11,"Asma kilitler, motorlu kara taşıtları ve mobilyalar için kullanılan kilitler, adi metalden",Adet sayısı (p/st),C25,C2562
+25.62.12,"Diğer kilitler, adi metalden",Adet sayısı (p/st),C25,C2562
+25.62.13,Kilitli klipsler ve kilitli klipsli çerçeveler; bunların parçaları,Türk Lirası (TL),C25,C2562
+25.62.14,"Menteşe, bağlantı takozu, bağlantı parçası ve benzeri ürünler, adi metalden (motorlu kara taşıtlarına, kapılara, pencerelere ve mobilyalara uygun olanlar)",Kilogram (kg),C25,C2562
+25.63.10,"El aletleri, tarımda, bahçecilikte ve ormancılıkta kullanılanlar",Kilogram (kg),C25,C2563
+25.63.20,El testeresi; her türlü testere ağızları,Kilogram (kg),C25,C2563
+25.63.30,Diğer el aletleri,Kilogram (kg),C25,C2563
+25.63.40,Motor gücüyle çalışsın ya da çalışmasın el aletleri ve takım tezgahları için birbiriyle değiştirilebilir uçlar,Kilogram (kg),C25,C2563
+25.63.50,Kalıplar; metal dökümleri için kalıp kutuları; kalıp taban plakaları; kalıp modelleri,Türk Lirası (TL),C25,C2563
+25.63.60,Diğer aletler,Kilogram (kg),C25,C2563
+25.91.11,"Tanklar, variller, fıçılar, teneke kutular, kutular ve benzeri muhafazalar, herhangi bir madde için (gaz için olanlar hariç), demir veya çelikten, kapasitesi >= 50 litre ile <= 300 litre arasında (mekanik veya termal ekipmanlı olanlar hariç)",Adet sayısı (p/st),C25,C2591
+25.91.12,"Tanklar, variller, fıçılar, teneke kutular (lehimlenerek veya kıvrılarak kapatılacak olanlar hariç), kutu ve benzeri muhafazalar, herhangi bir madde için (gaz için olanlar hariç), demir veya çelikten, kapasitesi < 50 litre (mekanik veya termal ekipmanlı olanlar hariç)",Adet sayısı (p/st),C25,C2591
+25.92.11,"Kutular (demir veya çelikten, lehim veya kıvırma yoluyla kapatılacak olanlar, kapasitesi < 50 litre)",Adet sayısı (p/st),C25,C2592
+25.92.12,"Variller, fıçılar, kutular ve benzeri muhafazalar (alüminyumdan, herhangi bir malzeme için (gaz hariç), kapasitesi <= 300 litre)",Adet sayısı (p/st),C25,C2592
+25.92.13,Dişli kapaklar (şişe kapağı vb.) ve tıpalar ile tıkaçlar ve kapaklar (adi metalden),Türk Lirası (TL),C25,C2592
+25.93.11,"Örgülü teller, kablolar, örme şeritler, taşıma askıları ve benzeri ürünler, demir veya çelikten (elektrik yalıtımı olanlar hariç)",Kilogram (kg),C25,C2593
+25.93.12,"Dikenli tel, demir veya çelikten; örgülü tel, kablo, örme şerit ve benzerleri, bakır veya alüminyumdan (elektrik yalıtımı olanlar hariç)",Kilogram (kg),C25,C2593
+25.93.13,"Demir, çelik veya bakır tellerden mensucat, ızgara, ağ, kafeslik ve çit; genişletilmiş metaller (demir, çelik veya bakırdan)",Kilogram (kg),C25,C2593
+25.93.14,"Çiviler, raptiyeler, zımba telleri ve benzeri ürünler",Kilogram (kg),C25,C2593
+25.93.15,"Teller, çubuklar, tüpler, levhalar ve elektrotlar, flaks maddelerle kaplanmış veya nüveli",Türk Lirası (TL),C25,C2593
+25.93.16,Yay ve yay yaprakları (demir veya çelikten); bakır yaylar,Kilogram (kg),C25,C2593
+25.93.17,Zincirler (mafsallı bağlantı zinciri hariç) ve bunların parçaları,Türk Lirası (TL),C25,C2593
+25.93.18,"Dikiş iğnesi, örgü şişi, çuvaldız, dantel tığı, nakış kaması ve benzeri ürünler, demir veya çelikten (elde kullanım için); çengelli iğne ve diğer iğneler (demir veya çelikten)",Kilogram (kg),C25,C2593
+25.94.11,"Yivli bağlantı malzemeleri (vida vb.), demir veya çelikten",Kilogram (kg),C25,C2594
+25.94.12,"Yivsiz bağlantı malzemeleri, demir veya çelikten",Kilogram (kg),C25,C2594
+25.94.13,"Yivli veya yivsiz bağlantı malzemeleri, bakırdan",Kilogram (kg),C25,C2594
+25.99.11,"Eviyeler, lavabolar, küvetler ve diğer sıhhi ürünler ile bunların parçaları (demir, çelik, bakır veya alüminyumdan)",Türk Lirası (TL),C25,C2599
+25.99.12,"Sofra, mutfak veya diğer ev eşyaları ile bunların parçaları (demir, çelik, bakır ve alüminyumdan)",Kilogram (kg),C25,C2599
+25.99.21,"Zırhlı veya güçlendirilmiş kasalar ve kutular ile kasa daireleri için zırhlı veya güçlendirilmiş kapılar ve kilitli kutular ile para veya evrak kutuları, vb. (adi metalden)",Türk Lirası (TL),C25,C2599
+25.99.22,"Evrak rafları, kağıt mesnetleri, kalemlikler, kaşeler ve benzeri büro ve masa gereçleri, adi metalden (büro mobilyaları hariç)",Türk Lirası (TL),C25,C2599
+25.99.23,"Klasörler veya dosyalar için bağlantı parçaları, kağıt kıskaçları ve benzeri büro malzemeleri ve zımba telleri (adi metalden)",Türk Lirası (TL),C25,C2599
+25.99.24,"Biblolar ve diğer süsleme eşyaları, fotoğraf ve resim çerçeveleri ile benzeri çerçeveler ve aynalar (adi metallerden)",Türk Lirası (TL),C25,C2599
+25.99.25,"Klipsler ve klipsli çerçeveler, toka, klipsli toka, çengel, halka, metal kuşgözü ve benzerleri, adi metalden (elbise, ayakkabı, güneşlik, el çantası, seyahat eşyaları veya diğer hazır eşyalarda kullanılanlar); borulu veya çatallı perçinler ile boncuk ve pullar, adi metalden",Türk Lirası (TL),C25,C2599
+25.99.26,Gemi veya tekne pervaneleri ve bunların kanatları,Adet sayısı (p/st),C25,C2599
+25.99.29,Başka yerde sınıflandırılmamış adi metalden diğer ürünler,Türk Lirası (TL),C25,C2599
+26.11.12,"Magnetronlar, klistronlar, mikrodalga tüpleri ve diğer valf tüpleri",Adet sayısı (p/st),C26,C2611
+26.11.21,"Diyotlar; transistörler; tristörler, diyaklar ve triyaklar",Adet sayısı (p/st),C26,C2611
+26.11.22,"Fotovoltaik piller, modüller ve paneller",Adet sayısı (p/st),C26,C2611
+26.11.23,Diğer yarı iletken cihazlar; ışık yayan diyotlar (LED); monte edilmiş piezoelektrik kristaller; bunların parçaları,Adet sayısı (p/st),C26,C2611
+26.11.30,Elektronik entegre devreler,Adet sayısı (p/st),C26,C2611
+26.11.40,Elektronik valflerin ve tüplerin parçaları ile diğer elektronik bileşenlerin parçaları,Türk Lirası (TL),C26,C2611
+26.11.50,Çıplak baskılı devre kartları,Adet sayısı (p/st),C26,C2611
+26.11.91,Elektronik entegre devre imalatıyla ilgili hizmetler,Türk Lirası (TL),C26,C2611
+26.12.10,Yüklü baskılı devreler,Adet sayısı (p/st),C26,C2612
+26.12.20,"Ses, görüntü, ağ (network) ve benzeri kartlar, otomatik veri işleme makineleri için",Adet sayısı (p/st),C26,C2612
+26.12.30,Akıllı kartlar,Adet sayısı (p/st),C26,C2612
+26.20.11,Dizüstü ve tablet bilgisayarlar gibi ağırlığı <= 10 kg olan taşınabilir otomatik veri işleme makineleri; cep ve avuç içi bilgisayarları (PDA) ile benzeri bilgisayarlar,Adet sayısı (p/st),C26,C2620
+26.20.12,"Satış noktası terminalleri (POS), otomatik vezne makineleri (ATM) ve veri işleme makinelerine veya ağlara bağlanabilen benzeri makineler",Adet sayısı (p/st),C26,C2620
+26.20.13,"Sayısal otomatik veri işleme makineleri (masa üstü bilgisayarlar dahil) (birleşik olsun veya olmasın aynı kasada en azından bir merkezi veri işleme birimi, bir girdi ve bir çıktı biriminden oluşanlar)",Adet sayısı (p/st),C26,C2620
+26.20.14,"Sayısal otomatik veri işleme makineleri, sistem şeklinde olanlar",Adet sayısı (p/st),C26,C2620
+26.20.15,"Diğer sayısal otomatik veri işleme makineleri, depolama, girdi ve çıktı birimlerinden birini veya ikisini aynı kasa içinde bulundursun veya bulundurmasın",Adet sayısı (p/st),C26,C2620
+26.20.16,"Girdi veya çıktı birimleri, depolama birimini aynı kasada bulundursun veya bulundurmasın",Adet sayısı (p/st),C26,C2620
+26.20.17,"Monitör ve projektörler, temel olarak otomatik veri işleme sisteminde kullanılanlar",Adet sayısı (p/st),C26,C2620
+26.20.18,"Yazma, tarama, kopyalama ve faks fonksiyonlarından iki veya daha fazlasını yerine getiren birimler (yazıcılar, tarayıcılar vb.)",Adet sayısı (p/st),C26,C2620
+26.20.21,Depolama birimleri,Adet sayısı (p/st),C26,C2620
+26.20.30,Otomatik veri işleme makinelerinin diğer birimleri,Adet sayısı (p/st),C26,C2620
+26.20.40,Hesaplama makinelerinin parça ve aksesuarları,Türk Lirası (TL),C26,C2620
+26.30.11,"İletim cihazları, alıcı cihazlı olanlar",Adet sayısı (p/st),C26,C2630
+26.30.13,Televizyon kameraları,Adet sayısı (p/st),C26,C2630
+26.30.21,Sabit hatlı telsiz telefonlar,Adet sayısı (p/st),C26,C2630
+26.30.22,Hücresel veya diğer kablosuz ağlar için telefonlar (cep telefonu gibi),Adet sayısı (p/st),C26,C2630
+26.30.23,"Ses, görüntü veya diğer veri iletimi ya da alımı için diğer telefonlar ve cihazlar",Adet sayısı (p/st),C26,C2630
+26.30.30,Elektrikli telefon veya telgraf cihazlarının parçaları,Türk Lirası (TL),C26,C2630
+26.30.40,"Her türlü anten ve anten yansıtıcıları ile bunların parçaları, radyo ve televizyon iletim cihazlarının parçaları ile televizyon kameralarının parçaları",Türk Lirası (TL),C26,C2630
+26.40.11,"Radyolar (motorlu kara taşıtları için olanlar hariç), ses kayıt veya çoğaltma cihazlarıyla ya da saatle birleşik olsun ya da olmasın",Adet sayısı (p/st),C26,C2640
+26.40.12,"Radyolar (motorlu kara taşıtları için olanlar), harici bir güç kaynağı olmaksızın çalışmayanlar",Adet sayısı (p/st),C26,C2640
+26.40.20,"Televizyonlar (radyo, ses ve görüntü kayıt veya çoğaltma cihazlarıyla birleşik olsun veya olmasın)",Adet sayısı (p/st),C26,C2640
+26.40.31,"Pikap, kaset çalar ve ses kayıtlarını çoğaltmada kullanılan diğer cihazlar",Adet sayısı (p/st),C26,C2640
+26.40.32,Kaydedilebilir ortam kaydediciler ve diğer ses kayıt cihazları,Adet sayısı (p/st),C26,C2640
+26.40.33,Video kameralar ve diğer görüntü kayıt veya görüntü çoğaltma cihazları,Adet sayısı (p/st),C26,C2640
+26.40.34,Monitörler ve projektörler (televizyon alıcısı olmayanlar ve esas olarak bilgisayar gibi bir otomatik veri işleme sisteminde kullanılmayanlar),Adet sayısı (p/st),C26,C2640
+26.40.41,Mikrofonlar ve mikrofon ayaklıkları,Adet sayısı (p/st),C26,C2640
+26.40.42,"Hoparlörler, kulaklıklar ve mikrofonla birleşik kulaklıklar",Adet sayısı (p/st),C26,C2640
+26.40.43,Elektrikli ses frekansı yükselteçleri (amplifikatörleri); takım haldeki ses yükselteçleri,Adet sayısı (p/st),C26,C2640
+26.40.51,Ses ve görüntü ekipmanlarının parça ve aksesuarları,Türk Lirası (TL),C26,C2640
+26.40.60,Video oyun konsolları (televizyonla kullanılanlar veya kendi ekranı olanlar) ve diğer elektronik ekranlı beceri veya şans oyunları,Adet sayısı (p/st),C26,C2640
+26.51.11,Yön bulma pusulaları; diğer seyrüsefer alet ve cihazları,Türk Lirası (TL),C26,C2651
+26.51.12,"Teodolitler ve takometreler; diğer arazi ölçüm (mesaha), hidrografik, oşinografik, hidrolojik, meteorolojik veya jeofizik alet ve cihazları",Adet sayısı (p/st),C26,C2651
+26.51.20,Radar cihazları ve seyrüsefere yardımcı radyo cihazları,Türk Lirası (TL),C26,C2651
+26.51.31,"Tartılar, hassasiyeti 5 santigram (cg) veya daha yüksek olanlar",Türk Lirası (TL),C26,C2651
+26.51.32,"Çizim masaları ve makineleri ile diğer çizim, işaretleme veya matematiksel hesaplama aletleri",Adet sayısı (p/st),C26,C2651
+26.51.39,"Başka yerde sınıflandırılmamış uzunluk ölçüm aletleri, elle kullanılan (kumpaslar (çap pergelleri) ve mikrometreler dahil)",Adet sayısı (p/st),C26,C2651
+26.51.43,"Elektrik miktarını ölçen aletler, kayıt cihazı olmayanlar",Adet sayısı (p/st),C26,C2651
+26.51.44,Telekomünikasyon için ölçüm aletleri ve cihazları,Adet sayısı (p/st),C26,C2651
+26.51.49,Başka yerde sınıflandırılmamış elektrik miktarını kontrol etme veya ölçme için kullanılan alet ve cihazlar,Adet sayısı (p/st),C26,C2651
+26.51.51,"Hidrometre, termometre, pirometre, barometre, higrometre ve psikrometreler",Adet sayısı (p/st),C26,C2651
+26.51.52,"Sıvı ve gazların akış, seviye, basınç veya diğer değişkenlerini ölçme veya kontrol etme için kullanılan aletler",Adet sayısı (p/st),C26,C2651
+26.51.59,Başka yerde sınıflandırılmamış fiziksel veya kimyasal analizler için alet ve cihazlar,Adet sayısı (p/st),C26,C2651
+26.51.61,Mikroskoplar (optik mikroskoplar hariç) ve difraksiyon cihazları,Adet sayısı (p/st),C26,C2651
+26.51.62,"Makineler ve cihazlar, malzemelerin mekanik özelliklerini test etmek için",Adet sayısı (p/st),C26,C2651
+26.51.63,"Gaz, sıvı veya elektrik temin veya üretim sayaçları",Adet sayısı (p/st),C26,C2651
+26.51.64,"Devir sayaçları, üretim sayaçları, taksimetreler; hız göstergeleri ve takometreler",Adet sayısı (p/st),C26,C2651
+26.51.65,Hidrolik veya pnömatik otomatik ayar veya kontrol alet ve cihazları,Adet sayısı (p/st),C26,C2651
+26.51.66,Sinyal üreteçleri,Kilogram (kg),C26,C2651
+26.51.67,Hırsız ve yangın alarmları ile benzeri cihazlar,Adet sayısı (p/st),C26,C2651
+26.51.69,"Başka yerde sınıflandırılmamış ölçüm veya kontrol alet, cihaz ve makineleri",Türk Lirası (TL),C26,C2651
+26.51.70,"Termostatlar, manostatlar ve diğer otomatik ayar veya kontrol alet ve cihazları",Adet sayısı (p/st),C26,C2651
+26.51.81,Radar cihazlarının ve seyrüsefere yardımcı radyo cihazlarının parçaları,Türk Lirası (TL),C26,C2651
+26.51.82,"CPA 26.51.12, 26.51.31, 26.51.32, 26.51.39, 26.51.4 ve 26.51.5'te yer alan ürünlerin parça ve aksesuarları; mikrotomlar",Türk Lirası (TL),C26,C2651
+26.51.83,Mikroskopların (optik mikroskoplar hariç) ve difraksiyon cihazlarının parça ve aksesuarları,Türk Lirası (TL),C26,C2651
+26.51.84,"26.51.63 (Gaz, sıvı veya elektrik temin veya üretim sayaçları) ve 26.51.64'de (Devir sayaçları, üretim sayaçları, taksimetreler; hız göstergeleri ve takometreler; stroboskoplar) yer alan ürünlerin parça ve aksesuarları",Türk Lirası (TL),C26,C2651
+26.51.85,"CPA 26.51.65, 26.51.66, 26.51.69 ve 26.51.70'te yer alan alet ve cihazların parça ve aksesuarları",Türk Lirası (TL),C26,C2651
+26.51.86,"CPA 26.51.11 (Yön bulma pusulaları; diğer seyrüsefer alet ve cihazları) ve 26.51.62'de (Makineler ve cihazlar, malzemelerin mekanik özelliklerini test etmek için) yer alan alet ve cihazların parça ve aksesuarları",Türk Lirası (TL),C26,C2651
+26.52.11,"Kol saatleri, cep saatleri (değerli metal kasalı veya değerli metallerle baskı, yapıştırma vb. yöntemlerle giydirilmi metal kasalı olanlar)",Adet sayısı (p/st),C26,C2652
+26.52.12,"Diğer kol saatleri, cep saatleri ile diğer saatler (kronometreler dahil)",Adet sayısı (p/st),C26,C2652
+26.52.13,Gösterge panellerinde bulunan saatler ve benzeri tipteki saatler (taşıtlar için),Adet sayısı (p/st),C26,C2652
+26.52.14,Saat makineli (dijital olmayan) duvar ve masa saatleri; çalar saatler; diğer saatler,Adet sayısı (p/st),C26,C2652
+26.52.21,Kol/cep saati makineleri ve duvar/masa saati makineleri,Adet sayısı (p/st),C26,C2652
+26.52.22,Kol/cep saati kasaları ve masa/duvar saati kasaları ve bunların parçaları,Türk Lirası (TL),C26,C2652
+26.52.23,Kol/cep saatinin ve masa/duvar saatinin diğer parçaları,Türk Lirası (TL),C26,C2652
+26.52.24,"Devam kayıt cihazları, zaman kayıt cihazları, parkmetreler; duvar veya kol saati makinalı zaman ayarlı anahtarlar",Adet sayısı (p/st),C26,C2652
+26.60.11,"X ışınının veya alfa, beta ya da gama ışınlarının kullanımına dayalı cihazlar",Türk Lirası (TL),C26,C2660
+26.60.12,Eloktro-diyagnostik (elektronik tanı) cihazları (tıp biliminde kullanılanlar),Adet sayısı (p/st),C26,C2660
+26.60.13,"Morötesi (ultraviyole) veya kızılötesi (infrared) ışın cihazları (tıp, cerrahi, dişçilik veya veterinerlik bilimlerinde kullanılanlar)",Adet sayısı (p/st),C26,C2660
+26.60.14,Kalp atışlarını ayarlayan cihazlar (kalp pili); işitme cihazları,Türk Lirası (TL),C26,C2660
+26.60.15,Terapik alet ve cihazlar; solunum cihazları,Adet sayısı (p/st),C26,C2660
+26.60.91,Tıbbi cihaz imalat hizmetleri,Türk Lirası (TL),C26,C2660
+26.70.11,"Objektif mercekleri (fotoğraf makineleri, kameralar, projektörler veya fotoğrafik agrandisörler (büyütücüler) için)",Adet sayısı (p/st),C26,C2670
+26.70.12,"Fotoğraf makineleri (baskı klişesi veya silindiri hazırlamada kullanılanlar); fotoğraf makineleri (dokümanların mikrofilm, mikrofiş ve benzerleri üzerine kaydedilmesinde kullanılanlar)",Adet sayısı (p/st),C26,C2670
+26.70.16,Sinematografik projektörler,Adet sayısı (p/st),C26,C2670
+26.70.19,Başka yerde sınıflandırılmamış fotoğrafik ekipmanlar ve bunların parça ve aksesuarları,Türk Lirası (TL),C26,C2670
+26.70.21,"Levha ve tabaka halinde polarizan maddeler; monte edilmiş olsun veya olmasın mercek, prizma, ayna ve diğer optik elemanlar [(optik olarak işlenmemiş camdan olanlar hariç), (fotoğraf makineleri, projektörler veya fotoğrafik agrandisörler (büyütücüler) ya da küçültücüler için olanlar hariç)]",Türk Lirası (TL),C26,C2670
+26.70.22,"Dürbün, monoküler dürbün ve diğer optik teleskoplar; diğer astronomik (gök bilimle ilgili) aletler; optik mikroskoplar",Adet sayısı (p/st),C26,C2670
+26.70.23,Likit kristal cihazlar; lazerler (lazer diyotlar hariç); diğer optik alet ve cihazlar,Türk Lirası (TL),C26,C2670
+26.70.24,Optik ölçümler ve kontroller için cihaz ve aletler,Adet sayısı (p/st),C26,C2670
+26.70.25,"Dürbün, monoküler dürbün ve diğer optik teleskopların, diğer astronomik (gök bilimle ilgili) aletlerin ve optik mikroskopların parça ve aksesuarları",Türk Lirası (TL),C26,C2670
+26.70.26,"Likit kristal cihazların, lazerlerin, diğer optik alet ve cihazların parça ve aksesuarları",Türk Lirası (TL),C26,C2670
+26.70.31,"Manyetik bantlar ve manyetik diskler, kaydedilmemiş (manyetik şeritli kartlar hariç)",Kilogram (kg),C26,C2670
+26.70.32,"Optik ortamlar, kaydedilmemiş",Kilogram (kg),C26,C2670
+26.70.33,Diğer kayıt ortamları,Kilogram (kg),C26,C2670
+26.70.34,Manyetik şeritli kartlar,Kilogram (kg),C26,C2670
+27.11.10,"Gücü <= 37,5 W olan motorlar; diğer doğru akım (DC) motorları; doğru akım (DC) jeneratörleri",Adet sayısı (p/st),C27,C2711
+27.11.21,"Üniversal alternatif akım/ doğru akım (AC/DC) motorlar, gücü > 37,5 W olanlar",Adet sayısı (p/st),C27,C2711
+27.11.22,"Alternatif akım (AC) motorlar, tek fazlı",Adet sayısı (p/st),C27,C2711
+27.11.23,"Alternatif akım (AC) motorlar, çok fazlı, gücü <= 750 W olanlar",Adet sayısı (p/st),C27,C2711
+27.11.24,"Alternatif akım (AC) motorlar, çok fazlı, gücü > 750 W fakat <= 75 kW olanlar",Adet sayısı (p/st),C27,C2711
+27.11.25,"Alternatif akım (AC) motorlar, çok fazlı, gücü > 75 KW olanlar",Adet sayısı (p/st),C27,C2711
+27.11.26,Alternatif akım (AC) jeneratörler (alternatörler),Adet sayısı (p/st),C27,C2711
+27.11.31,"Jeneratör grupları (sıkıştırma ateşlemeli, içten yanmalı pistonlu motorlu)",Adet sayısı (p/st),C27,C2711
+27.11.32,Jeneratör grupları (kıvılcım ateşlemeli motorlu); diğer jeneratör grupları; elektrikli rotatif konvertörler,Adet sayısı (p/st),C27,C2711
+27.11.41,Likit dielektrik transformatörler,Adet sayısı (p/st),C27,C2711
+27.11.42,"Diğer transformatörler, güç taşıma kapasitesi <= 16 kVA olanlar",Adet sayısı (p/st),C27,C2711
+27.11.43,"Diğer transformatörler, güç taşıma kapasitesi > 16 kVA olanlar",Adet sayısı (p/st),C27,C2711
+27.11.50,"İnvertör, redresör, konvertör",Türk Lirası (TL),C27,C2711
+27.11.60,Deşarj ampulleri veya tüpleri için balastlar;diğer endüktörler,Adet sayısı (p/st),C27,C2711
+27.11.71,Elektrik motorlarına ve jeneratörlere uygun parçalar,Türk Lirası (TL),C27,C2711
+27.11.72,"Transformatörlerin, endüktörlerin ve statik konvertörlerin parçaları",Türk Lirası (TL),C27,C2711
+27.12.10,"Elektrik cihazları, elektrik devrelerinin anahtarlanması veya korunması için (voltajı > 1000 V için olanlar)",Adet sayısı (p/st),C27,C2712
+27.12.21,"Sigortalar, voltaj <= 1000 V için olanlar",Adet sayısı (p/st),C27,C2712
+27.12.22,"Otomatik devre kesiciler, voltaj <= 1000 V için olanlar",Adet sayısı (p/st),C27,C2712
+27.12.23,"Diğer elektrik devrelerini koruma cihazları, voltaj <= 1000 V için olanlar",Adet sayısı (p/st),C27,C2712
+27.12.24,"Röleler, voltaj <= 1000 V için olanlar",Adet sayısı (p/st),C27,C2712
+27.12.31,"Elektrikli anahtarlama (tevzi panoları) veya koruyucu cihazlarla donatılmış panolar ve diğer mesnetler, voltaj <= 1000 V için olanlar",Adet sayısı (p/st),C27,C2712
+27.12.32,"Elektrikli anahtarlama (tevzi panoları) veya koruyucu cihazlarla donatılmış panolar ve diğer mesnetler, voltaj > 1000 V için olanlar",Adet sayısı (p/st),C27,C2712
+27.12.40,Elektrik dağıtım veya kontrol cihazlarının parçaları,Türk Lirası (TL),C27,C2712
+27.20.11,Birincil pil ve birincil bataryalar,Kilovat saat (kWh),C27,C2720
+27.20.12,Birincil pillerin ve birincil bataryaların parçaları,Türk Lirası (TL),C27,C2720
+27.20.21,"Kurşun asitli akümülatörler, pistonlu motorları çalıştırmak için",Kilovat saat (kWh),C27,C2720
+27.20.22,Kurşun asitli akümülatörler,Kilovat saat (kWh),C27,C2720
+27.20.23,"Nikel kadmiyum, nikel metal hidrit, lityum polimer, nikel demir ve diğer elektrik akümülatörleri",Kilovat saat (kWh),C27,C2720
+27.20.24,Lityum iyon akümülatörler,Kilovat saat (kWh),C27,C2720
+27.20.25,Elektrik akümülatörlerinin parçaları,Türk Lirası (TL),C27,C2720
+27.31.11,"Fiber optik kablolar, lifleri tek tek kaplanmış olanlar",Kilogram (kg),C27,C2731
+27.31.12,Optik lifler ve optik lif demetleri; fiber optik kablolar (lifleri tek tek kaplanmış olanlar hariç),Kilogram (kg),C27,C2731
+27.32.11,Yalıtılmış bobin telleri,Kilogram (kg),C27,C2732
+27.32.12,Koaksiyel kablo ve diğer koaksiyel elektrik iletkenleri,Kilogram (kg),C27,C2732
+27.32.13,"Diğer elektrik iletkenleri, voltaj <= 1000 V için olanlar",Kilogram (kg),C27,C2732
+27.32.14,"Diğer elektrik iletkenleri, voltaj > 1000 V için olanlar",Kilogram (kg),C27,C2732
+27.33.11,"Anahtarlar, voltaj <= 1000 V için olanlar",Adet sayısı (p/st),C27,C2733
+27.33.12,"Lamba duyları, voltajı <= 1000 V için olanlar",Adet sayısı (p/st),C27,C2733
+27.33.13,"Diğer fiş, priz ve diğer malzemeler (elektrik devrelerini anahtarlama veya koruma için)",Adet sayısı (p/st),C27,C2733
+27.33.14,"Elektrik yalıtım bağlantı parçaları, plastikten",Kilogram (kg),C27,C2733
+27.40.11,Monoblok far üniteleri (atom farları),Adet sayısı (p/st),C27,C2740
+27.40.12,Tungsten halojen filamentli lambalar (mor ötesi (ultraviyole) veya kızıl ötesi (infrared) lambalar hariç),Adet sayısı (p/st),C27,C2740
+27.40.13,"Diğer filamentli lambalar, gücü <= 200 W olanlar ve voltaj > 100 V için olanlar",Adet sayısı (p/st),C27,C2740
+27.40.14,Diğer filamentli lambalar,Adet sayısı (p/st),C27,C2740
+27.40.15,Deşarj lambaları; morötesi veya kızılötesi lambalar; ark lambaları,Adet sayısı (p/st),C27,C2740
+27.40.21,"Portatif elektrik lambaları (kuru pil, akümülatör veya manyeto ile çalışanlar)",Adet sayısı (p/st),C27,C2740
+27.40.22,"Elektrikli masa lambası, çalışma lambası, abajur ve benzeri ayaklı lambalar",Adet sayısı (p/st),C27,C2740
+27.40.23,Elektrikli olmayan lambalar ve aydınlatma armatürleri,Adet sayısı (p/st),C27,C2740
+27.40.24,"Işıklı tabela, ışıklı reklam panosu ve benzerleri",Adet sayısı (p/st),C27,C2740
+27.40.25,Avizeler ve diğer elektrikli tavan veya duvar aydınlatma armatürleri,Adet sayısı (p/st),C27,C2740
+27.40.30,Diğer lamba ve aydınlatma armatürleri,Türk Lirası (TL),C27,C2740
+27.40.41,Filament veya deşarj lambalarının parçaları,Türk Lirası (TL),C27,C2740
+27.40.42,Lambaların ve aydınlatma armatürlerinin parçaları,Türk Lirası (TL),C27,C2740
+27.51.11,"Buzdolapları ve dondurucular, ev tipi",Adet sayısı (p/st),C27,C2751
+27.51.12,"Bulaşık makineleri, ev tipi",Adet sayısı (p/st),C27,C2751
+27.51.13,"Çamaşır makineleri ve kurutma makineleri, ev tipi",Adet sayısı (p/st),C27,C2751
+27.51.14,Elektrikli battaniyeler,Adet sayısı (p/st),C27,C2751
+27.51.15,"Vantilatör ve aspiratörlü davlumbazlar, ev tipi",Adet sayısı (p/st),C27,C2751
+27.51.21,"Elektromekanik ev aletleri, elektrik motoru bulunanlar",Türk Lirası (TL),C27,C2751
+27.51.22,"Tıraş makinesi, epilatör ve saç kesme makineleri (elektrik motoru bulunanlar)",Adet sayısı (p/st),C27,C2751
+27.51.23,Elektrotermik saç şekillendirme veya el kurutma makineleri; elektrikli ütüler,Adet sayısı (p/st),C27,C2751
+27.51.24,Diğer elektrotermik aletler,Adet sayısı (p/st),C27,C2751
+27.51.25,Elektrikli anında veya depolu su ısıtıcılar ve daldırma tipi ısıtıcılar,Adet sayısı (p/st),C27,C2751
+27.51.26,"Elektrikli ısıtma cihazları (elektrikli soba, radyatör vb.); elektrikli toprak ısıtma cihazları",Adet sayısı (p/st),C27,C2751
+27.51.27,Mikrodalga fırınlar,Adet sayısı (p/st),C27,C2751
+27.51.28,"Diğer fırınlar; ocaklar, elektrikli pişirme sacları, kaynatma halkaları; ızgaralar, kızartma cihazları",Adet sayısı (p/st),C27,C2751
+27.51.29,Elektrikli ısıtma rezistansları,Kilogram (kg),C27,C2751
+27.51.30,Elektrikli ev aletlerinin parçaları,Türk Lirası (TL),C27,C2751
+27.52.11,"Elektriksiz yemek pişirme cihazları ve tabak ısıtıcıları, ev tipi (demir, çelik veya bakırdan)",Adet sayısı (p/st),C27,C2752
+27.52.12,"Diğer ev cihazları, gaz yakıtlı veya hem gaz hem de diğer yakıtlı, sıvı veya katı yakıtlı",Adet sayısı (p/st),C27,C2752
+27.52.13,"Diğer elektriksiz hava ısıtıcıları veya sıcak hava dağıtıcıları, demir veya çelikten",Adet sayısı (p/st),C27,C2752
+27.52.14,"Su ısıtıcıları, anında veya depolu, elektriksiz",Adet sayısı (p/st),C27,C2752
+27.52.20,"Fırın, ocak, tabak ısıtıcı ve benzeri elektrikli olmayan ev aletlerinin parçaları",Türk Lirası (TL),C27,C2752
+27.90.11,"Elektrikli makine ve cihazlar, kendine özel fonksiyonu olanlar",Türk Lirası (TL),C27,C2790
+27.90.12,Elektrik yalıtkanları (izolatörleri); elektrikli makine ve cihazlar için yalıtkan bağlantı parçaları; elektrik iletim boruları,Kilogram (kg),C27,C2790
+27.90.13,"Karbon elektrotlar ve grafitten veya karbondan diğer ürünler, elektrik işlerinde kullanılanlar",Kilogram (kg),C27,C2790
+27.90.14,Elektrokaplama makineleri,Kilogram (kg),C27,C2790
+27.90.20,Sıvı kristal cihazlı (LCD) veya ışık yayan diyotlu (LED) gösterge panelleri; elektrikli sesli veya görsel sinyalizasyon cihazları,Kilogram (kg),C27,C2790
+27.90.31,"Elektrikli makine ve cihazlar (alevle lehimleme, sert lehimleme veya kaynak yapma için olanlar); metallerin veya sinterlenmiş metal karbürlerin sıcak spreylenmesi için kullanılan elektrikli makine ve cihazlar",Adet sayısı (p/st),C27,C2790
+27.90.32,"Elektrikli makinelerin ve cihazların parçaları (alevle lehimleme, sert lehimleme veya kaynak yapma için olanlar); metallerin veya sinterlenmiş metal karbürlerin sıcak spreylenmesi için kullanılan elektrikli makine ve cihazların parçaları",Türk Lirası (TL),C27,C2790
+27.90.33,Diğer elektrikli aletlerin parçaları; makine veya cihazların elektrikli parçaları,Türk Lirası (TL),C27,C2790
+27.90.42,"Aşırı gerilim koruyucu, voltaj > 1000V",Adet sayısı (p/st),C27,C2790
+27.90.43,"Elektrikli cihaz kabloları, uzatma kabloları ve yalıtılmış tel ve bağlantı parçaları içeren diğer elektrik kablo setleri",Kilogram (kg),C27,C2790
+27.90.44,Elektromıknatıslar; elektromanyetik kaplinler ve frenler; elektromanyetik kaldırma başları; elektrikli parçacık hızlandırıcılar; diğer elektrikli sinyal üreticiler ve diğer diğer elektrikli ekipmanlar,Türk Lirası (TL),C27,C2790
+27.90.45,Akü ve akümülatör şarj cihazları,Adet sayısı (p/st),C27,C2790
+27.90.51,"Sabit kondansatörler, 50/ 60 Hz devirli devreler için, reaktif güç taşıma kapasitesi >= 0,5 kvat",Adet sayısı (p/st),C27,C2790
+27.90.52,Diğer sabit kondansatörler,Adet sayısı (p/st),C27,C2790
+27.90.53,Değişken veya ayarlanabilir (ön ayarlı) kondansatörler,Adet sayısı (p/st),C27,C2790
+27.90.60,"Elektrik dirençleri (rezistanslar), ısıtma rezistansları hariç",Adet sayısı (p/st),C27,C2790
+27.90.70,"Elektrikli sinyalizasyon, güvenlik veya trafik kontrol ekipmanları (demir yolları, tramvay yolları, kara yolları, iç su yolları, taşıt park alanları, limanlar veya hava meydanları için kullanılanlar)",Türk Lirası (TL),C27,C2790
+27.90.81,Elektrikli kondansatörlerin parçaları,Türk Lirası (TL),C27,C2790
+27.90.82,"Elektrikli dirençlerin (rezistansların), reostaların ve potansiyometrelerin parçaları",Türk Lirası (TL),C27,C2790
+28.11.12,Deniz taşıtları için kıvılcım ateşlemeli motorlar; diğer motorlar,Adet sayısı (p/st),C28,C2811
+28.11.13,Diğer sıkıştırma ateşlemeli içten yanmalı pistonlu motorlar,Adet sayısı (p/st),C28,C2811
+28.11.21,Su buharı türbinleri ve diğer buhar türbinleri,Türk Lirası (TL),C28,C2811
+28.11.22,Hidrolik türbinler ve su çarkları,Kilovat (kW),C28,C2811
+28.11.23,Gaz türbinleri (turbo jetler ve turbo pervaneler hariç),Kilovat (kW),C28,C2811
+28.11.24,Rüzgar türbinleri,Adet sayısı (p/st),C28,C2811
+28.11.31,Su buharı türbinlerinin ve diğer buhar türbinlerinin parçaları,Türk Lirası (TL),C28,C2811
+28.11.32,Hidrolik türbinlerin ve su çarklarının parçaları,Türk Lirası (TL),C28,C2811
+28.11.33,Gaz türbini parçaları (turbo jetler ve turbo pervaneler hariç),Türk Lirası (TL),C28,C2811
+28.11.34,Rüzgar türbinlerinin parçaları,Türk Lirası (TL),C28,C2811
+28.11.41,Kıvılcım ateşlemeli içten yanmalı motorların parçaları (hava taşıtı motoru parçaları hariç),Türk Lirası (TL),C28,C2811
+28.11.49,Başka yerde sınıflandırılmamış diğer motorlar için parçalar,Türk Lirası (TL),C28,C2811
+28.12.11,Doğrusal hareketli hidrolik ve pnömatik motorlar (silindirler),Adet sayısı (p/st),C28,C2812
+28.12.12,Döner hareketli hidrolik ve pnömatik motorlar,Adet sayısı (p/st),C28,C2812
+28.12.13,Hidrolik pompalar,Adet sayısı (p/st),C28,C2812
+28.12.14,Hidrolik ve pnömatik valfler,Kilogram (kg),C28,C2812
+28.12.15,Hidrolik takımlar (tertibatlar),Adet sayısı (p/st),C28,C2812
+28.12.16,Hidrolik sistemler,Adet sayısı (p/st),C28,C2812
+28.12.20,Akışkan gücü ile çalışan ekipmanların parçaları,Türk Lirası (TL),C28,C2812
+28.13.11,"Pompalar (yakıt, yağlama, soğutma ve beton harcı için)",Adet sayısı (p/st),C28,C2813
+28.13.12,Diğer ileri geri pozitif yer değiştirmeli (deplasmanlı) pompalar (sıvılar için),Adet sayısı (p/st),C28,C2813
+28.13.13,"Diğer dönel, pozitif yer değiştirmeli (deplasmanlı) pompalar (sıvılar için)",Adet sayısı (p/st),C28,C2813
+28.13.14,"Diğer santrifüjlü pompalar, sıvılar için; diğer pompalar",Adet sayısı (p/st),C28,C2813
+28.13.21,Vakum pompaları,Adet sayısı (p/st),C28,C2813
+28.13.22,El veya ayakla çalışan hava pompaları,Adet sayısı (p/st),C28,C2813
+28.13.23,"Kompresörler, soğutma ekipmanları için",Adet sayısı (p/st),C28,C2813
+28.13.24,Hava kompresörleri (çekilebilir olması için tekerlekli bir şasi üzerine monte edilmiş),Adet sayısı (p/st),C28,C2813
+28.13.25,Turbo kompresörler,Adet sayısı (p/st),C28,C2813
+28.13.26,İleri geri yer değiştirmeli (deplasmanlı) kompresörler,Adet sayısı (p/st),C28,C2813
+28.13.27,Dönel yer değiştirmeli (deplasmanlı) kompresörler (tek veya çok şaftlı),Adet sayısı (p/st),C28,C2813
+28.13.28,Diğer kompresörler,Adet sayısı (p/st),C28,C2813
+28.13.31,Pompa parçaları; sıvı elevatörlerinin parçaları,Türk Lirası (TL),C28,C2813
+28.13.32,"Hava veya vakum pompalarının parçaları; hava veya gaz kompresörlerinin parçaları, aspiratörlerin ve davlumbazların parçaları",Türk Lirası (TL),C28,C2813
+28.14.11,"Basınç düşürme, kontrol, test ve güvenlik valfleri",Kilogram (kg),C28,C2814
+28.14.12,"Musluk, tıkaç ve valfler (eviye, lavabo, klozet, küvet ve benzeri sabit eşyalar için); merkezi ısıtma radyatör valfleri",Kilogram (kg),C28,C2814
+28.14.13,"İşlem kontrol valfleri, sürgülü valfler, glob valfler ve diğer valfler",Kilogram (kg),C28,C2814
+28.14.20,"Musluk, valf ve benzeri ürünlerin parçaları",Türk Lirası (TL),C28,C2814
+28.15.10,Bilyeli veya makaralı rulmanlar (mil yatakları),Kilogram (kg),C28,C2815
+28.15.21,"Mafsallı bağlantı zincirleri, demir veya çelikten",Kilogram (kg),C28,C2815
+28.15.22,Aktarma milleri ve kranklar,Kilogram (kg),C28,C2815
+28.15.23,Yatak kovanları ve kaymalı mil (şaft) yatakları,Kilogram (kg),C28,C2815
+28.15.24,Dişli ve dişli takımları; bilyalı veya makaralı vidalar; vites kutusu ve diğer hız değiştiriciler,Kilogram (kg),C28,C2815
+28.15.25,Volanlar ve kasnaklar,Kilogram (kg),C28,C2815
+28.15.26,"Debriyajlar ve mil (şaft) kaplinler, üniversal mafsallar dahil",Kilogram (kg),C28,C2815
+28.15.31,"Bilyeler, iğneler ve makaralar; bilyeli veya makaralı rulmanların parçaları",Türk Lirası (TL),C28,C2815
+28.15.32,"Mafsallı bağlantı zinciri parçaları, demir veya çelikten",Türk Lirası (TL),C28,C2815
+28.15.39,Başka yerde sınıflandırılmamış rulmanların ve tahrik tertibatı elemanlarının parçaları,Türk Lirası (TL),C28,C2815
+28.21.11,"Ocak brülörleri (ocak ateşleyicileri); mekanik kömür atıcılar (stoker), ocak ızgaraları; mekanik kül boşaltıcılar ve benzerleri",Adet sayısı (p/st),C28,C2821
+28.21.12,"Sanayi ve laboratuvar ocak ve fırınları, elektriksiz",Türk Lirası (TL),C28,C2821
+28.21.13,Sanayi ve laboratuvar ocak ve fırınları (elektrikli); endüksiyon veya dielektrik ısıtma ekipmanları,Türk Lirası (TL),C28,C2821
+28.21.14,Tersinir (çift yönlü) olmayan ısı pompaları,Türk Lirası (TL),C28,C2821
+28.21.16,"Merkezi ısıtma kazanları (boyler), sıcak su veya alçak basınçlı buhar üretmek için (kombiler dahil)",Adet sayısı (p/st),C28,C2821
+28.21.17,Diğer sabit ev tipi ısıtma ekipmanlarının imalatı,Adet sayısı (p/st),C28,C2821
+28.21.18,"Fırınlar, ocaklar ve sabit ev tipi ısıtma ekipmanlarının parçaları",Türk Lirası (TL),C28,C2821
+28.21.19,Merkezi ısıtma kazanlarının (boyler) ve kombilerin parçaları,Türk Lirası (TL),C28,C2821
+28.22.11,Diğer vinç palangaları ve yük asansörleri,Adet sayısı (p/st),C28,C2822
+28.22.12,Maden ocağı ağızlarına kurulan bocurgatlar; özellikle yeraltı kullanımları için tasarlanmış bocurgatlar; diğer bocurgatlar; demir ırgatlar,Adet sayısı (p/st),C28,C2822
+28.22.13,Krikolar; taşıtları kaldırmak için kullanılan kaldırma tertibatları (araç liftleri vb.),Adet sayısı (p/st),C28,C2822
+28.22.14,"Kaldırma ve taşıma kuleleri; vinçler; hareketli kaldırma kafesleri, portal vinçler (tekerlekli büyük taşıyıcılar) ve vinçli küçük yük arabaları (vinçli kamyonlar hariç)",Adet sayısı (p/st),C28,C2822
+28.22.15,"Forkliftler (çatallı kaldırıcı), diğer yük arabaları; demir yolu platformlarında kullanılan türde çekiciler",Adet sayısı (p/st),C28,C2822
+28.22.16,"Asansörler, skipli yük asansörleri, yürüyen merdivenler ve yürüyen yollar",Adet sayısı (p/st),C28,C2822
+28.22.17,Pnömatik ve diğer devamlı hareketli asansör ve konveyörler (eşya veya malzeme taşımak için),Adet sayısı (p/st),C28,C2822
+28.22.18,"Diğer kaldırma, taşıma, yükleme veya boşaltma makineleri",Adet sayısı (p/st),C28,C2822
+28.22.19,Kaldırma ve taşıma ekipmanlarının parçaları,Türk Lirası (TL),C28,C2822
+28.22.20,"Kovalar, kepçeler, kürekler, kıskaçlar ve kancalar (vinç, ekskavatör ve benzerleri için)",Kilogram (kg),C28,C2822
+28.23.10,Muhasebe makineleri ve benzeri makineler (hesaplama makineli olanlar),Adet sayısı (p/st),C28,C2823
+28.23.21,Fotokopi cihazları (optik bir sistem içeren veya kontak türde olanlar) ve termokopi cihazları,Adet sayısı (p/st),C28,C2823
+28.23.22,Ofis makinelerinin parça ve aksesuarları,Türk Lirası (TL),C28,C2823
+28.24.11,"Elektromekanik aletler (el ile kullanılan, elektrik motoru üstünde olanlar)",Adet sayısı (p/st),C28,C2824
+28.24.12,Diğer taşınabilir motorlu el aletleri,Adet sayısı (p/st),C28,C2824
+28.24.21,"Elektromekanik aletlerin parçaları (el ile kullanılan, elektrik motorlu olanlar)",Türk Lirası (TL),C28,C2824
+28.24.22,Diğer taşınabilir motorlu el aletlerinin parçaları,Türk Lirası (TL),C28,C2824
+28.25.11,Isı değiştirici birimler (eşanjörler) ve hava veya diğer gazların sıvılaştırılmasında kullanılan makineler,Adet sayısı (p/st),C28,C2825
+28.25.12,İklimlendirme (klimalar) cihazları,Adet sayısı (p/st),C28,C2825
+28.25.13,Soğutma ve dondurma ekipmanları ve tersinir (çift yönlü) ısı pompaları (ev tipi olanlar hariç),Adet sayısı (p/st),C28,C2825
+28.25.14,Gazların filtrelenmesi ve arıtılması için makine ve cihazlar,Adet sayısı (p/st),C28,C2825
+28.25.20,"Vantilatörler (masa, zemin, duvar, pencere, tavan veya çatı için olanlar hariç)",Adet sayısı (p/st),C28,C2825
+28.25.30,Soğutucu ve dondurucu ekipmanların ve ısıtma pompalarının parçaları (sanayi tipi),Türk Lirası (TL),C28,C2825
+28.29.11,Gaz veya su gazı jeneratörleri; asetilen gazı jeneratörleri ve benzerleri; damıtma veya rektifiye araçları,Adet sayısı (p/st),C28,C2829
+28.29.12,"Filtreleme veya arıtma makineleri ve cihazları, sıvılar için",Adet sayısı (p/st),C28,C2829
+28.29.13,"Yağ filtreleri, yakıt filtreleri ve hava filtreleri, içten yanmalı motorlar için",Adet sayısı (p/st),C28,C2829
+28.29.21,"Şişeleri veya diğer muhafaza kaplarını temizleme, doldurma, paketleme veya ambalajlama için makineler",Adet sayısı (p/st),C28,C2829
+28.29.22,"Yangın söndürücüler, püskürtme tabancaları, buhar veya kum püskürtme makineleri ile benzeri mekanik cihazlar (tarımsal amaçlı kullanılanlar hariç)",Adet sayısı (p/st),C28,C2829
+28.29.23,Metal tabakalardan contalar; mekanik salmastralar,Kilogram (kg),C28,C2829
+28.29.31,"Baskül ve kantarlar, sanayi tipi; konveyörlerdeki ürünlerin sürekli ölçümü için tartılar; sabit ağırlıklı tartılar ve önceden belirlenen bir ağırlığa göre ölçüm yapan tartılar",Adet sayısı (p/st),C28,C2829
+28.29.32,Kişisel veya ev tipi tartı aletleri ve baskülleri,Adet sayısı (p/st),C28,C2829
+28.29.33,Diğer tartma ve ölçüm makineleri,Türk Lirası (TL),C28,C2829
+28.29.41,Santrifüjler,Adet sayısı (p/st),C28,C2829
+28.29.42,Kalender veya diğer hadde makineleri (metal ve cam hariç),Adet sayısı (p/st),C28,C2829
+28.29.43,Otomatik ürün satış (vending) makineleri,Adet sayısı (p/st),C28,C2829
+28.29.50,"Bulaşık makineleri, sanayi tipi",Adet sayısı (p/st),C28,C2829
+28.29.60,"Diğer makineler, maddelerin ısı değişimi yoluyla işlenmesi için olanlar",Adet sayısı (p/st),C28,C2829
+28.29.70,"Elektrikli olmayan makine ve cihazlar (alevle lehimleme, sert lehimleme veya kaynak yapma için olanlar) ve bunların parçaları; gazla çalışan yüzey temperleme (menevişleme) makine ve cihazları",Adet sayısı (p/st),C28,C2829
+28.29.82,Santrifüjlerin parçaları; sıvı veya gazlar için filtreleme veya arıtma makine ve cihazlarının parçaları,Türk Lirası (TL),C28,C2829
+28.29.83,"Kalender veya diğer hadde makinelerinin parçaları; spreyleme makinelerinin parçaları, tartma makineleri için ağırlıklar (kilo, gram vb.)",Türk Lirası (TL),C28,C2829
+28.29.84,"Diğer makine parçaları, elektrik bağlantı parçası içermeyenler",Türk Lirası (TL),C28,C2829
+28.29.85,"Bulaşık makinesinin parçaları; temizleme, doldurma, paketleme veya ambalajlama makinelerinin parçaları",Türk Lirası (TL),C28,C2829
+28.29.86,"Alevle lehimleme, sert lehimleme veya kaynak yapma için kullanılan elektrikli olmayan makine ve cihazların parçaları; gazla çalışan yüzey temperleme (menevişleme) makine ve cihazlarının parçaları",Türk Lirası (TL),C28,C2829
+28.30.11,"Tekerlekli traktörler, motor gücü <= 37 kW olanlar",Adet sayısı (p/st),C28,C2830
+28.30.12,"Tekerlekli traktörler, motor gücü > 37 kW ancak <= 59 kW olanlar",Adet sayısı (p/st),C28,C2830
+28.30.13,"Tekerlekli traktörler, motor gücü > 59 kW olanlar",Adet sayısı (p/st),C28,C2830
+28.30.15,Yaya kontrollü traktörler,Adet sayısı (p/st),C28,C2830
+28.30.21,Pulluklar,Adet sayısı (p/st),C28,C2830
+28.30.22,"Tırmıklar, skarifikatörler (kazıyıcılar), kültivatörler, ot temizleyiciler ve çapa makineleri (elle kullanılanlar hariç)",Adet sayısı (p/st),C28,C2830
+28.30.23,"Mibzerler, fide ve fidan dikim makineleri",Adet sayısı (p/st),C28,C2830
+28.30.24,Gübre yayma ve saçma makineleri,Adet sayısı (p/st),C28,C2830
+28.30.29,"Başka yerde sınıflandırılmamış, toprağın hazırlanması, ekilmesi, gübrelenmesi için makineler",Adet sayısı (p/st),C28,C2830
+28.30.30,"Çim biçme makineleri, çimenlik, park veya spor sahaları için",Adet sayısı (p/st),C28,C2830
+28.30.41,Diğer çim biçme makineleri,Adet sayısı (p/st),C28,C2830
+28.30.42,Saman yapma makineleri,Adet sayısı (p/st),C28,C2830
+28.30.43,Ot ve saman balyalama makineleri,Adet sayısı (p/st),C28,C2830
+28.30.44,Kök ve yumru hasat makineleri,Adet sayısı (p/st),C28,C2830
+28.30.49,Başka yerde sınıflandırılmamış hasat ve harman makineleri,Adet sayısı (p/st),C28,C2830
+28.30.50,"Sıvı veya toz atma, dağıtma veya püskürtme makineleri, tarım veya bahçecilik için",Adet sayısı (p/st),C28,C2830
+28.30.60,Kendinden yüklemeli veya kendinden boşaltmalı römork veya yarı römorklar (tarım için),Adet sayısı (p/st),C28,C2830
+28.30.71,"Temizleme, tasnif etme veya derecelendirme makineleri (yumurta, meyve ve diğer tarımsal ürünler için) (tohum, tahıl veya kuru baklagiller hariç)",Adet sayısı (p/st),C28,C2830
+28.30.72,Süt sağma makineleri,Adet sayısı (p/st),C28,C2830
+28.30.73,Hayvan yemi hazırlama makineleri ve cihazları,Adet sayısı (p/st),C28,C2830
+28.30.74,Civcivler için ana makineleri ve kuluçka makineleri,Adet sayısı (p/st),C28,C2830
+28.30.75,Kümes hayvanları muhafaza makineleri,Adet sayısı (p/st),C28,C2830
+28.30.79,Başka yerde sınıflandırılmamış diğer tarım makineleri,Adet sayısı (p/st),C28,C2830
+28.30.80,Tarım makinelerinin ve ekipmanlarının parçaları,Türk Lirası (TL),C28,C2830
+28.41.11,"Takım tezgahları, aşındırma yoluyla metal işlemek için (lazer, ultrason, su jeti ve benzerleri aracılığıyla talaşlı işleyenler)",Adet sayısı (p/st),C28,C2841
+28.41.12,"İşleme merkezleri, tek istasyonlu makineler ve çok istasyonlu transfer makineleri (metal işleme için)",Adet sayısı (p/st),C28,C2841
+28.41.21,"Torna tezgahları, metalleri talaşlı işlemek için",Adet sayısı (p/st),C28,C2841
+28.41.22,"Takım tezgahları, metal delme, raybalama (borlama) veya frezeleme için; metallere set (diş) açma veya yiv açma için olan diğer takım tezgahları",Adet sayısı (p/st),C28,C2841
+28.41.23,"Takım tezgahları (çapak temizleme, bileyleme, taşlama veya metali başka şekillerde tamamlama için)",Adet sayısı (p/st),C28,C2841
+28.41.24,"Takım tezgahları, metalleri planyalamak, biçmek, kesip ayırmak veya başka şekillerde kesmek için olanlar",Adet sayısı (p/st),C28,C2841
+28.41.31,"Makineler, metalleri bükme, katlama ve düzleştirme için olanlar",Adet sayısı (p/st),C28,C2841
+28.41.32,"Makineler, metal delmek ve çentik atmak için",Adet sayısı (p/st),C28,C2841
+28.41.33,"Demir dövme veya kalıpla baskı tezgahları ve çekiçleri; diğer hidrolik presler ve presler, metal işleme için olanlar",Adet sayısı (p/st),C28,C2841
+28.41.34,"Diğer takım tezgahları, metalleri, sinterlenmiş metal karbürleri veya sermetleri işlemek için olanlar (talaşsız işleyerek)",Adet sayısı (p/st),C28,C2841
+28.41.40,Metal işleme takım tezgahlarının parça ve aksesuarları,Türk Lirası (TL),C28,C2841
+28.42.11,"Takım tezgahları, taş, seramik, beton veya benzeri mineral malzemeleri işlemek veya camı soğuk işlemek için olanlar",Adet sayısı (p/st),C28,C2842
+28.42.12,"Takım tezgahları, ahşap, mantar, kemik, sert kauçuk, sert plastik veya benzeri sert malzemeleri işlemek için olanlar",Adet sayısı (p/st),C28,C2842
+28.42.21,"Takım tutucuları ve kendinden açılan pafta kafaları, takım tezgahları için",Kilogram (kg),C28,C2842
+28.42.22,Takım tezgahları için işlenecek parça tutucuları,Kilogram (kg),C28,C2842
+28.42.23,Takım tezgahları için bölme başlıkları ve diğer özel ek parçalar,Kilogram (kg),C28,C2842
+28.42.24,"Takım tezgahlarının parça ve aksesuarları, ahşap, mantar, taş, sert kauçuk ve benzeri sert malzemeleri işlemede kullanılanlar",Türk Lirası (TL),C28,C2842
+28.91.11,"Konvertörler (metalürji), döküm kepçeleri, kütük (ingot) kalıpları ve döküm makineleri; metal haddeleme makineleri",Adet sayısı (p/st),C28,C2891
+28.91.12,Metalürji makinelerinin parçaları; metal haddeleme makinelerinin parçaları,Türk Lirası (TL),C28,C2891
+28.92.11,"Sürekli hareketli elevatörler ve konveyörler, yeraltı kullanımı için",Adet sayısı (p/st),C28,C2892
+28.92.12,Kömür veya kaya kesicileri (havözler) ve tünel açma makineleri; diğer delme ve sondaj makineleri,Adet sayısı (p/st),C28,C2892
+28.92.21,Kendinden hareketli buldozerler ve angledozerler,Adet sayısı (p/st),C28,C2892
+28.92.22,Kendinden hareketli greyderler ve düzleyiciler; motorlu kazıyıcılar (skreyper),Adet sayısı (p/st),C28,C2892
+28.92.23,Kendinden hareketli toprak sıkıştırma makineleri ve yol silindirleri,Adet sayısı (p/st),C28,C2892
+28.92.24,Kendinden hareketli ön ve arkası kazıyıcı ve yükleyici kepçeler,Adet sayısı (p/st),C28,C2892
+28.92.25,"Kendinden hareketli, 360 derece dönebilen üst yapıya sahip mekanik kürekler, ekskavatörler ve kepçeler (ön ve arkası kazıyıcı ve yükleyici olanlar hariç)",Adet sayısı (p/st),C28,C2892
+28.92.26,"Diğer kendinden hareketli mekanik kepçeler, ekskavatörler ve kepçeli yükleyiciler; madencilik için diğer kendinden hareketli makineler",Adet sayısı (p/st),C28,C2892
+28.92.27,Buldozer veya angledozer bıçakları,Kilogram (kg),C28,C2892
+28.92.28,"Damperler, kara yolu dışı kullanım için",Adet sayısı (p/st),C28,C2892
+28.92.30,Diğer kazı makineleri,Adet sayısı (p/st),C28,C2892
+28.92.40,"Toprak, taş, cevher ve diğer mineral maddeleri tasnifleme, öğütme, karıştırma ve benzeri işlemler için makineler",Adet sayısı (p/st),C28,C2892
+28.92.51,"Delme, sondaj veya kazı makinelerinin parçaları; vinçlerin parçaları",Türk Lirası (TL),C28,C2892
+28.92.52,"Toprak, taş ve benzeri maddeleri tasnifleme, öğütme, karıştırma veya diğer işlemler için kullanılan makinelerin parçaları",Türk Lirası (TL),C28,C2892
+28.93.11,Santrifüjlü krema (kaymak) ayırıcıları,Adet sayısı (p/st),C28,C2893
+28.93.12,Süt ürünleri makineleri,Adet sayısı (p/st),C28,C2893
+28.93.13,Hububat veya kurutulmuş sebzelerin işlenmesi veya öğütülmesi için,Adet sayısı (p/st),C28,C2893
+28.93.14,"Şarap, elma şarabı, meyve suyu ve benzeri içeceklerin imalatında kullanılan makineler",Adet sayısı (p/st),C28,C2893
+28.93.15,"Elektrikli olmayan fırınlar, ekmek ve diğer unlu mamuller için; ev tipi olmayan pişirme veya ısıtma cihazları",Adet sayısı (p/st),C28,C2893
+28.93.16,"Kurutucular, tarımsal ürünler için",Adet sayısı (p/st),C28,C2893
+28.93.17,"Makineler, gıda ve içeceklerin (katı ve sıvı yağlar dahil) endüstriyel olarak hazırlanması veya imalatı için olanlar",Adet sayısı (p/st),C28,C2893
+28.93.18,Tütünün hazırlanmasında veya işlenmesinde kullanılan makineler,Adet sayısı (p/st),C28,C2893
+28.93.20,"Tohumların, tanelerin veya kuru baklagillerin temizlenmesi, tasnif edilmesi veya derecelendirilmesi için kullanılan makineler",Adet sayısı (p/st),C28,C2893
+28.93.31,İçecek işleme makinelerinin parçaları,Türk Lirası (TL),C28,C2893
+28.93.32,Gıda işleme makinelerinin parçaları,Türk Lirası (TL),C28,C2893
+28.93.33,Tütün işleme makinelerin parçaları,Türk Lirası (TL),C28,C2893
+28.93.34,"Tohumların, tanelerin veya kuru baklagillerin temizlenmesi, tasnif edilmesi veya derecelendirilmesinde kullanılan makinelerin parçaları",Türk Lirası (TL),C28,C2893
+28.94.11,"Suni ve sentetik tekstil malzemesinin ektrüzyonu, çekilmesi, teksture edilmesi veya kesilmesi için makineler; tekstil elyafı hazırlama makineleri",Adet sayısı (p/st),C28,C2894
+28.94.12,"Tekstil büküm makineleri; katlama, bükme, bobine sarma veya çile yapma makineleri",Adet sayısı (p/st),C28,C2894
+28.94.13,Dokuma makineleri,Adet sayısı (p/st),C28,C2894
+28.94.14,Örgü makineleri; dikiş-trikotaj makineleri ve benzerleri; tafting makineleri,Adet sayısı (p/st),C28,C2894
+28.94.15,Tekstil işleme amaçlı makinelerle kullanılan yardımcı makineler; tekstil baskı makineleri,Türk Lirası (TL),C28,C2894
+28.94.21,"Tekstil ipliği ve kumaşını yıkama, temizleme, sıkma, ütüleme, presleme, boyama, sarma ve benzerleri için makineler; keçe imalatında ve bitirilmesinde kullanılan makineler",Türk Lirası (TL),C28,C2894
+28.94.22,"Çamaşırhane tipi çamaşır makineleri; kuru temizleme makineleri; kurutma makineleri, kapasitesi > 10 Kg olanlar",Adet sayısı (p/st),C28,C2894
+28.94.23,Santrifüjlü çamaşır kurutma makineleri,Adet sayısı (p/st),C28,C2894
+28.94.24,Dikiş makineleri (ev tipi dikiş makineleri ve kitap dikme makineleri hariç),Adet sayısı (p/st),C28,C2894
+28.94.30,"Postların, ham derilerin ve derilerin işlenmesi, ayakkabı ve diğer eşyaların üretimi veya onarımı için makineler",Adet sayısı (p/st),C28,C2894
+28.94.40,Ev tipi dikiş makineleri,Adet sayısı (p/st),C28,C2894
+28.94.51,Dokuma ve bükme makinelerinin parça ve aksesuarları,Türk Lirası (TL),C28,C2894
+28.94.52,Diğer tekstil ve giyim eşyası üretim makinelerinin ve deri işleme makinelerinin parçaları,Türk Lirası (TL),C28,C2894
+28.95.11,"Kağıt ve mukavva üretiminde kullanılan makineler, bunların parçaları hariç",Adet sayısı (p/st),C28,C2895
+28.95.12,Kağıt ve mukavva üretiminde kullanılan makinelerin parçaları,Türk Lirası (TL),C28,C2895
+28.96.10,Plastik ve kauçuk işlemek için veya bu malzemelerden ürün imalatı için kullanılan diğer makineler,Adet sayısı (p/st),C28,C2896
+28.96.20,Plastik ve kauçuk işlemek için veya bu malzemelerden ürün imalatı için kullanılan diğer makinelerin parçaları,Türk Lirası (TL),C28,C2896
+28.97.10,Katmanlı (eklemeli) imalat makineleri imalatı,Türk Lirası (TL),C28,C2897
+28.99.11,Kitap ciltleme makineleri,Adet sayısı (p/st),C28,C2899
+28.99.12,"Dizgilerin, baskı kalıplarının ve tabakaların hazırlanması veya yapılması için makineler, cihazlar ve ekipmanlar",Adet sayısı (p/st),C28,C2899
+28.99.13,"Ofset baskı makineleri, büro tipi olanlar hariç",Adet sayısı (p/st),C28,C2899
+28.99.14,"Ofset baskı makineleri, büro tipi olanlar hariç",Adet sayısı (p/st),C28,C2899
+28.99.20,"Yalnızca veya temel olarak yarı iletken bilyelerin veya yonga plakaların, yarı iletken aygıtların, elektronik entegre devrelerin veya düz panel ekranların imalatı için kullanılan makineler ve cihazlar",Adet sayısı (p/st),C28,C2899
+28.99.31,"Kurutucular, odun, kağıt hamuru, kağıt veya mukavva için olanlar; diğer ev tipi olmayan kurutucular",Adet sayısı (p/st),C28,C2899
+28.99.32,"Atlı-karıncalar, salıncaklar, atış stantları ve eğlence amaçlı diğer panayır araçları",Türk Lirası (TL),C28,C2899
+28.99.33,Diğer endüstriyel robotlar,Adet sayısı (p/st),C28,C2899
+28.99.39,"Hava taşıtı kalkış ve iniş tertibatı, fren takımları ve benzerleri; tekerlek balans ekipmanları; başka yerde sınıflandırılmamış özel amaçlı makineler",Türk Lirası (TL),C28,C2899
+28.99.40,Basım ve kitap ciltleme makinelerinin parçaları,Türk Lirası (TL),C28,C2899
+28.99.51,"Yalnızca veya temel olarak yarı iletken bilyelerin ve yonga plakaların, yarı iletken aygıtların, elektronik entegre devrelerin veya düz panel ekranların imalatı için kullanılan makine ve cihazların parçaları",Türk Lirası (TL),C28,C2899
+28.99.52,Diğer özel amaçlı makinelerin parçaları,Türk Lirası (TL),C28,C2899
+29.10.11,"Motorlu kara taşıtları için kıvılcım ateşlemeli, ileri geri hareketli, içten yanmalı pistonlu motorlar",Adet sayısı (p/st),C29,C2910
+29.10.12,"Sıkıştırmayla ateşlemeli içten yanmalı pistonlu motorlar (dizel veya yarı dizel), motorlu kara taşıtları için",Adet sayısı (p/st),C29,C2910
+29.10.13,Motorlu kara taşıtları için elektrik motorları,Adet sayısı (p/st),C29,C2910
+29.10.21,"Motorlu kara taşıtları, yalnızca kıvılcım ateşlemeli içten yanmalı pistonlu motora sahip olanlar",Adet sayısı (p/st),C29,C2910
+29.10.22,"Motorlu kara taşıtları, yalnızca sıkıştırmayla ateşlemeli içten yanmalı pistonlu motorlu (dizel veya yarı dizel) olanlar",Adet sayısı (p/st),C29,C2910
+29.10.23,"Motorlu kara taşıtları, İçten yanmalı pistonlu motora ve elektrik motoruna sahip olanlar",Adet sayısı (p/st),C29,C2910
+29.10.24,"Motorlu kara taşıtları, yalnızca elektrik motoruna sahip olanlar",Adet sayısı (p/st),C29,C2910
+29.10.30,"Motorlu kara taşıtları, yolcu kapasitesi ? 10 kişi",Adet sayısı (p/st),C29,C2910
+29.10.41,"Yük taşıtları, sıkıştırmayla ateşlemeli içten yanmalı pistonlu motorlu (dizel veya yarı dizel), yeni",Adet sayısı (p/st),C29,C2910
+29.10.42,"Yük taşıtları, kıvılcım ateşlemeli içten yanmalı pistonlu motorlu, diğer yük taşıtları, yeni",Adet sayısı (p/st),C29,C2910
+29.10.43,Diğer motorlara sahip yük araçları,Adet sayısı (p/st),C29,C2910
+29.10.46,"Kara yolu çekicileri, yarı römorklar için; diğer türden motorlara sahip olanlar",Adet sayısı (p/st),C29,C2910
+29.10.47,"Motorlu şasiler, motorlu kara taşıtları için olanlar",Adet sayısı (p/st),C29,C2910
+29.10.51,Vinçli kamyonlar,Adet sayısı (p/st),C29,C2910
+29.10.52,"Motorlu kar arabası, golf arabası ve benzerleri",Adet sayısı (p/st),C29,C2910
+29.10.59,Başka yerde sınıflandırılmamış özel amaçlı motorlu kara taşıtları,Adet sayısı (p/st),C29,C2910
+29.20.10,Motorlu kara taşıtlarının karoserleri (kaporta),Adet sayısı (p/st),C29,C2920
+29.20.21,"Konteynerler, bir veya daha fazla taşıma şekline göre özel olarak tasarlanmış olanlar",Adet sayısı (p/st),C29,C2920
+29.20.22,"Karavan tipinde treyler (römork) ve yarı treyler (yarı römork), ev olarak veya kamp için",Adet sayısı (p/st),C29,C2920
+29.20.23,Diğer treyler (römork) ve yarı treyler (yarı römork),Adet sayısı (p/st),C29,C2920
+29.20.30,"Treyler (römork), yarı treyler (yarı römork) ve diğer araçların parçaları, mekanik hareket ettirici tertibatı olmayanlar",Türk Lirası (TL),C29,C2920
+29.20.40,"Motorlu kara taşıtlarının yenilenmesi, montajı, donanım ve karoser hizmetleri",Türk Lirası (TL),C29,C2920
+29.20.50,Karavan ve arabayla çekilen tekerlekli evlerin donanım hizmetleri,Türk Lirası (TL),C29,C2920
+29.31.10,"Ateşleme kablo takımları ve diğer kablo takımları, taşıtlarda, hava taşıtlarında veya gemilerde kullanılan",Kilogram (kg),C29,C2931
+29.31.21,"Ateşleme bujileri; ateşleme manyetoları, manyetolu dinamolar; manyetik volanlar; distribütörler ve ateşleme bobinleri",Türk Lirası (TL),C29,C2931
+29.31.22,Marş motorları ve çift amaçlı marş-jeneratörler; diğer jeneratörler ve ekipmanlar,Türk Lirası (TL),C29,C2931
+29.31.23,"Elektrikli sinyalizasyon donanımları, cam silecekleri, buz çözücüler ve buğu çözücüler, motorlu kara taşıtları ve motosikletler için olanlar",Türk Lirası (TL),C29,C2931
+29.31.30,Motorlu kara taşıtları ve motosikletler için diğer elektrikli donanımların parçaları,Türk Lirası (TL),C29,C2931
+29.32.10,Motorlu kara taşıtları için koltuklar,Türk Lirası (TL),C29,C2932
+29.32.20,"Koltuk emniyet kemerleri, hava yastıkları ve karoser parça ve aksesuarları",Türk Lirası (TL),C29,C2932
+29.32.30,Başka yerde sınıflandırılmamış motorlu kara taşıtları için diğer parça ve aksesuarlar,Türk Lirası (TL),C29,C2932
+30.11.11,"Yolcu gemileri (kruvaziyer gemiler), gezi tekneleri ve insan taşımaya yönelik benzeri deniz araçları; her çeşit feribot",Ağırlıklandırılmış Gros Tonaj,C30,C3011
+30.11.12,"Ham petrol, petrol ürünleri, kimyasallar, sıvılaştırılmış gazların nakli için tankerler (deniz taşımacılığı için)",Ağırlıklandırılmış Gros Tonaj,C30,C3011
+30.11.14,Kuru yük gemileri,Ağırlıklandırılmış Gros Tonaj,C30,C3011
+30.11.21,Balıkçı gemileri; balıkçılık ürünlerinin işlenmesine ve saklanmasına yönelik fabrika gemileri ve diğer gemiler,Ağırlıklandırılmış Gros Tonaj,C30,C3011
+30.11.22,Çekici ve itici römorkörler,Ağırlıklandırılmış Gros Tonaj,C30,C3011
+30.11.23,"Tarak gemileri; fener dubası, yüzer vinçler; diğer tekneler",Ağırlıklandırılmış Gros Tonaj,C30,C3011
+30.11.30,Açık deniz gemileri (offshore vessels) ve altyapı platformları,Türk Lirası (TL),C30,C3011
+30.11.40,Diğer yüzen yapılar,Adet sayısı (p/st),C30,C3011
+30.11.91,"Gemilerin, yüzer platformların ve yüzer yapıların değiştirilmesi ve yeniden inşası",Türk Lirası (TL),C30,C3011
+30.11.92,"Gemilerin, yüzer platformların ve yüzer yapıların donanım hizmetleri",Türk Lirası (TL),C30,C3011
+30.12.11,"Yelkenli tekneler, yelkenli yatlar dahil",Adet sayısı (p/st),C30,C3012
+30.12.12,Şişirilebilir tekneler,Adet sayısı (p/st),C30,C3012
+30.12.13,"Motorlu tekneler, motorlu yatlar dahil",Adet sayısı (p/st),C30,C3012
+30.12.14,"Diğer eğlence ve spor amaçlı tekneler, sandallar (kayık) ve kanolar dahil",Adet sayısı (p/st),C30,C3012
+30.13.10,Askeri gemiler ve tekneler,Türk Lirası (TL),C30,C3013
+30.20.11,"Lokomotifler, harici elektrik kaynağıyla çalışanlar",Adet sayısı (p/st),C30,C3020
+30.20.13,Diğer demir yolu lokomotifleri; lokomotif tenderleri (yakıt ve su taşıyan vagon),Adet sayısı (p/st),C30,C3020
+30.20.20,"Kendinden hareketli demir yolu veya tramvay vagonları, yük vagonları ve ağır yük vagonları, bakım veya servis araçları hariç",Adet sayısı (p/st),C30,C3020
+30.20.31,Demir yolu veya tramvay bakım veya servis araçları,Adet sayısı (p/st),C30,C3020
+30.20.32,"Demir yolu veya tramvay yolcu vagonları, kendinden hareketli olmayan; bagaj vagonları ve diğer özel amaçlı vagonlar",Adet sayısı (p/st),C30,C3020
+30.20.33,"Demir yolu veya tramvay yük vagonları, kendinden hareketli olmayanlar",Adet sayısı (p/st),C30,C3020
+30.20.40,Demir yolu veya tramvay lokomotif ya da vagonlarının parçaları; mekanik trafik kontrol ekipmanları,Türk Lirası (TL),C30,C3020
+30.20.91,Demir yolu veya tramvay lokomotiflerinin ve vagonlarının yenilenmesi ve donanım hizmetleri (tamamlama),Türk Lirası (TL),C30,C3020
+30.31.12,Turbo jetler ve turbo pervaneli motorlar (turbo propeller),Adet sayısı (p/st),C30,C3031
+30.31.13,"Tepkili motorlar, turbo-jetler hariç",Adet sayısı (p/st),C30,C3031
+30.31.14,Yer uçuş eğitim cihazları ve bunların parçaları,Türk Lirası (TL),C30,C3031
+30.31.15,Hava taşıtları için kıvılcım ateşlemeli motor parçaları,Türk Lirası (TL),C30,C3031
+30.31.16,Turbo jet veya turbo pervaneli motor parçaları,Türk Lirası (TL),C30,C3031
+30.31.20,"Balon ve zeplinler; planör, delta kanatlı planör ve diğer motorsuz hava taşıtları",Adet sayısı (p/st),C30,C3031
+30.31.31,Helikopterler,Adet sayısı (p/st),C30,C3031
+30.31.32,"Uçaklar ve diğer hava taşıtları, boş ağırlığı <= 2000 kg",Adet sayısı (p/st),C30,C3031
+30.31.40,Uzay araçları (uydu dahil) ve uzay aracı fırlatma araçları,Kilogram (kg),C30,C3031
+30.31.50,Sivil insansız hava aracı,Adet sayısı (p/st),C30,C3031
+30.31.61,Hava aracının diğer parçaları,Türk Lirası (TL),C30,C3031
+30.31.62,Uzay aracının diğer parçaları,Türk Lirası (TL),C30,C3031
+30.31.70,Hava taşıtlarının ve hava taşıtı motorlarının revizyondan geçirilmesi ve değiştirilmesi hizmetleri,Türk Lirası (TL),C30,C3031
+30.32.11,Askeri hava araçları ve ilgili makineleri,Türk Lirası (TL),C30,C3032
+30.40.10,Askeri savaş araçları,Türk Lirası (TL),C30,C3040
+30.91.11,"Motosiklet ve yardımcı motoru bulunan bisikletler, içten yanmalı ileri geri hareketli piston motorlu, silindir kapasitesi <= 50 cm³ olanlar",Adet sayısı (p/st),C30,C3091
+30.91.12,"Motosikletler, içten yanmalı ileri geri hareketli piston motorlu, silindir kapasitesi > 50 cm³olanlar",Adet sayısı (p/st),C30,C3091
+30.91.13,"Diğer motosikletler; motosiklet yanına takılan, oturmaya elverişli sepetler",Adet sayısı (p/st),C30,C3091
+30.91.20,"Motosiklet ve yanlarına takılan, oturmaya elverişli sepetlerin parça ve aksesuarları",Türk Lirası (TL),C30,C3091
+30.92.11,Bisikletler ve diğer motorsuz tekerlekli taşıtlar,Adet sayısı (p/st),C30,C3092
+30.92.12,"Pedal destekli bisikletler ve diğer bisikletler, yardımcı elektrik motorlu",Adet sayısı (p/st),C30,C3092
+30.92.13,Elektrik motorlu diğer taşıtlar,Adet sayısı (p/st),C30,C3092
+30.92.20,Engelli araçları (parça ve aksesuarları hariç),Adet sayısı (p/st),C30,C3092
+30.92.30,"Bisikletlerin, diğer tekerlekli araçların ve engelli araçlarının parçaları ve aksesuarları",Türk Lirası (TL),C30,C3092
+30.92.40,Bebek arabaları ve bunların parçaları,Türk Lirası (TL),C30,C3092
+30.99.10,Başka yerde sınıflandırılmamış diğer ulaşım ekipmanları,Adet sayısı (p/st),C30,C3099
+31.00.11,"Metal mobilyalar, bürolarda kullanılan",Adet sayısı (p/st),C31,C3100
+31.00.12,"Ahşap mobilyalar, bürolarda kullanılan",Adet sayısı (p/st),C31,C3100
+31.00.13,"Ahşap mobilyalar, mağazalar için",Adet sayısı (p/st),C31,C3100
+31.00.20,Mutfak mobilyaları,Adet sayısı (p/st),C31,C3100
+31.00.31,Yatak destekleri,Adet sayısı (p/st),C31,C3100
+31.00.32,Yataklar,Adet sayısı (p/st),C31,C3100
+31.00.41,Diğer metal mobilyalar,Kilogram (kg),C31,C3100
+31.00.42,"Ahşap mobilyalar, yemek odası, yatak odası ve oturma odasında kullanılanlar",Türk Lirası (TL),C31,C3100
+31.00.43,Diğer ahşap mobilyalar,Adet sayısı (p/st),C31,C3100
+31.00.44,"Mobilyalar, plastik veya diğer malzemelerden (örneğin hasır, sepetçi söğüdü veya bambu gibi)",Adet sayısı (p/st),C31,C3100
+31.00.50,Yeni mobilyaların tamamlanması işlemleri,Türk Lirası (TL),C31,C3100
+31.00.61,"Koltuk, sandalye, tabure, bank ve benzeri oturaklar, esas itibariyle metal iskeletli",Adet sayısı (p/st),C31,C3100
+31.00.62,"Koltuk, sandalye, tabure, bank ve benzeri oturaklar, esas itibariyle ahşap iskeletli",Adet sayısı (p/st),C31,C3100
+31.00.63,"Diğer oturma gereçleri (koltuk, sandalye, tabure, bank ve benzeri oturaklar)",Adet sayısı (p/st),C31,C3100
+31.00.64,"Koltukların, sandalyelerin, taburelerin, bankların ve benzeri oturakların parçaları",Türk Lirası (TL),C31,C3100
+31.00.80,"Mobilya parçaları, koltuklar hariç",Türk Lirası (TL),C31,C3100
+32.11.10,Madeni paralar,Kilogram (kg),C32,C3211
+32.12.11,"Kültür incileri, değerli veya yarı değerli taşlar, işlenmiş fakat takı haline getirilmemiş olanlar",Türk Lirası (TL),C32,C3212
+32.12.13,Mücevher ve parçaları; kuyumcu veya gümüşçü ürünleri ve parçaları,Türk Lirası (TL),C32,C3212
+32.12.14,Değerli metalden diğer ürünler; doğal inciden veya kültür incisinden ürünler ile değerli ya da yarı değerli taşlardan ürünler,Türk Lirası (TL),C32,C3212
+32.13.10,"İmitasyon (taklit) takılar ve ilgili eşyalar (değerli metallerle elektroliz, daldırma vb. yöntemlerle kaplanmış adi metallerden olanlar dahil) (değerli metallerle baskı, yapıştırma vb. yöntemlerle giydirilmiş olanlar hariç)",Kilogram (kg),C32,C3213
+32.20.12,Diğer yaylı/telli müzik aletleri,Adet sayısı (p/st),C32,C3220
+32.20.13,"Borulu ve klavyeli orglar, armonyumlar ve benzeri çalgılar; akordeyonlar ve benzeri çalgılar; ağız mızıkaları (armonikalar); üflemeli çalgılar (nefesli sazlar)",Adet sayısı (p/st),C32,C3220
+32.20.14,Elektronik müzik aletleri veya klavyeli çalgılar (elektrik gücüyle ses üreten veya sesi güçlendirilen enstrümanlar),Adet sayısı (p/st),C32,C3220
+32.20.15,Diğer müzik aletleri,Türk Lirası (TL),C32,C3220
+32.20.20,Müzik aletlerinin parça ve aksesuarları,Türk Lirası (TL),C32,C3220
+32.30.11,"Kar kayakları ve diğer kar kayağı malzemeleri, ayağa giyilenler hariç; buz patenleri ve tekerlekli patenler; bunların parçaları",Türk Lirası (TL),C32,C3230
+32.30.12,"Kayak ayakkabıları, karda kullanılan (kayak botları, vb. dahil)",Çift sayısı  (pa),C32,C3230
+32.30.13,"Su kayağı araçları, sörf tahtaları, rüzgar sörfleri ve su sporlarına özgü diğer ekipmanlar",Türk Lirası (TL),C32,C3230
+32.30.14,Jimnastik ve atletizm eşya ve ekipmanları ile form tutma merkezlerine ait eşya ve ekipmanlar,Türk Lirası (TL),C32,C3230
+32.30.15,Spor veya açık hava oyunları için diğer eşya ve ekipmanlar; şişirilebilir yüzme havuzları ve çocuk havuzları,Türk Lirası (TL),C32,C3230
+32.30.16,"Diğer avcılık veya balıkçılık eşyaları; olta çubukları, diğer olta takımları",Türk Lirası (TL),C32,C3230
+32.40.11,Oyuncak bebekler,Adet sayısı (p/st),C32,C3240
+32.40.12,Oyuncak hayvanlar veya diğer yaratıklar,Adet sayısı (p/st),C32,C3240
+32.40.13,Oyuncak bebeklerin parça ve aksesuarları,Türk Lirası (TL),C32,C3240
+32.40.20,Oyuncak trenler ve bunların parçaları; diğer küçültülmüş boyutlu modeller/maketler veya inşaat oyun takımları ile inşa edilebilen oyuncaklar,Türk Lirası (TL),C32,C3240
+32.40.31,Çocukların sürmesine uygun olarak tasarlanmış tekerlekli oyuncaklar; oyuncak bebek arabaları,Adet sayısı (p/st),C32,C3240
+32.40.32,Yap-bozlar,Adet sayısı (p/st),C32,C3240
+32.40.39,Başka yerde sınıflandırılmamış diğer oyuncaklar,Türk Lirası (TL),C32,C3240
+32.40.41,Oyun kağıtları,Kilogram (kg),C32,C3240
+32.40.42,"Bilardo için kullanılan eşyalar; lunapark, masa ve salon oyunları için eşyalar; madeni para veya jetonla çalışan diğer oyun makineleri",Türk Lirası (TL),C32,C3240
+32.50.11,Dişçilikte kullanılan araç-gereç ve cihazlar,Adet sayısı (p/st),C32,C3250
+32.50.12,"Tıbbi, cerrahi veya laboratuvar sterilizasyon aletleri",Adet sayısı (p/st),C32,C3250
+32.50.13,"Şırınga, iğne, katater, kanül ve benzerleri; göz tedavisiyle ilgili aletler ve diğer araç-gereç ve cihazlar",Adet sayısı (p/st),C32,C3250
+32.50.14,Diğer terapötik (tedavi edici) cihazlar ve aletler,Adet sayısı (p/st),C32,C3250
+32.50.21,Suni eklemler; ortopedik cihazlar; protez dişler; dişçilikle ilgili bağlantı parçaları; diğer suni uzuvlar,Türk Lirası (TL),C32,C3250
+32.50.22,Protezlerin ve ortopedik cihazların parça ve aksesuarları,Türk Lirası (TL),C32,C3250
+32.50.30,"Tıbbi, cerrahi, dişçilik veya veterinerlikle ilgili mobilyalar; berber koltukları ve benzeri sandalyeler ile bunların parçaları",Türk Lirası (TL),C32,C3250
+32.50.41,Kontak lensler; herhangi bir malzemeden göz kusurlarını gidermek için gözlük camları,Adet sayısı (p/st),C32,C3250
+32.50.42,"Gözlükler ve benzerleri (düzeltici, koruyucu ve diğer amaçlı)",Türk Lirası (TL),C32,C3250
+32.50.43,Gözlük ve benzerleri için çerçeveler,Adet sayısı (p/st),C32,C3250
+32.50.44,Gözlük ve benzerleri için çerçeve parçaları,Türk Lirası (TL),C32,C3250
+32.50.50,Tıbbi veya cerrahi amaçlı diğer ürünler,Türk Lirası (TL),C32,C3250
+32.91.11,"Süpürge ve fırçalar, ev temizliği için olanlar",Adet sayısı (p/st),C32,C3291
+32.91.12,"Diş fırçaları, saç fırçaları ve insanların kullandığı diğer bakım fırçaları; resim fırçaları, yazı fırçaları ve kozmetik fırçaları",Adet sayısı (p/st),C32,C3291
+32.91.19,Başka yerde sınıflandırılmamış diğer fırçalar,Adet sayısı (p/st),C32,C3291
+32.99.11,Güvenlik başlıkları ve diğer güvenlik ürünleri,Türk Lirası (TL),C32,C3299
+32.99.12,Tükenmez kalemler; keçeli ve diğer geçirgen tipli kalemler ve işaretleme kalemleri (marker); basmalı ve sürgülü kurşun kalemler,Adet sayısı (p/st),C32,C3299
+32.99.13,"Çini mürekkepli çizim kalemleri; dolma kalemler, stilografi kalemleri ve diğer mürekkepli kalemler",Adet sayısı (p/st),C32,C3299
+32.99.14,"Yazı takımları, kalem sapları ve benzeri saplar; bunların parçaları",Türk Lirası (TL),C32,C3299
+32.99.15,"Kurşun kalemler, kuru boya kalemleri, kurşun kalem içleri, pastel boyalar, kömür kalemler, yazı, çizim veya terzi tebeşirleri/sabunları",Türk Lirası (TL),C32,C3299
+32.99.16,"Yazı veya çizim tahtaları (kayağan taşı (arduvaz/kayraktaşı) veya diğer maddelerden); tarih verme kaşeleri, mühür kaşeleri veya numaratörler, vb.leri (elle kullanılan); daktilo vb. şeritler; ıstampalar",Adet sayısı (p/st),C32,C3299
+32.99.21,"Şemsiyeler ve güneş şemsiyeleri; bastonlar, iskemle bastonlar ve benzerleri",Adet sayısı (p/st),C32,C3299
+32.99.22,"Şemsiyeler ve güneş şemsiyeleri, bastonlar, iskemle bastonlar ve benzerlerinin parçaları, süsleri ve aksesuarları",Türk Lirası (TL),C32,C3299
+32.99.23,"Kot vb. baskı düğmeleri, çıtçıtlar ve bunların parçaları; düğmeler; fermuarlar",Türk Lirası (TL),C32,C3299
+32.99.24,Düğme taslakları ve diğer düğme parçaları; düğme formları; fermuar parçaları,Türk Lirası (TL),C32,C3299
+32.99.30,İnsan saçından veya hayvan kılından ürünler; tekstil malzemelerinden yapılan benzeri ürünler,Kilogram (kg),C32,C3299
+32.99.41,Sigara çakmakları ve diğer çakmaklar; pipolar ve sigara ağızlıkları ile bunların parçaları,Türk Lirası (TL),C32,C3299
+32.99.42,Çakmak parçaları; çabuk tutuşan (piroforik) alaşımlar; yanıcı maddelerden ürünler,Türk Lirası (TL),C32,C3299
+32.99.43,"Çakmaklar için sıvı veya sıvılaştırılmış gaz yakıtları, kap hacmi <= 300 cm³ olanlar",Adet sayısı (p/st),C32,C3299
+32.99.51,"Bayram, festival, karnaval ve diğer eğlenceler için eşyalar, sihirbazlık veya şaka malzemeleri dahil",Türk Lirası (TL),C32,C3299
+32.99.52,Koku püskürtücüleri ile bunların püskürtme mekanizmaları ve başları,Kilogram (kg),C32,C3299
+32.99.53,"Gösteri amaçlı tasarlanmış aletler, cihazlar ve modeller",Kilogram (kg),C32,C3299
+32.99.54,"Mum, ince mum ve benzerleri",Kilogram (kg),C32,C3299
+32.99.55,"Yapma çiçekler, yapraklar, meyveler ve bunların parçaları",Türk Lirası (TL),C32,C3299
+32.99.59,Başka yerde sınıflandırılmamış diğer çeşitli ürünler,Türk Lirası (TL),C32,C3299
+33.11.02,"Metal tankların, rezervuarların ve muhafaza kaplarının onarım ve bakım hizmetleri",Türk Lirası (TL),C33,C3311
+33.11.03,Buhar jeneratörlerinin onarım ve bakım hizmetleri (merkezi ısıtma sıcak su kazanları (boylerleri) hariç),Türk Lirası (TL),C33,C3311
+33.11.04,Silahların ve mühimmatların onarım ve bakım hizmetleri,Türk Lirası (TL),C33,C3311
+33.11.05,Diğer fabrikasyon metal ürünlerin onarım ve bakım hizmetleri,Türk Lirası (TL),C33,C3311
+33.12.11,"Motorların ve türbinlerin onarım ve bakım hizmetleri (gemi ve tekne motorları dahil; hava taşıtı, motorlu kara taşıtı ve motosiklet motorları hariç)",Türk Lirası (TL),C33,C3312
+33.12.12,"Akışkan gücü ile çalışan ekipmanların, diğer pompaların, kompresörlerin, muslukların ve valflerin onarım ve bakım hizmetleri",Türk Lirası (TL),C33,C3312
+33.12.13,"Rulmanların, dişlilerin, dişli takımlarının ve tahrik tertibatı elemanlarının onarım ve bakım hizmetleri",Türk Lirası (TL),C33,C3312
+33.12.14,"Sanayi fırınlarının, ocaklarının ve ocak brülörlerinin (ocak ateşleyicilerinin) onarım ve bakım hizmetleri",Türk Lirası (TL),C33,C3312
+33.12.15,Kaldırma ve taşıma ekipmanlarının onarım ve bakım hizmetleri,Türk Lirası (TL),C33,C3312
+33.12.18,Soğutma ve havalandırma ekipmanlarının onarım ve bakım hizmetleri (evde kullanılanlar hariç),Türk Lirası (TL),C33,C3312
+33.12.19,Başka yerde sınıflandırılmamış diğer genel amaçlı makinelerin onarım ve bakım hizmetleri,Türk Lirası (TL),C33,C3312
+33.12.21,Tarım ve ormancılık makinelerinin onarım ve bakım hizmetleri,Türk Lirası (TL),C33,C3312
+33.12.22,Metal işleme makinelerinin ve takım tezgahlarının onarım ve bakım hizmetleri,Türk Lirası (TL),C33,C3312
+33.12.23,Metalürji makinelerinin onarım ve bakım hizmetleri,Türk Lirası (TL),C33,C3312
+33.12.24,"Maden, taş ocağı ve inşaat makinelerinin onarım ve bakım hizmetleri",Türk Lirası (TL),C33,C3312
+33.12.25,"Gıda, içecek ve tütün işleme makinelerinin onarım ve bakım hizmetleri",Türk Lirası (TL),C33,C3312
+33.12.26,"Tekstil, giyim eşyası ve deri üretim makinelerinin onarım ve bakım hizmetleri",Türk Lirası (TL),C33,C3312
+33.12.27,Kağıt ve mukavva üretiminde kullanılan makinelerin onarım ve bakım hizmetleri,Türk Lirası (TL),C33,C3312
+33.12.28,Plastik ve kauçuk makinelerinin onarım ve bakım hizmetleri,Türk Lirası (TL),C33,C3312
+33.12.29,Diğer özel amaçlı makinelerin onarım ve bakım hizmetleri,Türk Lirası (TL),C33,C3312
+33.13.01,"Ölçme, test ve seyrüsefer alet ve cihazlarının onarım ve bakım hizmetleri",Türk Lirası (TL),C33,C3313
+33.13.02,"Işınlama, elektromedikal ve elektroterapi ekipmanlarının onarım ve bakım hizmetleri",Türk Lirası (TL),C33,C3313
+33.13.03,Profesyonel optik aletlerin ve fotoğrafçılık ekipmanlarının onarım ve bakım hizmetleri,Türk Lirası (TL),C33,C3313
+33.13.04,Diğer profesyonel elektronik ekipmanların onarım ve bakım hizmetleri,Türk Lirası (TL),C33,C3313
+33.14.01,"Elektrik motorlarının, jeneratörlerin, transformatörlerin ve elektrik dağıtım ile kontrol cihazlarının onarım ve bakım hizmetleri",Türk Lirası (TL),C33,C3314
+33.14.02,Diğer profesyonel elektrikli ekipmanların onarım ve bakım hizmetleri,Türk Lirası (TL),C33,C3314
+33.15.00,Sivil gemilerin ve teknelerin onarım ve bakım hizmetleri,Türk Lirası (TL),C33,C3315
+33.16.01,Sivil hava taşıtlarının onarım ve bakım hizmetleri,Türk Lirası (TL),C33,C3316
+33.17.01,Demir yolu lokomotiflerinin ve vagonlarının onarım ve bakım hizmetleri,Türk Lirası (TL),C33,C3317
+33.18.01,Askeri hava araçlarının onarım ve bakım hizmetleri,Türk Lirası (TL),C33,C3318
+33.18.03,Askeri savaş araçlarının onarım ve bakım hizmetleri,Türk Lirası (TL),C33,C3318
+33.18.04,Askeri gemilerin ve deniz araçlarının onarım ve bakım hizmetleri,Türk Lirası (TL),C33,C3318
+33.19.00,Diğer ekipmanların onarım ve bakım hizmetleri,Türk Lirası (TL),C33,C3319
+33.20.11,"Buhar jeneratörlerinin kurulum hizmetleri, sanayi tesislerindeki metal boru sistemlerinin kurulumu dahil (merkezi ısıtma sıcak su kazanları (boylerleri) hariç)",Türk Lirası (TL),C33,C3320
+33.20.12,Diğer fabrikasyon metal ürünlerin kurulum hizmetleri (makine ve ekipmanlar hariç),Türk Lirası (TL),C33,C3320
+33.20.21,Büro ve muhasebe makinelerinin kurulum hizmetleri,Türk Lirası (TL),C33,C3320
+33.20.29,Başka yerde sınıflandırılmamış diğer genel amaçlı makinelerin kurulum hizmetleri,Türk Lirası (TL),C33,C3320
+33.20.31,Tarımsal amaçlı sanayi makine ve ekipmanlarının kurulum hizmetleri,Türk Lirası (TL),C33,C3320
+33.20.32,Metal işleme makinelerinin kurulum hizmetleri,Türk Lirası (TL),C33,C3320
+33.20.33,Metalürji için sanayi makinelerinin ve ekipmanlarının kurulum hizmetleri,Türk Lirası (TL),C33,C3320
+33.20.34,Madencilik için sanayi makinelerinin ve ekipmanlarının kurulum hizmetleri,Türk Lirası (TL),C33,C3320
+33.20.35,"Gıda, içecek ve tütün işleme için sanayi makinelerinin ve ekipmanlarının kurulum hizmetleri",Türk Lirası (TL),C33,C3320
+33.20.36,"Tekstil, giyim eşyası ve deri üretimi için sanayi makinelerinin ve ekipmanlarının kurulum hizmetleri",Türk Lirası (TL),C33,C3320
+33.20.38,Plastik ve kauçuk üretimi için sanayi makinelerinin ve ekipmanlarının kurulum hizmetleri,Türk Lirası (TL),C33,C3320
+33.20.39,Diğer özel amaçlı makinelerin kurulum hizmetleri,Türk Lirası (TL),C33,C3320
+33.20.41,Profesyonel tıbbi makineler ile hassas ve optik aletlerin kurulum hizmetleri,Türk Lirası (TL),C33,C3320
+33.20.42,Profesyonel elektronik ekipmanların kurulum hizmetleri,Türk Lirası (TL),C33,C3320
+33.20.50,Elektrikli ekipmanların kurulum hizmetleri,Türk Lirası (TL),C33,C3320
+33.20.60,Otomatik endüstriyel işlem kontrol ekipmanlarının kurulum hizmetleri,Türk Lirası (TL),C33,C3320
+33.20.90,Başka yerde sınıflandırılmamış diğer ürünlerin kurulum hizmetleri,Türk Lirası (TL),C33,C3320
