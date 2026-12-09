@@ -299,6 +299,37 @@ def line_chart(series: list[tuple[str, pd.Series, str]], h: int = 340, pctaxis: 
 CFG = {"displayModeBar": False}
 
 KISA_NACE4 = {
+    # NACE 3'lü (alt sektörler slaytı varsayılan olarak 3'lü düzeyi gösterir)
+    "C101": "Et ve et ürünleri", "C102": "Su ürünleri", "C103": "Meyve ve sebze işleme", "C104": "Bitkisel ve hayvansal yağlar",
+    "C105": "Süt ürünleri", "C106": "Değirmencilik ve nişasta", "C107": "Fırın ve unlu mamuller",
+    "C108": "Diğer gıda ürünleri", "C109": "Hayvan yemleri", "C110": "İçecekler", "C120": "Tütün ürünleri",
+    "C131": "İplik", "C132": "Dokuma", "C133": "Tekstil terbiyesi", "C139": "Diğer tekstil ürünleri",
+    "C141": "Giyim eşyası (kürk hariç)", "C142": "Kürkten eşya", "C143": "Örme giyim",
+    "C151": "Deri ve çanta, saraciye", "C152": "Ayakkabı", "C161": "Kereste", "C162": "Ağaç ürünleri",
+    "C171": "Kâğıt hamuru, kâğıt ve karton", "C172": "Kâğıt ve karton ürünleri", "C181": "Basım",
+    "C191": "Kok fırını ürünleri", "C192": "Rafine petrol ürünleri",
+    "C201": "Temel kimyasallar", "C202": "Zirai kimyasallar", "C203": "Boya ve vernik", "C204": "Sabun, deterjan, kozmetik",
+    "C205": "Diğer kimyasal ürünler", "C206": "Suni ve sentetik elyaf", "C211": "Temel eczacılık ürünleri",
+    "C212": "İlaç", "C221": "Kauçuk ürünleri", "C222": "Plastik ürünleri",
+    "C231": "Cam ve cam ürünleri", "C232": "Refrakter ürünler", "C233": "Kilden inşaat malzemeleri",
+    "C234": "Porselen ve seramik", "C235": "Çimento, kireç ve alçı", "C236": "Beton ve çimento ürünleri",
+    "C237": "Taş ve mermer", "C239": "Diğer mineral ürünler",
+    "C241": "Demir-çelik", "C242": "Çelik borular", "C243": "Çeliğin ilk işlenmesi", "C244": "Demir dışı metaller",
+    "C245": "Metal döküm",
+    "C251": "Metal yapı malzemeleri", "C252": "Metal tank ve kaplar", "C253": "Buhar jeneratörleri",
+    "C254": "Silah ve mühimmat", "C255": "Metal dövme ve presleme", "C256": "Metal işleme ve kaplama",
+    "C257": "Kesici aletler ve hırdavat", "C259": "Diğer metal ürünler",
+    "C261": "Elektronik bileşenler", "C262": "Bilgisayarlar", "C263": "İletişim ekipmanı",
+    "C264": "Tüketici elektroniği", "C265": "Ölçme cihazları ve saat", "C266": "Elektromedikal cihazlar",
+    "C267": "Optik aletler", "C271": "Elektrik motoru ve trafo", "C272": "Akü ve pil", "C273": "Kablo ve teller",
+    "C274": "Aydınlatma ekipmanı", "C275": "Ev aletleri", "C279": "Diğer elektrikli ekipman",
+    "C281": "Genel amaçlı makineler", "C282": "Diğer genel amaçlı makineler", "C283": "Tarım ve ormancılık makineleri",
+    "C284": "Takım tezgâhları", "C289": "Özel amaçlı makineler",
+    "C291": "Motorlu kara taşıtları", "C292": "Karoser ve römork", "C293": "Taşıt parça ve aksesuarları",
+    "C301": "Gemi ve tekne", "C302": "Raylı taşıtlar", "C303": "Hava ve uzay taşıtları", "C304": "Askeri taşıtlar",
+    "C309": "Diğer ulaşım araçları", "C310": "Mobilya",
+    "C321": "Mücevher", "C322": "Müzik aletleri", "C323": "Spor malzemeleri", "C324": "Oyun ve oyuncak",
+    "C325": "Tıbbi ve dişçilik araçları", "C329": "Diğer imalat",
     "C1310": "İplik", "C1320": "Dokuma kumaş", "C1330": "Tekstil terbiyesi", "C1391": "Örme kumaş",
     "C1392": "Ev tekstili", "C1393": "Halı ve kilim", "C1394": "Halat ve ip", "C1395": "Dokusuz kumaşlar",
     "C1396": "Teknik tekstiller", "C1399": "Diğer tekstiller",
@@ -2611,6 +2642,7 @@ def uretim_slayti(no: int, kod: str, ad: str, bant: bool = False, siralama: bool
 
 
 KISA_HARIC = ["C11", "C12", "C15", "C19", "C32", "C33"]   # kısa toplu sunumda yer almayan sektörler
+ALT_NACE4 = ["C16", "C31"]   # alt sektörler slaytında 4'lü NACE gösterilen sektörler (ağaç, mobilya); diğerleri 3'lü
 
 
 def sunum_sayfasi(toplu: bool = False, kisa: bool = False) -> None:
@@ -3959,9 +3991,12 @@ def sunum_sayfasi(toplu: bool = False, kisa: bool = False) -> None:
         with st.container(key="slayt_13" + KS):
             slayt_baslik(13, "Alt sektörler")
             N4s, NADI4s = load_nace34(_SURUM)
-            alt7 = [c for c in N4s.columns if len(c) == 5 and c.startswith(sn_kod)] if not N4s.empty else []
+            # alt sektör düzeyi: 3'lü NACE (kod uzunluğu 4); ALT_NACE4 sektörlerinde 4'lü (kod uzunluğu 5)
+            uz7 = 5 if sn_kod in ALT_NACE4 else 4
+            dz7 = "4'lü" if uz7 == 5 else "3'lü"
+            alt7 = [c for c in N4s.columns if len(c) == uz7 and c.startswith(sn_kod)] if not N4s.empty else []
             if not alt7:
-                secd_yaz(f"{sn_ad} için alt sektör (NACE 4'lü) üretim verisi yayımlanmıyor.")
+                secd_yaz(f"{sn_ad} için alt sektör (NACE {dz7}) üretim verisi yayımlanmıyor.")
             else:
                 def kad(c: str) -> str:
                     return kisa_nace4(c, NADI4s)
@@ -3985,7 +4020,7 @@ def sunum_sayfasi(toplu: bool = False, kisa: bool = False) -> None:
                 if U is not None:
                     sy7 = [c for c in U.deger.columns if U.deger[c].notna().any()][-1]
                     bi7 = U.bilgi[U.bilgi["nace"] == sn_kod]
-                    sat7 = U.deger.loc[bi7.index, sy7].groupby(bi7["nace4"]).sum()
+                    sat7 = U.deger.loc[bi7.index, sy7].groupby(bi7["nace4"].astype(str).str[:uz7]).sum()
                     pay7 = sat7 / sat7.sum() * 100 if sat7.sum() > 0 else pay7
                 uf7, yd7, p_uf7 = pd.Series(dtype=float), pd.Series(dtype=float), None
                 if TS.get("yiufe34") is not None:
@@ -4112,7 +4147,7 @@ def sunum_sayfasi(toplu: bool = False, kisa: bool = False) -> None:
                     "Yıllık değişim: yıllık ortalama endeksin bir önceki yıla oranı − 1. "
                     f"{y7} değeri: Ocak–{AYLAR_[m7 - 1]} ortalamasının geçen yılın aynı aylarının ortalamasına oranı − 1.",
                     ham_sutunlar(list(a7h.columns), ("yillik", m7)),
-                    "TÜİK, sanayi üretim endeksi (NACE 4'lü)")
+                    f"TÜİK, sanayi üretim endeksi (NACE {dz7})")
                 if len(pay7):
                     ham(f"{sn_ad}: alt sektörlerin satış değeri, {sy7} (₺)",
                         sat7.rename(lambda c: ad_map7.get(c, c)).rename("Satış değeri (₺)").to_frame().rename_axis("Alt sektör"),
@@ -4129,8 +4164,8 @@ def sunum_sayfasi(toplu: bool = False, kisa: bool = False) -> None:
                                   f"{c}: yıllık değişim (%)", 36)]
                     ham(f"{sn_ad}: alt sektörlerin yurt içi üretici fiyat endeksi, aylık", fu7,
                         "Yıllık değişim: endeksin geçen yılın aynı ayına oranı − 1. Yatay çizgi: son 36 ayın yıllık "
-                        "değişimlerinin ortalaması.", tur7, "TÜİK, Yİ-ÜFE (NACE 4'lü)")
-                src("TÜİK, sanayi üretim endeksi (NACE 4'lü, 2021=100) ve Yİ-ÜFE (NACE 4'lü); metindeki satış payları: "
+                        "değişimlerinin ortalaması.", tur7, f"TÜİK, Yİ-ÜFE (NACE {dz7})")
+                src(f"TÜİK, sanayi üretim endeksi (NACE {dz7}, 2021=100) ve Yİ-ÜFE (NACE {dz7}); metindeki satış payları: "
                     f"TÜİK sanayi ürün istatistikleri ({sy7 if U is not None else ''})")
             slayt_ayrac()
 
