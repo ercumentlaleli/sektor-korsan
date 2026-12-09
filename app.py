@@ -9,7 +9,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from data import (SEKTORLER, ay, ay_kisa, guncelleme_bilgisi, load, load_geojson, load_iso500, load_kredi, load_urunler, pazar_tablosu, load_nace34, load_tuik, load_yillik_uretim, num, pct, son_gecerli,
+from data import (SEKTORLER, ay, ay_kisa, guncelleme_bilgisi, load, load_geojson, load_iso500, load_kredi, load_urunler, load_urun6, pazar_tablosu, load_nace34, load_tuik, load_yillik_uretim, num, pct, son_gecerli,
                   veri_surumu, yoy)
 
 st.set_page_config(page_title="Sektör veri atlası", page_icon="📊", layout="wide",
@@ -821,7 +821,7 @@ with tab_uretim:
             a_son = a_y.loc[a_p].dropna()
             a_12 = a_y.rolling(12).mean().loc[a_p]
             # satış payları: sanayi ürün istatistikleri, son yıl
-            U_ = load_urunler(_SURUM)
+            U_ = load_urun6(_SURUM)   # 6 haneli (CPA) düzey
             pay = pd.Series(dtype=float)
             if U_ is not None:
                 sy_ = [c for c in U_.deger.columns if U_.deger[c].notna().any()][-1]
@@ -1723,7 +1723,33 @@ def ufe_yillik(nace: str) -> pd.Series:
 
 USD_YIL = yillik_ort(USD)
 U = load_urunler(_SURUM)
+U6 = load_urun6(_SURUM)          # 6 haneli (CPA) ürün istatistikleri: sektör/alt sektör toplamları bu düzeyden
 _, NADI_ = load_nace34(_SURUM)
+
+
+def sbs_uretim(kod: str) -> pd.Series:
+    """Yıllık Sanayi ve Hizmet İstatistikleri: üretim değeri (TL), yıl (str) -> değer; gizli yıllar yok."""
+    d = load_yillik_uretim(_SURUM)
+    if d.empty or kod not in d:
+        return pd.Series(dtype=float)
+    s_ = d[kod].dropna()
+    s_.index = s_.index.astype(str)
+    return s_
+
+
+def sbs_son_yil(kod: str, en_gec: str) -> str | None:
+    """Sektörün üretim değeri yayımlanmış en son yılı (en_gec ve öncesi)."""
+    yl = [y_ for y_ in sbs_uretim(kod).index if int(y_) <= int(en_gec)]
+    return yl[-1] if yl else None
+
+
+def urun6_toplam(yil: str) -> pd.Series:
+    """6 haneli ürün istatistiklerinden NACE 2'li sektör toplamları (TL); C = imalat toplamı."""
+    if U6 is None or yil not in U6.deger:
+        return pd.Series(dtype=float)
+    t = U6.deger[yil].groupby(U6.bilgi["nace"].reindex(U6.deger.index)).sum(min_count=1)
+    t["C"] = U6.deger[yil].sum(min_count=1)
+    return t
 
 
 def liste_html(baslik: str, satirlar: list[tuple[str, str, str]]) -> str:
@@ -1740,11 +1766,11 @@ def mlr_usd(x: float) -> str:
 
 
 def sektor_pazar_yillik(kod: str, son_yil: str) -> pd.DataFrame:
-    """Yıllık: yurt içi satış ($), ihracat, ithalat, yerli üretimden iç piyasa, pazar, ithalat payı (milyar $)."""
-    if U is None or "ihracat" not in TS or "ithalat" not in TS or kod not in TS["ihracat"]:
+    """Yıllık (milyar $): üretim değeri (Yıllık Sanayi ve Hizmet İstatistikleri), ihracat, ithalat, yerli üretimden
+    iç piyasa, yurt içi pazar, ithalatın pazardaki ve ihracatın üretimdeki payı. Üretim değeri gizli yıllar yoktur."""
+    if "ihracat" not in TS or "ithalat" not in TS or kod not in TS["ihracat"]:
         return pd.DataFrame()
-    idx = U.bilgi.index if kod == "C" else U.bilgi.index[U.bilgi["nace"] == kod]
-    sat = U.deger.loc[idx].sum(min_count=1)
+    sat = sbs_uretim(kod)
 
     def yil_top(s_):
         s_ = s_.dropna()
@@ -1752,7 +1778,7 @@ def sektor_pazar_yillik(kod: str, son_yil: str) -> pd.DataFrame:
         return g_.sum()[g_.size() == 12].rename(lambda y_: str(y_)) / 1e6  # bin $ -> milyar $
     ex_y, im_y = yil_top(TS["ihracat"][kod]), yil_top(TS["ithalat"][kod])
     yl = [y_ for y_ in sat.index if y_ in ex_y.index and y_ in im_y.index and y_ in USD_YIL.index
-          and pd.notna(sat[y_]) and int(y_) <= int(son_yil)]
+          and int(y_) <= int(son_yil)]
     d_ = pd.DataFrame(index=yl)
     d_["satis"] = [sat[y_] / USD_YIL[y_] / 1e9 for y_ in yl]
     d_["ihracat"], d_["ithalat"] = ex_y.reindex(yl), im_y.reindex(yl)
@@ -1765,25 +1791,33 @@ def sektor_pazar_yillik(kod: str, son_yil: str) -> pd.DataFrame:
 
 
 def urun_ozet(kod: str, yil: str) -> dict:
-    """Satış değeri, nominal değişim, hacim, birim fiyat, Yİ-ÜFE, ürün sayısı, ilk 10 payı (sanayi ürün istatistikleri)."""
+    """Ürün sayısı, ilk 10 payı, nominal değişim, hacim, birim fiyat (6 haneli CPA ürün istatistikleri) ve
+    Yİ-ÜFE; üretim değeri ve yıllık değişimi Yıllık Sanayi ve Hizmet İstatistikleri'nden."""
     y0 = str(int(yil) - 1)
-    B = U.bilgi if kod == "C" else U.bilgi[U.bilgi["nace"] == kod]
-    V1 = U.deger.loc[B.index, yil]
-    V0 = U.deger.loc[B.index, y0] if y0 in U.deger else pd.Series(np.nan, index=B.index)
+    B = U6.bilgi if kod == "C" else U6.bilgi[U6.bilgi["nace"] == kod]
+    yok = pd.Series(np.nan, index=B.index)
+    V1 = U6.deger[yil].reindex(B.index) if yil in U6.deger else yok
+    V0 = U6.deger[y0].reindex(B.index) if y0 in U6.deger else yok
     top_u = V1.sum()
     nom = (top_u / V0.sum() - 1) * 100 if V0.sum() > 0 else np.nan
-    kodlar_ = [k for k in B.index if not B.loc[k, "gizli"]]
-    q1 = U.miktar.reindex(kodlar_)[yil] if yil in U.miktar else pd.Series(dtype=float)
-    q0 = U.miktar.reindex(kodlar_)[y0] if y0 in U.miktar else pd.Series(dtype=float)
-    ok = (q1 > 0) & (q0 > 0) & (V0.reindex(kodlar_) > 0) & (V1.reindex(kodlar_) > 0)
-    hacim = ((V0.reindex(kodlar_)[ok] * (q1[ok] / q0[ok])).sum() / V0.reindex(kodlar_)[ok].sum() - 1) * 100 \
-        if ok.any() else np.nan
-    kapsam = V1.reindex(kodlar_)[ok].sum() / top_u * 100 if ok.any() else np.nan
+    q1 = U6.miktar[yil].reindex(B.index) if yil in U6.miktar else yok
+    q0 = U6.miktar[y0].reindex(B.index) if y0 in U6.miktar else yok
+    ok = (q1 > 0) & (q0 > 0) & (V0 > 0) & (V1 > 0)
+    hacim = ((V0[ok] * (q1[ok] / q0[ok])).sum() / V0[ok].sum() - 1) * 100 if ok.any() else np.nan
+    kapsam = V1[ok].sum() / top_u * 100 if ok.any() else np.nan
     fiyat = ((1 + nom / 100) / (1 + hacim / 100) - 1) * 100 if not np.isnan(hacim) else np.nan
     uf_ = ufe_yillik(kod)
+    sb = sbs_uretim(kod)
+    ys = sbs_son_yil(kod, yil)
+    ys0 = str(int(ys) - 1) if ys else None
     return dict(top=top_u, nom=nom, hacim=hacim, kapsam=kapsam, fiyat=fiyat,
                 ufe=(uf_.get(yil, np.nan) / uf_.get(y0, np.nan) - 1) * 100,
-                n=int((V1 > 0).sum()), ilk10=V1.nlargest(10).sum() / top_u * 100 if top_u else np.nan)
+                n=int((V1 > 0).sum()),
+                n_gizli=int(U6.gizli[yil].reindex(B.index).fillna(False).sum()) if yil in U6.gizli else 0,
+                ilk10=V1.nlargest(10).sum() / top_u * 100 if top_u else np.nan,
+                uy=ys, uretim=sb.get(ys, np.nan) if ys else np.nan,
+                u_nom=(sb[ys] / sb[ys0] - 1) * 100 if ys and ys0 in sb.index else np.nan,
+                u_ufe=(uf_.get(ys, np.nan) / uf_.get(ys0, np.nan) - 1) * 100 if ys else np.nan)
 
 
 with tab_urun:
@@ -1872,16 +1906,16 @@ with tab_urun:
                    f"Sektör net ithalatçı; ithalatı ihracatının {num(r_['ithalat'] / max(r_['ihracat'], 1e-9), 1)} katı, ")
             ad_k = trk(ad_u) if u_sek != "C" else "imalat sanayii"
             section("01", "Yurt içi pazar",
-                    f"{yil_u} yılında {ad_k} iç pazarı en az {num(r_['pazar'], 1)} mlr $ ({num(r_['pazar_tl'], 1)} mlr ₺); "
+                    f"{yil_u} yılında {ad_k} iç pazarı {num(r_['pazar'], 1)} mlr $ ({num(r_['pazar_tl'], 1)} mlr ₺); "
                     f"bir önceki yıla göre reel olarak %{num(abs(reel_p), 1)} {'büyüdü' if reel_p > 0 else 'daraldı'}. "
                     f"{bas_y}–{yil_u} arasında pazar dolar bazında yılda ortalama %{num(abs(c_p), 1)} "
                     f"{'büyüdü' if c_p > 0 else 'daraldı'}. İthalatın pazardaki payı {pay_yon}. "
                     f"{net}üretimin %{num(r_['ihr_pay'], 0)} kadarı yurt dışına satılıyor.")
-            stats([("Pazar büyüklüğü", f'≥ {num(r_["pazar_tl"], 1)}<span class="p" style="font-size:.5em"> mlr ₺</span>',
+            stats([("Pazar büyüklüğü", f'{num(r_["pazar_tl"], 1)}<span class="p" style="font-size:.5em"> mlr ₺</span>',
                     f"{yil_u} · {num(r_['pazar'], 1)} mlr $"),
                    ("Reel değişim", f'<span class="{cls(reel_p)}">{pct(reel_p, sign=True)}</span>', "bir önceki yıla göre"),
                    ("Yıllık ortalama büyüme ($)", f'<span class="{cls(c_p)}">{pct(c_p, sign=True)}</span>', f"{bas_y}–{yil_u}"),
-                   ("İthalatın pazardaki payı", f"≤ {pct(r_['ith_pay'])}", f"{bas_y}: {pct(SP.loc[bas_y, 'ith_pay'])}"),
+                   ("İthalatın pazardaki payı", pct(r_['ith_pay']), f"{bas_y}: {pct(SP.loc[bas_y, 'ith_pay'])}"),
                    ("İhracatın üretimdeki payı", pct(r_["ihr_pay"]), "")])
             fpz = go.Figure()
             fpz.add_bar(x=SP.index, y=SP["yerli"], name="Yerli üretimden iç piyasaya", marker_color=NAVY,
@@ -1900,8 +1934,8 @@ with tab_urun:
                                           range=[0, max(SP["ith_pay"].max() * 1.25, 10)]))
             fpz.update_xaxes(type="category", showgrid=False, linecolor=LINE)
             grafik(fpz, width="stretch", config=CFG)
-            src("TÜİK sanayi ürün istatistikleri (yurt içi satış), TÜİK ISIC Rev.4 dış ticaret (TCMB EVDS), TCMB kur · "
-                "milyar dolar · gizli (c) ürünler nedeniyle pazar alt sınır (≥), ithalat payı üst sınırdır (≤)")
+            src("TÜİK Yıllık Sanayi ve Hizmet İstatistikleri (üretim değeri), TÜİK ISIC Rev.4 dış ticaret (TCMB EVDS), "
+                "TCMB kur · milyar dolar · pazar = üretim değeri − ihracat + ithalat")
             st.markdown(f'<div class="secd" style="margin-top:.6rem">{bas_y}–{yil_u} arasında yerli üreticilerin iç piyasa '
                         f'satışları dolar bazında yılda ortalama {pct(c_y, sign=True)}, ithalat {pct(c_i, sign=True)} '
                         f'değişti.</div>', unsafe_allow_html=True)
@@ -2098,19 +2132,17 @@ with tab_veri:
 
 
 
-# Yurt içi pazar ($): PRODTR satış değerinin NACE 2'li toplamı (yıllık ortalama kurla $) − ihracat + ithalat.
-# Ürünler sekmesindeki 'Yurt içi pazar' hesabıyla aynı (yerli üretimden iç piyasa negatifse 0 alınır).
+# Yurt içi pazar ($): Yıllık Sanayi ve Hizmet İstatistikleri üretim değeri (yıllık ortalama kurla $) − ihracat + ithalat.
+# Yerli üretimden iç piyasa negatifse 0 alınır.
 PAZAR_YILI = (str(max(int(c) for c in U.deger.columns if U.deger[c].notna().any())) if U is not None else "")
 
 
 def yurtici_pazar(kod: str, yil: str) -> float:
-    if U is None or "ihracat" not in TS or "ithalat" not in TS \
-            or yil not in U.deger.columns or yil not in USD_YIL.index:
+    """Yurt içi pazar ($) = max(üretim değeri / ortalama kur − ihracat, 0) + ithalat; üretim değeri Yıllık Sanayi ve
+    Hizmet İstatistikleri'nden (gizli ya da yayımlanmamışsa NaN)."""
+    if "ihracat" not in TS or "ithalat" not in TS or yil not in USD_YIL.index:
         return np.nan
-    idx = U.bilgi.index if kod == "C" else U.bilgi.index[U.bilgi["nace"] == kod]
-    if not len(idx):
-        return np.nan
-    sat = U.deger.loc[idx, yil].sum(min_count=1)
+    sat = sbs_uretim(kod).get(yil, np.nan)
 
     def yil_top(s_):
         s_ = s_.dropna()
@@ -3697,81 +3729,88 @@ def sunum_sayfasi(toplu: bool = False, kisa: bool = False) -> None:
     def sektor_bolumu(sn_kod: str, sn_ad: str) -> None:
         """Seçili sektörün slaytları (11–20)."""
         # ---------------------------------------------------------- slayt 11: sanayi ürün istatistikleri ve yurt içi pazar
-        if U is not None and (U.bilgi["nace"] == sn_kod).any():
+        if U6 is not None and (U6.bilgi["nace"] == sn_kod).any():
             with st.container(key="slayt_11" + KS):
                 y10 = PAZAR_YILI
                 oz = urun_ozet(sn_kod, y10)
+                yu10 = oz["uy"] or y10          # üretim değerinin yayımlandığı son yıl (gizlilikte daha eski olabilir)
                 slayt_baslik(11, f"{sn_ad} sanayii ürün istatistikleri, {y10}")
-                usd10 = USD_YIL.get(y10, np.nan)
+                usd10 = USD_YIL.get(yu10, np.nan)
+                ub10 = (f"Üretim değeri, toplam (₺)" + (f" · {yu10}" if yu10 != y10 else ""))
+                ud10 = tl_buyuk(oz["uretim"]) if pd.notna(oz["uretim"]) else "—"
+                dl10 = (f'≈ <b style="color:{NAVY}">{num(oz["uretim"] / usd10 / 1e9, 1)} mlr $</b> · {yu10} ortalama '
+                        f'kuru {num(usd10, 2)} ₺') if pd.notna(usd10) and pd.notna(oz["uretim"]) else ""
+                c10 = ""
+                if not np.isnan(oz["u_nom"]):
+                    c10 = f"Sektörün üretim değeri {yu10} yılında bir önceki yıla göre {deg_fiil(oz['u_nom'])}. "
+                    if not np.isnan(oz["u_ufe"]):
+                        c10 += ("Bu artış, üretici fiyatlarındaki " if oz["u_nom"] > 0 else "Üretici fiyatlarındaki ")
+                        c10 += (f"%{num(oz['u_ufe'])} artışın {'üzerinde' if oz['u_nom'] > oz['u_ufe'] else 'altında'} "
+                                f"kaldığından üretim değeri reel olarak "
+                                f"{'artmıştır' if oz['u_nom'] > oz['u_ufe'] else 'gerilemiştir'}. ") if oz["u_nom"] > 0 else \
+                               (f"%{num(oz['u_ufe'])} artış dikkate alındığında üretim değeri reel olarak gerilemiştir. ")
+                if not np.isnan(oz["hacim"]):
+                    c10 += (f"Sanayi ürün istatistiklerinde miktarı izlenebilen ürünlerde {y10} yılında üretim hacmi "
+                            f"{deg_fiil(oz['hacim'])}.")
                 sol10, sag10 = st.columns([1, 1.6], gap="large")
                 with sol10:
-                    st.markdown(f'<p style="margin:.2rem 0 .1rem 0;font-weight:600;font-size:.88rem">Satış değeri, toplam (₺)</p>'
-                                f'<div class="big neu" style="font-size:2.3rem">{tl_buyuk(oz["top"])}</div>'
-                                + (f'<div class="sub" style="margin-top:.2rem">≈ <b style="font-weight:700;font-size:1.25rem;'
-                                   f'color:{NAVY}">{num(oz["top"] / usd10 / 1e9, 1)} mlr $</b> · {y10} ortalama kuru '
-                                   f'{num(usd10, 2)} ₺</div>' if pd.notna(usd10) else ""), unsafe_allow_html=True)
+                    st.markdown(f'<p style="margin:.2rem 0 .1rem 0;font-weight:600;font-size:.88rem">{ub10}</p>'
+                                f'<div class="big neu" style="font-size:2.3rem">{ud10}</div>'
+                                + (f'<div class="sub" style="margin-top:.2rem;font-size:.9rem">{dl10}</div>' if dl10 else ""),
+                                unsafe_allow_html=True)
                 with sag10:
-                    if not np.isnan(oz["nom"]):
-                        c10 = (f"Sektörün satış değeri {y10} yılında bir önceki yıla göre {deg_fiil(oz['nom'])}. ")
-                        if not np.isnan(oz["ufe"]):
-                            c10 += ("Bu artış, üretici fiyatlarındaki " if oz["nom"] > 0 else "Üretici fiyatlarındaki ")
-                            c10 += (f"%{num(oz['ufe'])} artışın {'üzerinde' if oz['nom'] > oz['ufe'] else 'altında'} "
-                                    f"kaldığından satış değeri reel olarak "
-                                    f"{'artmıştır' if oz['nom'] > oz['ufe'] else 'gerilemiştir'}. ") if oz["nom"] > 0 else \
-                                   (f"%{num(oz['ufe'])} artış dikkate alındığında satış değeri reel olarak gerilemiştir. ")
-                        if not np.isnan(oz["hacim"]):
-                            c10 += f"Miktarı izlenebilen ürünlerde üretim hacmi {deg_fiil(oz['hacim'])}."
+                    if c10:
                         st.markdown(f'<div class="secd" style="margin-top:.6rem">{c10}</div>', unsafe_allow_html=True)
                 if PS is not None:
-                    PS.satir([[("buyuk", "Satış değeri, toplam (₺)", tl_buyuk(oz["top"]),
-                                (f'≈ <b style="color:{NAVY}">{num(oz["top"] / usd10 / 1e9, 1)} mlr $</b> · {y10} ortalama '
-                                 f'kuru {num(usd10, 2)} ₺') if pd.notna(usd10) else "")],
-                              [("bosluk", .05), ("metin", c10 if not np.isnan(oz["nom"]) else "", 10.5)]], [1, 1.6], h=1.0)
+                    PS.satir([[("buyuk", ub10, ud10, dl10)],
+                              [("bosluk", .05), ("metin", c10, 10.5)]], [1, 1.6], h=1.0)
                 st.markdown('<div style="height:.6rem"></div>', unsafe_allow_html=True)
-                stats([("Satış verisi olan ürün", num(oz["n"], 0), y10),
+                stats([("Satış verisi olan ürün", num(oz["n"], 0),
+                        f"{y10} · 6 haneli CPA" + (f"; {oz['n_gizli']} ürün gizli" if oz["n_gizli"] else "")),
                        ("İlk 10 ürünün payı", pct(oz["ilk10"]), "satış değeri içinde"),
-                       ("Satış değeri, yıllık", pct(oz["nom"], sign=True), "nominal ₺"),
+                       ("Üretim değeri, yıllık", pct(oz["u_nom"], sign=True) if not np.isnan(oz["u_nom"]) else "—",
+                        f"nominal ₺ · {yu10}"),
                        ("Miktar (hacim)*", pct(oz["hacim"], sign=True) if not np.isnan(oz["hacim"]) else "—",
                         f"Satış değerinin %{num(oz['kapsam'], 0)}'{iyelik(oz['kapsam'])} hesaplamaya dahil edilebilmiştir."
                         if not np.isnan(oz["kapsam"]) else ""),
                        ("Birim fiyat değişimi (₺)", pct(oz["fiyat"], sign=True) if not np.isnan(oz["fiyat"]) else "—",
                         f"Yİ-ÜFE yıllık ort. {pct(oz['ufe'])}")])
 
-                SP10 = sektor_pazar_yillik(sn_kod, y10)
-                if not SP10.empty and y10 in SP10.index:
-                    r10 = SP10.loc[y10]
-                    o10 = str(int(y10) - 1)
+                SP10 = sektor_pazar_yillik(sn_kod, yu10)
+                if not SP10.empty and yu10 in SP10.index:
+                    r10 = SP10.loc[yu10]
+                    o10 = str(int(yu10) - 1)
                     uf10 = ufe_yillik(sn_kod)
-                    reel10 = ((r10["pazar_tl"] / SP10.loc[o10, "pazar_tl"]) / (uf10.get(y10, np.nan) / uf10.get(o10, np.nan))
+                    reel10 = ((r10["pazar_tl"] / SP10.loc[o10, "pazar_tl"]) / (uf10.get(yu10, np.nan) / uf10.get(o10, np.nan))
                               - 1) * 100 if o10 in SP10.index else np.nan
                     b10 = SP10.index[0]
-                    ny10 = int(y10) - int(b10)
-                    cagr10 = ((r10["pazar"] / SP10.loc[b10, "pazar"]) ** (1 / ny10) - 1) * 100 if ny10 > 0 else np.nan
+                    nyu10 = int(yu10) - int(b10)
+                    cagr10 = ((r10["pazar"] / SP10.loc[b10, "pazar"]) ** (1 / nyu10) - 1) * 100 if nyu10 > 0 else np.nan
                     net10 = (f"Sektör net ihracatçı konumundadır; ihracatı ithalatının {num(r10['ihracat'] / r10['ithalat'], 1)} "
                              f"katı düzeyindedir" if r10["ihracat"] > r10["ithalat"] else
                              f"Sektör net ithalatçı konumundadır; ithalatı ihracatının "
                              f"{num(r10['ithalat'] / max(r10['ihracat'], 1e-9), 1)} katı düzeyindedir")
-                    p10 = (f"{y10} yılında yurt içi pazar büyüklüğü en az {num(r10['pazar'], 1)} milyar $ "
+                    p10 = (f"{yu10} yılında yurt içi pazar büyüklüğü {num(r10['pazar'], 1)} milyar $ "
                            f"({num(r10['pazar_tl'], 1)} milyar ₺) olarak hesaplanmıştır. Pazar bir önceki yıla göre reel olarak "
-                           f"%{num(abs(reel10))} {'büyümüştür' if reel10 > 0 else 'daralmıştır'}; {b10}–{y10} döneminde ise "
+                           f"%{num(abs(reel10))} {'büyümüştür' if reel10 > 0 else 'daralmıştır'}; {b10}–{yu10} döneminde ise "
                            f"dolar bazında yılda ortalama %{num(abs(cagr10))} {'büyümüştür' if cagr10 > 0 else 'daralmıştır'}. "
-                           f"İthalatın pazardaki payı {b10} yılında {pct(SP10.loc[b10, 'ith_pay'])} iken {y10} yılında "
+                           f"İthalatın pazardaki payı {b10} yılında {pct(SP10.loc[b10, 'ith_pay'])} iken {yu10} yılında "
                            f"{pct(r10['ith_pay'])} olarak gerçekleşmiştir. {net10} ve üretimin %{num(r10['ihr_pay'], 0)} "
                            f"kadarı yurt dışına satılmaktadır.")
                     st.markdown('<div style="height:.4rem"></div>', unsafe_allow_html=True)
-                    stats([("Pazar büyüklüğü", f'≥ {num(r10["pazar_tl"], 1)}<span class="p" style="font-size:.5em"> mlr ₺</span>',
-                            f"{y10} · {num(r10['pazar'], 1)} mlr $"),
+                    stats([("Pazar büyüklüğü", f'{num(r10["pazar_tl"], 1)}<span class="p" style="font-size:.5em"> mlr ₺</span>',
+                            f"{yu10} · {num(r10['pazar'], 1)} mlr $"),
                            ("Reel değişim", f'<span class="{cls(reel10)}">{pct(reel10, sign=True)}</span>', "bir önceki yıla göre"),
                            ("Yıllık ortalama büyüme ($)", f'<span class="{cls(cagr10)}">{pct(cagr10, sign=True)}</span>',
-                            f"{b10}–{y10}"),
-                           ("İthalatın pazardaki payı", f"≤ {pct(r10['ith_pay'])}", f"{b10}: {pct(SP10.loc[b10, 'ith_pay'])}"),
-                           ("İhracatın üretimdeki payı", pct(r10["ihr_pay"]), y10)])
+                            f"{b10}–{yu10}"),
+                           ("İthalatın pazardaki payı", pct(r10['ith_pay']), f"{b10}: {pct(SP10.loc[b10, 'ith_pay'])}"),
+                           ("İhracatın üretimdeki payı", pct(r10["ihr_pay"]), yu10)])
                     st.markdown(f'<div style="font-weight:700;font-size:1rem;color:{INK};margin:.9rem 0 .5rem 0;'
                                 f'border-bottom:1.5px solid {LINE};padding-bottom:.3rem">Yurt içi pazara ilişkin göstergeler, '
-                                f'{y10}</div>', unsafe_allow_html=True)
+                                f'{yu10}</div>', unsafe_allow_html=True)
                     st.markdown(f'<div class="secd">{p10}</div>', unsafe_allow_html=True)
                     if PS is not None:
-                        PS.altbaslik(f"Yurt içi pazara ilişkin göstergeler, {y10}")
+                        PS.altbaslik(f"Yurt içi pazara ilişkin göstergeler, {yu10}")
                     f10 = go.Figure()
                     f10.add_bar(x=SP10.index, y=SP10["yerli"], name="Yerli üretimden iç piyasaya (milyar $)", marker_color=NAVY,
                                 text=[num(v, 1) for v in SP10["yerli"]], textposition="inside", insidetextanchor="middle",
@@ -3789,13 +3828,15 @@ def sunum_sayfasi(toplu: bool = False, kisa: bool = False) -> None:
                     f10.add_scatter(x=SP10.index, y=SP10["pazar"], mode="text", text=[num(v, 1) for v in SP10["pazar"]],
                                     textposition="top center", textfont=dict(size=10.5, color=INK), showlegend=False,
                                     hoverinfo="skip", cliponaxis=False)
-                    f10.update_layout(height=340, barmode="stack", bargap=.35, margin=dict(l=4, r=8, t=36, b=8),
+                    f10.update_layout(height=340, barmode="stack", bargap=.35, margin=dict(l=36, r=8, t=36, b=8),
                                       paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                                       font=dict(family=FONT, size=11, color=MUTED),
                                       legend=dict(orientation="h", y=1.02, yanchor="bottom", x=0, font=dict(color=INK, size=11)),
                                       # eksen veriye göre: en uzun sütun yüksekliğin %80'i, üst bant çizgi için
-                                      yaxis=dict(visible=False, range=[0, SP10["pazar"].max() / .8]),
-                                      # ithalat payı çizgisi grafiğin üst bandında kalsın (çubuk ekseni otomatik)
+                                      yaxis=dict(range=[0, SP10["pazar"].max() / .8], showgrid=False, zeroline=False,
+                                                 ticks="", tickfont=dict(size=10, color=MUTED), linecolor=LINE,
+                                                 showline=True, title=None, separatethousands=True),
+                                      # ithalat payı çizgisi grafiğin üst bandında kalsın
                                       yaxis2=dict(overlaying="y", side="right", visible=False,
                                                   range=[SP10["ith_pay"].max() + .04 * max(np.ptp(SP10["ith_pay"]), 2) / .12
                                                          - max(np.ptp(SP10["ith_pay"]), 2) / .12,
@@ -3816,23 +3857,26 @@ def sunum_sayfasi(toplu: bool = False, kisa: bool = False) -> None:
                             f'dahil edilmiştir (Laspeyres hacim endeksi, önceki yıl fiyatlarıyla). Birim fiyat değişimi = '
                             f'(1 + satış değeri değişimi) / (1 + hacim değişimi) − 1.</div>', unsafe_allow_html=True)
                 y0_ = str(int(y10) - 1)
-                B11 = U.bilgi[U.bilgi["nace"] == sn_kod]
-                u11 = pd.DataFrame({"Ürün": B11["ad"], "Gizli": B11["gizli"].map({True: "evet", False: ""}),
-                                    f"Satış değeri {y0_} (₺)": U.deger.reindex(B11.index).get(y0_),
-                                    f"Satış değeri {y10} (₺)": U.deger.reindex(B11.index).get(y10),
-                                    f"Miktar {y0_}": U.miktar.reindex(B11.index).get(y0_),
-                                    f"Miktar {y10}": U.miktar.reindex(B11.index).get(y10)})
-                u11.index.name = "PRODTR kodu"
+                B11 = U6.bilgi[U6.bilgi["nace"] == sn_kod]
+                g11 = U6.gizli.reindex(B11.index)
+                u11 = pd.DataFrame({"Ürün": B11["ad"], "Birim": B11["birim"],
+                                    "Gizli": (g11.get(y10, False) | g11.get(y0_, False)).map({True: "evet", False: ""}),
+                                    f"Satış değeri {y0_} (₺)": U6.deger.reindex(B11.index).get(y0_),
+                                    f"Satış değeri {y10} (₺)": U6.deger.reindex(B11.index).get(y10),
+                                    f"Miktar {y0_}": U6.miktar.reindex(B11.index).get(y0_),
+                                    f"Miktar {y10}": U6.miktar.reindex(B11.index).get(y10)})
+                u11.index.name = "CPA kodu (6 haneli)"
                 V0_, V1_, Q0_, Q1_ = (f"Satış değeri {y0_} (₺)", f"Satış değeri {y10} (₺)", f"Miktar {y0_}", f"Miktar {y10}")
                 ham(f"Ürünlere göre satış değeri ve miktarı, {y0_}–{y10}", u11.sort_values(V1_, ascending=False),
+                    "6 haneli (CPA) ürün kodları; gizli (c) değerler boştur.\n"
                     "Hacim hesabına dahil: gizli olmayan ve iki yılda da miktarı ve satış değeri sıfırdan büyük ürünler.\n"
                     "Hacim değişimi = Σ(önceki yıl değeri × cari miktar / önceki yıl miktarı) / Σ(önceki yıl değeri) − 1 "
                     "(dahil ürünler; Laspeyres). Birim fiyat değişimi = (1 + satış değeri değişimi) / (1 + hacim değişimi) − 1.",
                     [("Hacim hesabına dahil (1/0)", "formul",
-                      f'=IF(AND({{Gizli}}<>"evet",{{{Q1_}}}>0,{{{Q0_}}}>0,{{{V0_}}}>0,{{{V1_}}}>0),1,0)'),
+                      f'=IF(AND({{{Q1_}}}>0,{{{Q0_}}}>0,{{{V0_}}}>0,{{{V1_}}}>0),1,0)'),
                      ("Önceki yıl fiyatlarıyla cari değer (₺)", "formul",
                       f'=IF({{Hacim hesabına dahil (1/0)}}=1,{{{V0_}}}*{{{Q1_}}}/{{{Q0_}}},"")')],
-                    "TÜİK, sanayi ürün istatistikleri (PRODTR)",
+                    "TÜİK, sanayi ürün istatistikleri (6 haneli CPA düzeyi)",
                     [(f"Toplam satış değeri {y10} (₺)", f"=SUM({{{V1_}}})"),
                      ("Satış değeri değişimi (%)", f"=(SUM({{{V1_}}})/SUM({{{V0_}}})-1)*100"),
                      ("Hacim değişimi (%)", f"=(SUM({{Önceki yıl fiyatlarıyla cari değer (₺)}})/SUMIFS({{{V0_}}},"
@@ -3843,37 +3887,38 @@ def sunum_sayfasi(toplu: bool = False, kisa: bool = False) -> None:
                      ("İlk 10 ürünün payı (%)", f'=SUMIF({{{V1_}}},">="&LARGE({{{V1_}}},MIN(10,COUNT({{{V1_}}}))))/SUM({{{V1_}}})*100'),
                      ("Satış verisi olan ürün sayısı", f'=COUNTIF({{{V1_}}},">0")')])
                 if not SP10.empty:
-                    sat11 = U.deger.reindex(B11.index).sum(min_count=1)
+                    sat11 = sbs_uretim(sn_kod)
                     yl11 = list(SP10.index)
                     def _yt11(s_):
                         s_ = s_.dropna()
                         g_ = s_.groupby(s_.index.year)
                         return g_.sum()[g_.size() == 12].rename(lambda y_: str(y_))
-                    p11 = pd.DataFrame({"Satış değeri (₺)": sat11.reindex(yl11),
+                    p11 = pd.DataFrame({"Üretim değeri (₺)": sat11.reindex(yl11),
                                         "Ortalama dolar kuru (₺/$)": USD_YIL.reindex(yl11),
                                         "İhracat (bin $)": _yt11(TS["ihracat"][sn_kod]).reindex(yl11),
                                         "İthalat (bin $)": _yt11(TS["ithalat"][sn_kod]).reindex(yl11),
                                         "Yİ-ÜFE, yıllık ortalama": ufe_yillik(sn_kod).reindex(yl11)})
                     p11.index.name = "Yıl"
                     ham("Yurt içi pazar büyüklüğü: girdiler", p11,
-                        "Satış ($) = satış değeri (₺) / ortalama kur; yerli üretimden iç piyasaya = satış ($) − ihracat "
+                        "Üretim değeri: TÜİK Yıllık Sanayi ve Hizmet İstatistikleri. Üretim ($) = üretim değeri (₺) / ortalama kur; "
+                        "yerli üretimden iç piyasaya = üretim ($) − ihracat "
                         "(en az 0); pazar = yerli üretimden iç piyasaya + ithalat. Reel değişim: ₺ pazarın değişimi, Yİ-ÜFE "
                         "değişimiyle arındırılmış. Yıllık ortalama büyüme ($): (son yıl / ilk yıl)^(1/yıl sayısı) − 1.",
-                        [("Satış (milyar $)", "formul", "={Satış değeri (₺)}/{Ortalama dolar kuru (₺/$)}/1E9"),
-                         ("Yerli üretimden iç piyasaya (milyar $)", "formul", "=MAX({Satış (milyar $)}-{İhracat (bin $)}/1E6,0)"),
+                        [("Üretim (milyar $)", "formul", "={Üretim değeri (₺)}/{Ortalama dolar kuru (₺/$)}/1E9"),
+                         ("Yerli üretimden iç piyasaya (milyar $)", "formul", "=MAX({Üretim (milyar $)}-{İhracat (bin $)}/1E6,0)"),
                          ("Pazar (milyar $)", "formul", "={Yerli üretimden iç piyasaya (milyar $)}+{İthalat (bin $)}/1E6"),
                          ("Pazar (milyar ₺)", "formul", "={Pazar (milyar $)}*{Ortalama dolar kuru (₺/$)}"),
                          ("İthalatın pazardaki payı (%)", "formul", "={İthalat (bin $)}/1E6/{Pazar (milyar $)}*100"),
-                         ("İhracatın üretimdeki payı (%)", "formul", "={İhracat (bin $)}/1E6/{Satış (milyar $)}*100"),
+                         ("İhracatın üretimdeki payı (%)", "formul", "={İhracat (bin $)}/1E6/{Üretim (milyar $)}*100"),
                          ("Pazarın reel değişimi (%)", "formul",
                           "=(({Pazar (milyar ₺)}/{Pazar (milyar ₺)@-1})/({Yİ-ÜFE, yıllık ortalama}/{Yİ-ÜFE, yıllık "
                           "ortalama@-1})-1)*100")],
-                        "TÜİK sanayi ürün istatistikleri; TÜİK dış ticaret (TCMB EVDS); TCMB dolar kuru; TÜİK Yİ-ÜFE",
+                        "TÜİK Yıllık Sanayi ve Hizmet İstatistikleri; TÜİK dış ticaret (TCMB EVDS); TCMB dolar kuru; TÜİK Yİ-ÜFE",
                         [("Yıllık ortalama büyüme, pazar ($, %)",
                           "=((INDEX({Pazar (milyar $)},ROWS({Pazar (milyar $)}))/INDEX({Pazar (milyar $)},1))"
                           "^(1/(ROWS({Pazar (milyar $)})-1))-1)*100")])
-                src("TÜİK sanayi ürün istatistikleri (satış değeri, miktar; yurt içi satış), TÜİK ISIC Rev.4 dış ticaret (TCMB EVDS), "
-                    "TCMB kur, Yİ-ÜFE · gizli (c) ürünler nedeniyle pazar alt sınır (≥), ithalat payı üst sınırdır (≤)")
+                src("TÜİK Yıllık Sanayi ve Hizmet İstatistikleri (üretim değeri, pazar), TÜİK sanayi ürün istatistikleri "
+                    "(6 haneli CPA), TÜİK ISIC Rev.4 dış ticaret (TCMB EVDS), TCMB kur, Yİ-ÜFE")
             slayt_ayrac()
 
         # ---------------------------------------------------------- slayt 12: seçili sektörün üretim ve dış ticaret büyümesi
@@ -4031,10 +4076,10 @@ def sunum_sayfasi(toplu: bool = False, kisa: bool = False) -> None:
                 ytd_v = a7.apply(ytd7).dropna()
                 son_v = a7.apply(yoy).loc[p7].dropna()
                 pay7 = pd.Series(dtype=float)
-                if U is not None:
-                    sy7 = [c for c in U.deger.columns if U.deger[c].notna().any()][-1]
-                    bi7 = U.bilgi[U.bilgi["nace"] == sn_kod]
-                    sat7 = U.deger.loc[bi7.index, sy7].groupby(bi7["nace4"].astype(str).str[:uz7]).sum()
+                if U6 is not None:
+                    sy7 = [c for c in U6.deger.columns if U6.deger[c].notna().any()][-1]
+                    bi7 = U6.bilgi[U6.bilgi["nace"] == sn_kod]
+                    sat7 = U6.deger.loc[bi7.index, sy7].groupby(bi7["nace4"].astype(str).str[:uz7]).sum()
                     pay7 = sat7 / sat7.sum() * 100 if sat7.sum() > 0 else pay7
                 uf7, yd7, p_uf7 = pd.Series(dtype=float), pd.Series(dtype=float), None
                 if TS.get("yiufe34") is not None:
@@ -4167,7 +4212,7 @@ def sunum_sayfasi(toplu: bool = False, kisa: bool = False) -> None:
                         sat7.rename(lambda c: ad_map7.get(c, c)).rename("Satış değeri (₺)").to_frame().rename_axis("Alt sektör"),
                         "Pay = alt sektörün satış değeri / alt sektörlerin toplam satış değeri × 100.",
                         [("Satış içindeki pay (%)", "pay", "Satış değeri (₺)")],
-                        "TÜİK, sanayi ürün istatistikleri")
+                        "TÜİK, sanayi ürün istatistikleri (6 haneli CPA düzeyi)")
                 if len(uf7):
                     fu7 = TS["yiufe34"][list(uf7.index)]
                     fu7 = fu7[fu7.index.year >= 2019].rename(columns=ad_map7)
@@ -4180,7 +4225,7 @@ def sunum_sayfasi(toplu: bool = False, kisa: bool = False) -> None:
                         "Yıllık değişim: endeksin geçen yılın aynı ayına oranı − 1. Yatay çizgi: son 36 ayın yıllık "
                         "değişimlerinin ortalaması.", tur7, f"TÜİK, Yİ-ÜFE (NACE {dz7})")
                 src(f"TÜİK, sanayi üretim endeksi (NACE {dz7}, 2021=100) ve Yİ-ÜFE (NACE {dz7}); metindeki satış payları: "
-                    f"TÜİK sanayi ürün istatistikleri ({sy7 if U is not None else ''})")
+                    f"TÜİK sanayi ürün istatistikleri, 6 haneli CPA ({sy7 if U6 is not None else ''})")
             slayt_ayrac()
 
         # ---------------------------------------------------------- slayt 14: seçili sektörün dış ticareti
@@ -4855,8 +4900,8 @@ def sunum_sayfasi(toplu: bool = False, kisa: bool = False) -> None:
                 f"Kartlardaki değişim: {ytd_ad} ortalamasının geçen yılın aynı aylarının ortalamasına oranı − 1 (sağdaki yıllık "
                 "tablolarda 'Ocak–son ay ortalaması değişimi').",
                 ham_sutunlar(list(s21.columns), ("yillik", ytd_ay)), "TÜİK, sanayi üretim endeksi (TCMB EVDS)")
-            if U is not None and "ihracat" in TS and "ithalat" in TS and pz_yil in U.deger.columns:
-                sat21 = U.deger[pz_yil].groupby(U.bilgi["nace"].reindex(U.deger.index)).sum(min_count=1)
+            if "ihracat" in TS and "ithalat" in TS and pz_yil:
+                sat21 = pd.Series({k: sbs_uretim(k).get(pz_yil, np.nan) for k in k21})
 
                 def _yt21(k_, akis):
                     if k_ not in TS[akis]:
@@ -4864,24 +4909,24 @@ def sunum_sayfasi(toplu: bool = False, kisa: bool = False) -> None:
                     s_ = TS[akis][k_].dropna()
                     s_ = s_[s_.index.year == int(pz_yil)]
                     return s_.sum() if len(s_) == 12 else np.nan
-                p21 = pd.DataFrame({"Satış değeri (₺)": [U.deger[pz_yil].sum(min_count=1) if k == "C" else sat21.get(k, np.nan)
-                                                         for k in k21],
+                p21 = pd.DataFrame({"Üretim değeri (₺)": [sat21.get(k, np.nan) for k in k21],
                                     "İhracat (bin $)": [_yt21(k, "ihracat") for k in k21],
                                     "İthalat (bin $)": [_yt21(k, "ithalat") for k in k21]},
                                    index=pd.Index(list(s21.columns), name="Sektör"))
                 p21["Ortalama dolar kuru (₺/$)"] = USD_YIL.get(pz_yil, np.nan)
                 ham(f"Yurt içi pazar büyüklüğü, sektörler, {pz_yil}", p21,
-                    "Pazar ($) = en az 0 olmak üzere (satış değeri / ortalama kur − ihracat) + ithalat. Gizli (c) ürünler satış "
-                    "değerine dahil olmadığından pazar bir alt sınırdır; kurulum ve onarımda dış ticaret yoktur.",
-                    [("Satış (milyar $)", "formul",
-                      '=IF({Satış değeri (₺)}="","",{Satış değeri (₺)}/{Ortalama dolar kuru (₺/$)}/1E9)'),
+                    "Pazar ($) = en az 0 olmak üzere (üretim değeri / ortalama kur − ihracat) + ithalat. Üretim değeri TÜİK "
+                    "Yıllık Sanayi ve Hizmet İstatistikleri'nden; TÜİK'in gizli tuttuğu ya da henüz yayımlamadığı sektörlerde "
+                    "boştur. Kurulum ve onarımda dış ticaret yoktur.",
+                    [("Üretim (milyar $)", "formul",
+                      '=IF({Üretim değeri (₺)}="","",{Üretim değeri (₺)}/{Ortalama dolar kuru (₺/$)}/1E9)'),
                      ("Yurt içi pazar (milyar $)", "formul",
-                      '=IF({Satış (milyar $)}="","veri gizliliği nedeniyle yok",'
-                      'MAX({Satış (milyar $)}-{İhracat (bin $)}/1E6,0)+{İthalat (bin $)}/1E6)')],
-                    "TÜİK sanayi ürün istatistikleri; TÜİK dış ticaret (TCMB EVDS); TCMB dolar kuru")
+                      '=IF({Üretim (milyar $)}="","veri gizliliği nedeniyle yok",'
+                      'MAX({Üretim (milyar $)}-{İhracat (bin $)}/1E6,0)+{İthalat (bin $)}/1E6)')],
+                    "TÜİK Yıllık Sanayi ve Hizmet İstatistikleri; TÜİK dış ticaret (TCMB EVDS); TCMB dolar kuru")
             src(f"TÜİK, sanayi üretim endeksi (takvim etkisinden arındırılmış, 2021=100) · TCMB EVDS üzerinden · "
-                f"yurt içi pazar = PRODTR satış değeri ({pz_yil} ortalama kurla $) − ihracat + ithalat "
-                f"(TÜİK, ISIC Rev.4 dış ticaret) · kurulum ve onarımda dış ticaret olmadığından pazar = satış")
+                f"yurt içi pazar = üretim değeri (TÜİK Yıllık Sanayi ve Hizmet İstatistikleri, {pz_yil} ortalama kurla $) − "
+                f"ihracat + ithalat (TÜİK, ISIC Rev.4 dış ticaret) · kurulum ve onarımda dış ticaret olmadığından pazar = üretim")
         slayt_ayrac()
 
         # ---------------------------------------------------------- slayt 22: ücretli çalışan, ciro ve KKO, sektörlere göre

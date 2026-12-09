@@ -14,6 +14,7 @@ Dış kaynak:
   prodtr_uretim_miktar.csv üretim miktarı
   gtip_prodtr.csv         GTİP 12'li – PRODTR eşlemesi
   comtrade_hs6.csv        yıl, akış (M/X), hs6, değer ($)
+  urun6_*.csv             6 haneli (CPA) satış değeri, miktarı ve gizlilik bilgisi
 
 Kullanım:
     python scripts/urunler.py                 # Excel'leri işle + Comtrade (son 2 yıl)
@@ -150,6 +151,42 @@ def kalemler() -> None:
     print(f"  urun_deger.csv: {len(out)} kalem; imalat {son} toplamı {out[son].sum() / 1e12:.2f} trilyon TL")
 
 
+def cpa6() -> None:
+    """6 haneli (CPA) düzeyde satış değeri, satış miktarı ve gizlilik bilgisi (imalat, NACE 10–33).
+
+    TÜİK gizli tuttuğu ayrıntı (PRODTR/PRODCOM) değerlerini çoğu zaman 6 haneli toplamda yayımladığından
+    sektör ve alt sektör toplamları bu düzeyden alınır.
+    Çıktılar: urun6_bilgi.csv (kod, ad, birim, nace, nace4), urun6_deger.csv, urun6_miktar.csv, urun6_gizli.csv.
+    """
+    x = pd.ExcelFile(HAM / "prodtr_2005_2025.xlsx", engine="calamine")
+    kl = x.parse("Kod Listesi", dtype=str)
+    kl.columns = ["kod", "duzey", "ad", "ad_en", "birim", "birim_en"][:len(kl.columns)]
+    kl = kl[kl["duzey"].str.strip() == "CPA"].drop_duplicates("kod")
+    kl = kl[kl["kod"].str.fullmatch(r"\d\d\.\d\d\.\d\d", na=False) & kl["kod"].str[:2].astype(int).between(10, 33)]
+
+    def oku(sayfa: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+        d = x.parse(sayfa, dtype=str)
+        d = d.rename(columns={d.columns[0]: "kod"})
+        d.columns = [str(c).strip() for c in d.columns]
+        d = d[d["kod"].isin(kl["kod"])].drop_duplicates("kod").set_index("kod")
+        yillar = [c for c in d.columns if c.isdigit()]
+        ham_ = d[yillar].apply(lambda s_: s_.str.strip())
+        v = ham_.apply(lambda s_: pd.to_numeric(s_.str.replace(",", ".", regex=False), errors="coerce"))
+        return v, ham_.eq("c")
+
+    deger, gizli = oku("Satış Değeri")
+    miktar, _ = oku("Satış Miktarı")
+    b = kl.set_index("kod").loc[deger.index, ["ad", "birim"]]
+    b["nace"] = "C" + b.index.str[:2]
+    b["nace4"] = "C" + b.index.str[:2] + b.index.str[3:5]
+    b.to_csv(DATA / "urun6_bilgi.csv")
+    deger.to_csv(DATA / "urun6_deger.csv")
+    miktar.to_csv(DATA / "urun6_miktar.csv")
+    gizli.astype(int).to_csv(DATA / "urun6_gizli.csv")
+    son = deger.columns[-1]
+    print(f"  urun6_*.csv: {len(deger)} CPA kodu; imalat {son} toplamı {deger[son].sum() / 1e12:.2f} trilyon TL")
+
+
 def pazar_gruplari() -> None:
     """PRODTR–HS6 ilişkisinden bağlı bileşenler (pazar grupları) üretir."""
     e = pd.read_csv(DATA / "gtip_prodtr.csv", dtype=str)
@@ -173,6 +210,7 @@ def pazar_gruplari() -> None:
 def main(argv: list[str]) -> int:
     prodtr()
     kalemler()
+    cpa6()
     e = eslesme()
     pazar_gruplari()
     if "--comtrade-yok" not in argv:
