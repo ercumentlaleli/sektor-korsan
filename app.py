@@ -2333,6 +2333,24 @@ def slayt_baslik(no: int, metin: str) -> None:
     st.markdown(f'<div class="sbas"><span class="no">{no}</span><span>{metin}</span></div>', unsafe_allow_html=True)
 
 
+def ham(baslik: str, df, islem: str = "", turet: list | None = None, kaynak: str = "", ozet: list | None = None) -> None:
+    """Verinin özgün hali ve yapılan işlemler: slayta çizilmez, indirilen Excel'de slaytın sayfasına yazılır."""
+    if PS is not None and df is not None and len(df):
+        PS.ham(baslik, df, islem, turet, kaynak, ozet)
+
+
+def ham_sutunlar(sutunlar: list[str], *turler) -> list[tuple]:
+    """Her sütun için aynı türetme listesi: turler = ("degisim", 12) / ("yillik",) / ("toplam", 12) …"""
+    out = []
+    for c in sutunlar:
+        for t in turler:
+            ad_ = {"degisim": "yıllık değişim (%)" if (len(t) > 1 and t[1] == 12) else "değişim (%)",
+                   "yillik": "yıllık hesap", "toplam": f"{t[1] if len(t) > 1 else ''} aylık toplam",
+                   "ort": f"{t[1] if len(t) > 1 else ''} aylık ortalama", "pay": "pay (%)"}[t[0]]
+            out.append((f"{c}: {ad_}", t[0], c) + tuple(t[1:]))
+    return out
+
+
 def ytd_buyume(seviye: pd.Series, yil: int, ay_: int) -> float:
     """Yılbaşından ay_. aya kadar ortalama, geçen yılın aynı aylarının ortalamasına göre (%)."""
     s_ = seviye.dropna()
@@ -2428,6 +2446,18 @@ def uretim_slayti(no: int, kod: str, ad: str, bant: bool = False, siralama: bool
                       [("metin", "<b>Sanayi üretim endeksi</b>", 11),
                        ("sub", "● Yıllık ortalama, önceki yıla göre" + ek + lej), ("fig", f_1)]], [1, 1.15])
 
+        hd = {f"{ad} (2021=100)": seviye}
+        if kod != "C":
+            hd["İmalat sanayii (2021=100)"] = sue
+        hd = pd.DataFrame(hd)
+        hd = hd[hd.index.year >= b_y.index.min() - 1] if len(b_y) else hd
+        ham("Sanayi üretim endeksi, aylık seviye", hd,
+            "Yıllık değişim (sağdaki çubuklar): her yılın 12 aylık ortalama endeksi / bir önceki yılın 12 aylık ortalaması − 1.\n"
+            "Son yıl tamamlanmamışsa: o yılın Ocak–son ay ortalaması / geçen yılın aynı aylarının ortalaması − 1.\n"
+            "Son ayın yıllık değişimi: son ayın endeksi / geçen yılın aynı ayının endeksi − 1.",
+            ham_sutunlar(list(hd.columns), ("degisim", 12), ("yillik",)),
+            "TÜİK, sanayi üretim endeksi (takvim etkisinden arındırılmış, 2021=100), TCMB EVDS üzerinden")
+
         mev = {k: atlas_seri(k, kod) for k in ATLAS}
         mev = {k: v for k, v in mev.items() if v is not None}
         st.markdown(f'<div style="font-weight:700;font-size:1rem;color:{INK};margin:.6rem 0 .5rem 0;'
@@ -2493,6 +2523,48 @@ def uretim_slayti(no: int, kod: str, ad: str, bant: bool = False, siralama: bool
                 PS.kpi_izgara(izgara_ps, sutun=4)
             else:
                 PS.kartlar(kpi_ps, stil="kpi")
+            # kartların ham serileri (aylık): endeksler ve tutarlar; yıllık değişim ve 12 aylık toplam formülle
+            def _ts(ad_, k_):
+                d_ = TS.get(ad_)
+                return d_[k_] if d_ is not None and k_ in d_ else None
+            kh = {"uretim": ("Sanayi üretim endeksi (2021=100)", seviye),
+                  "ciro": ("Ciro endeksi (2021=100)", _ts("ciro", kod)),
+                  "kapasite": ("Kapasite kullanım oranı (%)", kko if kod == "C" else _ts("kko", kod)),
+                  "ihracat": ("İhracat (bin $)", _ts("ihracat", kod)),
+                  "ithalat": ("İthalat (bin $)", _ts("ithalat", kod)),
+                  "calisan": ("Ücretli çalışan (kişi)", _ts("ucretli_calisan", kod)),
+                  "ufe": ("Yİ-ÜFE (2003=100)", M["yiufe_imalat"] if kod == "C" else _ts("yiufe", kod))}
+            kh = {k_: v_ for k_, v_ in kh.items() if k_ in mev and v_[1] is not None}
+            kdf = pd.DataFrame({ad_: ser_ for ad_, ser_ in kh.values()})
+            son_y = int(kdf.dropna(how="all").index[-1].year)
+            kdf = kdf[kdf.index.year >= son_y - 3]
+            tr_ = []
+            for k_, (ad_, _) in kh.items():
+                if k_ in ("ihracat", "ithalat"):
+                    tr_ += [(f"{ad_}: 12 aylık toplam", "toplam", ad_, 12),
+                            (f"{ad_}: 12 aylık toplamın yıllık değişimi (%)", "degisim", f"{ad_}: 12 aylık toplam", 12)]
+                elif k_ != "kapasite":
+                    tr_.append((f"{ad_}: yıllık değişim (%)", "degisim", ad_, 12))
+            ham("Gösterge kartları, aylık ham seriler", kdf,
+                "Kartlardaki değerler: endeksler ve çalışan sayısında son ayın geçen yılın aynı ayına göre değişimi; dış "
+                "ticarette son 12 ayın toplamının bir önceki 12 ayın toplamına göre değişimi; kapasite kullanım oranında "
+                "son ayın düzeyi (%).", tr_,
+                "TÜİK (sanayi üretim, ciro, ücretli çalışan, dış ticaret, Yİ-ÜFE) · TCMB EVDS (kapasite kullanım oranı)")
+            if siralama:
+                sir = {}
+                for k_ in anahtarlar:
+                    sk = ATLAS[k_]["sektor"]
+                    if sk is None or sk.empty:
+                        continue
+                    p_ = son_gecerli(mev[k_])[0]
+                    sat = sk.loc[p_] if p_ in sk.index else sk.dropna(how="all").iloc[-1]
+                    sir[f"{ATLAS[k_]['kart']} · {ay(p_)}"] = sat
+                sdf = pd.DataFrame(sir)
+                sdf.index = [kisa_sektor(i_) for i_ in sdf.index]
+                sdf.index.name = "Sektör"
+                ham("Kartların altındaki sıralamalar: sektörlerin değerleri", sdf,
+                    "Her sektörün değeri, kartla aynı dönem ve aynı yöntemle hesaplanmıştır (yukarıdaki açıklama). "
+                    "En yüksek 3 ve en düşük 3, bu sütunlardaki sıralamadır.")
         src("TÜİK, sanayi üretim endeksi (takvim etkisinden arındırılmış, 2021=100), ciro, ücretli çalışan, "
             "dış ticaret, Yİ-ÜFE · TCMB EVDS, kapasite kullanım oranı · yıllık değişim: yıllık ortalama endekse göre"
             + (" · kartların altındaki sıralamalar: 2'li NACE sektörlerinin kartla aynı dönemdeki değerleri"
@@ -2614,6 +2686,44 @@ with tab_sunum:
         kol2.append([("eyebrow", "Sanayi üretim endeksi büyümesi (yıllık ortalamaya göre, %)"), ("fig", f2b)])
         if PS is not None:
             PS.satir(kol2)
+        if pay_yil:
+            d2 = U.deger.groupby(U.bilgi["nace"].reindex(U.deger.index)).sum(min_count=1)
+            yil2 = [y for y in d2.columns if pay_yil - 9 <= int(y) <= pay_yil]
+            d2 = d2[yil2].copy()
+            d2.columns = [str(int(y)) for y in yil2]
+            d2.index = [kisa_sektor(k) if k in ADLAR else k for k in d2.index]
+            d2.index.name = "Sektör"
+            ham("Üretim değeri (satış değeri, TL), sektörlere ve yıllara göre", d2,
+                "Pay (%): sektörün üretim değeri / o yılki toplam üretim değeri × 100.\n"
+                f"10 yıllık ortalama pay: {pay_yil - 9}–{pay_yil} yıllarının paylarının basit ortalaması.",
+                [(f"{y} payı (%)", "pay", y) for y in d2.columns]
+                + [(f"{pay_yil - 9}–{pay_yil} ortalama pay (%)", "satir_ort", [f"{y} payı (%)" for y in d2.columns]),
+                   (f"{pay_yil} payı − ortalama (puan)", "fark", f"{pay_yil} payı (%)",
+                    f"{pay_yil - 9}–{pay_yil} ortalama pay (%)")],
+                "TÜİK, sanayi ürün istatistikleri (PRODTR), ürünler NACE 2'li sektörlere toplanmıştır")
+        ya_tab = {}
+        for k in ["C"] + sek2:
+            sv = (sue if k == "C" else S[k]).dropna()
+            yo = yil_ort(sv)
+            ya_tab[kisa_sektor(k)] = {str(son_tam - 10): yo.get(son_tam - 10, np.nan),
+                                      str(son_tam - 1): yo.get(son_tam - 1, np.nan), str(son_tam): yo.get(son_tam, np.nan),
+                                      f"Ocak–{AYLAR_[ya2 - 1]} {yy2} ortalaması":
+                                          sv[(sv.index.year == yy2) & (sv.index.month <= ya2)].mean(),
+                                      f"Ocak–{AYLAR_[ya2 - 1]} {yy2 - 1} ortalaması":
+                                          sv[(sv.index.year == yy2 - 1) & (sv.index.month <= ya2)].mean()}
+        ya_tab = pd.DataFrame(ya_tab).T
+        ya_tab.index.name = "Sektör"
+        ham("Sanayi üretim endeksi, yıllık ortalamalar (2021=100)", ya_tab,
+            "Yıllık ortalama: yılın 12 aylık endeks değerlerinin ortalaması (aylık değerler aşağıdaki tabloda).\n"
+            f"{son_tam} büyümesi: {son_tam} ortalaması / {son_tam - 1} ortalaması − 1; {dn2} büyümesi: dönem ortalaması / "
+            f"geçen yılın aynı dönemi − 1; 10 yıllık ortalama: ({son_tam} / {son_tam - 10})^(1/10) − 1 (bileşik).",
+            [(f"{son_tam} büyümesi (%)", "degisim_s", str(son_tam), str(son_tam - 1)),
+             (f"{dn2} büyümesi (%)", "degisim_s", f"Ocak–{AYLAR_[ya2 - 1]} {yy2} ortalaması",
+              f"Ocak–{AYLAR_[ya2 - 1]} {yy2 - 1} ortalaması"),
+             (f"{son_tam - 10}–{son_tam} yıllık bileşik büyüme (%)", "bilesik", str(son_tam), str(son_tam - 10), 10)],
+            "TÜİK, sanayi üretim endeksi (takvim etkisinden arındırılmış, 2021=100), TCMB EVDS üzerinden")
+        ay2 = pd.DataFrame({kisa_sektor(k): (sue if k == "C" else S[k]) for k in ["C"] + sek2})
+        ham("Sanayi üretim endeksi, aylık değerler (2021=100)", ay2[ay2.index.year >= son_tam - 10])
         src(f"TÜİK, sanayi ürün istatistikleri (üretim değeri: PRODTR satış değeri, {pay_yil}; 10 yıllık ortalama "
             f"{pay_yil - 9}–{pay_yil}) · TÜİK, sanayi üretim endeksi (takvim etkisinden arındırılmış, 2021=100), TCMB EVDS "
             f"üzerinden · {son_tam} büyümesi yıllık ortalama endekse göre; {dn2} büyümesi dönem ortalamasının geçen yılın "
@@ -2696,6 +2806,21 @@ with tab_sunum:
                 kol3_.append([("eyebrow", f"Sektörlere göre kapasite kullanım oranı (%) · {ay(pk)}"), ("fig", f3b)])
             if PS is not None:
                 PS.satir(kol3_, [1.5, 1])
+            ham("İmalat sanayii kapasite kullanım oranı, aylık (%)", kko_i.iloc[-131:].rename("Kapasite kullanım oranı (%)"),
+                "12 aylık ortalama: son 12 ayın basit ortalaması. 10 yıllık ortalama: son 120 ayın ortalaması "
+                "(grafikteki yatay çizgi).",
+                [("12 aylık ortalama (%)", "ort", "Kapasite kullanım oranı (%)", 12),
+                 ("10 yıllık ortalama (%)", "son_ort", "Kapasite kullanım oranı (%)", 120)],
+                "TCMB EVDS, imalat sanayi kapasite kullanım oranı (TP.KKO2.IS.TOP)")
+            if not kks.empty:
+                kt = kks.iloc[-12:].T
+                kt.index = [kisa_sektor(k) for k in kt.index]
+                kt.index.name = "Sektör"
+                kt.columns = [ay(p) for p in kt.columns]
+                ham("Sektörlere göre kapasite kullanım oranı, son 12 ay (%)", kt,
+                    "Çubuk: son ayın oranı; nokta: son 12 ayın basit ortalaması.",
+                    [("Son 12 ay ortalaması (%)", "satir_ort", list(kt.columns))],
+                    "TCMB EVDS, sektörlere göre kapasite kullanım oranı")
             src("TCMB, imalat sanayi kapasite kullanım oranı ve sektörlere göre kapasite "
                 f"kullanım oranı, EVDS · 10 yıllık ortalama: son 120 ay ({ay(k10.index[0])}–{ay(p3)})")
         slayt_ayrac()
@@ -2851,6 +2976,35 @@ with tab_sunum:
                 PS.satir([[("eyebrow", "İhracatın ithalatı karşılama oranı (%) · yükselen piyasalarla karşılaştırma"),
                            ("fig", f4c)],
                           [("eyebrow", "Değerlendirme"), ("metin", yorum_html, 10)]])
+            dt4 = pd.DataFrame({"İhracat (bin $)": exC, "İthalat (bin $)": imC})
+            ham("İmalat sanayii ihracatı ve ithalatı, aylık (bin $)", dt4[dt4.index.year >= 2018],
+                "Yıllık tutar: 12 ayın toplamı (grafikte milyar $ = bin $ / 1.000.000); yıllık değişim: önceki yıla göre.\n"
+                f"{y4}: Ocak–{AYLAR_[m4 - 1]} toplamı, geçen yılın aynı dönemine göre.",
+                [("İhracat: yıllık hesap", "yillik", "İhracat (bin $)", m4, "toplam"),
+                 ("İthalat: yıllık hesap", "yillik", "İthalat (bin $)", m4, "toplam")],
+                "TÜİK, ISIC Rev.4'e göre dış ticaret, TCMB EVDS üzerinden")
+            kd4 = {}
+            def _yt(s_, yl, am):
+                a_ = s_[(s_.index.year == yl) & (s_.index.month <= am)]
+                return a_.sum() if len(a_) == am else np.nan
+            for i_, yl in enumerate(yl4):
+                am = m_ort if (ytd4 and yl == y4) else 12
+                r_ = {"Türkiye imalat ihracatı": _yt(exC, yl, am), "Türkiye imalat ithalatı": _yt(imC, yl, am)}
+                if not IMF.empty:
+                    for kod_, g_ in IMF.groupby("ulke"):
+                        g_ = g_.set_index("p")
+                        r_[f"{IMF_AD.get(kod_, kod_)} ihracatı"] = _yt(g_["ihracat"].dropna(), yl, am)
+                        r_[f"{IMF_AD.get(kod_, kod_)} ithalatı"] = _yt(g_["ithalat"].dropna(), yl, am)
+                kd4[kat4c[i_].replace("<br>", " ")] = r_
+            kd4 = pd.DataFrame(kd4).T
+            kd4.index.name = "Dönem"
+            ulk4 = [c[:-len(" ihracatı")] for c in kd4.columns if c.endswith(" ihracatı")]
+            ham("Karşılama oranı: yıllık ihracat ve ithalat tutarları", kd4,
+                "Karşılama oranı (%) = ihracat / ithalat × 100. Türkiye imalat: bin $ (TÜİK); diğerleri: $, toplam "
+                f"mal ticareti (IMF, ihracat FOB, ithalat CIF). Son yıl ülkeler arası karşılaştırma için Ocak–"
+                f"{AYLAR_[m_ort - 1]}.",
+                [(f"{u}: karşılama oranı (%)", "oran", f"{u} ihracatı", f"{u} ithalatı") for u in ulk4],
+                "TÜİK; IMF, International Trade in Goods (ITG)")
             src(f"TÜİK, ISIC Rev.4'e göre imalat sanayii dış ticareti (TCMB EVDS üzerinden) · karşılaştırma: IMF, "
                 f"International Trade in Goods (mal ihracatı FOB, ithalatı CIF; toplam mal ticareti) · {y4}: değişim ve "
                 f"tutarlar Ocak–{AYLAR_[m4 - 1]}, karşılama oranları ülkeler arası karşılaştırma için Ocak–"
@@ -2944,6 +3098,24 @@ with tab_sunum:
                 PS.satir([[("eyebrow", f"Bölgelere göre ihracat (milyar $) · 2019–{y5}"), ("fig", f5a)],
                           [("eyebrow", f"Son 12 ay, bölgelerin payı (%) · {ay(p5)}"), ("fig", f5b)]], [1.5, 1])
             secd_yaz(yorum5)
+            u5 = pd.concat([tam, yt]).pivot_table(index=["ulke", "bolge"], columns="yil", values="deger", aggfunc="sum")
+            u5.columns = [str(c) if not (ytd5 and c == y5) else f"{c} Oca–{AYLAR_KISA_[m5 - 1]}" for c in u5.columns]
+            u5 = u5.reset_index().set_index("ulke").rename(columns={"bolge": "Bölge"})
+            u5.index.name = "Ülke"
+            ham("Ülkelere göre ihracat (bin $) ve ülkenin bölgesi", u5.sort_values(u5.columns[-1], ascending=False),
+                "Bölge tutarı: aynı bölgedeki ülkelerin toplamı (Excel'de ETOPLA/SUMIF ile Bölge sütununa göre); "
+                "grafikte milyar $ = bin $ / 1.000.000.", kaynak="TİM, ülkelere göre konsolide ihracat")
+            b5 = (tablo5 * 1e6).T
+            b5.columns = [str(c) if not (ytd5 and c == y5) else f"{c} Oca–{AYLAR_KISA_[m5 - 1]}" for c in b5.columns]
+            b5.index.name = "Bölge"
+            ham("Bölgelere göre ihracat (bin $)", b5, "Yıllık toplam ve payı: bölge tutarı / tüm bölgelerin toplamı × 100.",
+                [(f"{c} payı (%)", "pay", c) for c in b5.columns])
+            t12 = TIM5.assign(bolge=[bolge_bul(u) for u in TIM5.index])[["bolge", "son12"]].rename(
+                columns={"bolge": "Bölge", "son12": f"Son 12 ay ({ay(p5)}, bin $)"})
+            t12.index.name = "Ülke"
+            ham("Son 12 ay, ülkelere göre ihracat (bin $)", t12.sort_values(t12.columns[-1], ascending=False),
+                "Pasta grafiği: bölgelerdeki ülkelerin son 12 ay toplamı / tüm ülkelerin toplamı × 100.",
+                [("Ülkenin payı (%)", "pay", f"Son 12 ay ({ay(p5)}, bin $)")])
             src("TİM, ülkelere göre konsolide ihracat (ihracatçı birliklerine kayıtlı ihracat; Aralık dosyalarından yıllık, "
                 f"son dosyadan yılbaşından bugüne ve son 12 ay) · bölgeler: AB-27, Natural Earth kıta/alt bölge sınıflaması "
                 f"(bolgeler.py) · {y5}: Ocak–{AYLAR_[m5 - 1]}")
@@ -3015,6 +3187,19 @@ with tab_sunum:
                           [("eyebrow", "İlk 20 ülke · son 12 ay"),
                            ("tablo", ["Ülke", "Tutar (milyar $)", "Yıllık değişim", "Pay"], satir6,
                             ["l", "r", "r", "r"], [2.2, 1.1, 1.1, .9], 8)]], [1.75, 1])
+            h6 = TIM[["son12", "onceki12", "serbest_bolge"]].copy()
+            h6.index = [ulke_adi(u) for u in h6.index]
+            h6.index.name = "Ülke"
+            h6["serbest_bolge"] = h6["serbest_bolge"].map({True: "evet", False: ""})
+            h6 = h6.rename(columns={"son12": f"Son 12 ay ({ay(t_p)}, bin $)", "onceki12": "Önceki 12 ay (bin $)",
+                                    "serbest_bolge": "Serbest bölge"}).sort_values(f"Son 12 ay ({ay(t_p)}, bin $)",
+                                                                                   ascending=False)
+            ham("Ülkelere göre ihracat, son 12 ay ve önceki 12 ay (bin $)", h6,
+                "Yıllık değişim: son 12 ay toplamı / önceki 12 ay toplamı − 1. Pay: ülkenin son 12 ay toplamı / tüm "
+                "ülkelerin (serbest bölgeler dahil) toplamı × 100. Tablodaki ilk 20 ülke serbest bölgeler hariç "
+                "sıralanmıştır; grafikte milyar $ = bin $ / 1.000.000.",
+                [("Yıllık değişim (%)", "degisim_s", f"Son 12 ay ({ay(t_p)}, bin $)", "Önceki 12 ay (bin $)"),
+                 ("Pay (%)", "pay", f"Son 12 ay ({ay(t_p)}, bin $)")], "TİM, ülkelere göre konsolide ihracat")
             src("TİM, ülkelere göre konsolide ihracat (ihracatçı birliklerine kayıtlı ihracat; TÜİK genel ihracat "
                 "toplamından düşüktür) · serbest bölgeler hariç · son 12 ay toplamı; yıllık değişim bir önceki 12 aya "
                 "göre; pay: son 12 ay toplam ihracat (serbest bölgeler dahil) içinde")
@@ -3112,6 +3297,27 @@ with tab_sunum:
             if PS is not None:
                 PS.grup_tablo(ust7, alt7, tablo7)
                 PS.not_(not7)
+                kol7 = ["yil_once", "yil_son"] + (["ytd"] if ytd7 else [])
+                ad7 = {"yil_once": f"{y7s - 1} (bin $)", "yil_son": f"{y7s} (bin $)", "ytd": f"{dn7} (bin $)"}
+                a7 = agg.loc[[(pz, s_) for pz, _ in PAZARLAR for s_, _ in SEKTOR7 if (pz, s_) in agg.index]] * 1e3
+                a7 = a7.rename(columns=ad7)
+                a7[f"Pazara toplam ihracat, {dn7} (bin $)"] = [pz_top[pz] * 1e3 for pz, _ in a7.index]
+                a7.index = [f"{pz} · {dict(SEKTOR7)[s_]}" for pz, s_ in a7.index]
+                a7.index.name = "Pazar · sektör"
+                pay_k = ad7["ytd" if ytd7 else "yil_son"]
+                ham("Pazarlara ve sektörlere göre ihracat (bin $)", a7,
+                    "Pazar tutarı: pazardaki ülkelerin toplamı (aşağıdaki ülke tablosu). Yıllık değişim: "
+                    f"{y7s} / {y7s - 1} − 1. Pay: sektörün {dn7} ihracatı / pazara toplam ihracat × 100. Yeşil: yıllık "
+                    "değişimi pazardaki 10 sektörün değişimlerinin basit ortalamasının üzerinde. Tabloda milyon $ = "
+                    "bin $ / 1.000.",
+                    [("Yıllık değişim (%)", "degisim_s", ad7["yil_son"], ad7["yil_once"]),
+                     ("Pay (%)", "oran", pay_k, f"Pazara toplam ihracat, {dn7} (bin $)")],
+                    "TİM, ülkelere göre sektörel ihracat")
+                u7 = uzun[["ulke", "pazar", "sektor"] + kol7].copy()
+                u7 = u7.rename(columns={"ulke": "Ülke", "pazar": "Pazar", "sektor": "Sektör", **ad7}).set_index("Ülke")
+                ham("Ülke, pazar ve sektöre göre ihracat (bin $)", u7.sort_values(["Pazar", "Sektör"]),
+                    "Bir ülke birden fazla pazara girebilir (ör. AB ülkeleri). Pazar toplamları bu satırların "
+                    "Pazar ve Sektör sütunlarına göre toplamıdır.")
             src(f"TİM, ülkelere göre sektörel ihracat (milyon $; {y7s - 1} ve {y7s}: yıllık, pay: {dn7}) · pazarlar: AB-27; "
                 "Avrupa (AB dışı): AB dışı Avrupa ülkeleri ve KKTC (Rusya, Ukrayna, Belarus, Moldova hariç); Orta Doğu: "
                 "Batı Asya (Kafkasya hariç) ve İran · yeşil: yıllık değişimi tablodaki sektörlerin ortalamasının üzerinde")
@@ -3203,6 +3409,21 @@ with tab_sunum:
                                   [9.8, None])])   # değişim grafiği 9,8 cm genişlikte
             if PS is not None:
                 PS.satir(kol3)
+            for ad_dt, df_ in (("İhracat", TS["ihracat"]), ("İthalat", TS["ithalat"])):
+                d8 = df_[["C"] + [c for c in df_.columns if c in ADLAR]].dropna(how="all").iloc[-24:].T
+                d8.index = ["İmalat sanayii" if k == "C" else ADLAR[k][1] for k in d8.index]
+                d8.index.name = "Sektör"
+                ayl = [ay(p) for p in d8.columns]
+                d8.columns = ayl
+                d8["İmalat sanayii, son 12 ay (bin $)"] = d8.loc["İmalat sanayii", ayl[-12:]].sum()
+                ham(f"{ad_dt}, sektörlere göre son 24 ay (bin $)", d8,
+                    "Son 12 ay: son 12 ayın toplamı; önceki 12 ay: ondan önceki 12 ayın toplamı. Değişim: son 12 ay / "
+                    "önceki 12 ay − 1. Pay: sektörün son 12 ayı / imalat sanayiinin son 12 ayı × 100 (grafikte milyar $ "
+                    "= bin $ / 1.000.000).",
+                    [("Son 12 ay (bin $)", "satir_top", ayl[-12:]), ("Önceki 12 ay (bin $)", "satir_top", ayl[:12]),
+                     ("Değişim (%)", "degisim_s", "Son 12 ay (bin $)", "Önceki 12 ay (bin $)"),
+                     ("İmalat içindeki pay (%)", "oran", "Son 12 ay (bin $)", "İmalat sanayii, son 12 ay (bin $)")],
+                    "TÜİK, ISIC Rev.4'e göre dış ticaret, TCMB EVDS üzerinden")
             src("TÜİK, genel ticaret sistemine göre dış ticaret, ISIC Rev.4 · TCMB EVDS üzerinden · "
                 "son 12 ay toplamı, bir önceki 12 aya göre")
         slayt_ayrac()
@@ -3284,6 +3505,17 @@ with tab_sunum:
                 PS.satir([[("eyebrow", f"Bölgelere göre ithalat (milyar $) · 2019–{y9}"), ("fig", f9a)],
                           [("eyebrow", f"Son 12 ay, bölgelerin payı (%) · {ay(p9)}"), ("fig", f9b)]], [1.5, 1])
             secd_yaz(yorum9)
+            u9 = pd.concat([tam9, yt9]).pivot_table(index=["ulke", "bolge"], columns="yil", values="deger", aggfunc="sum")
+            u9.columns = [str(c) if not (ytd9 and c == y9) else f"{c} Oca–{AYLAR_KISA_[m9 - 1]}" for c in u9.columns]
+            s9 = ITU[ITU["p"] > p9 - 12].groupby("ulke")["deger"].sum()
+            u9 = u9.reset_index().set_index("ulke").rename(columns={"bolge": "Bölge"})
+            u9[f"Son 12 ay ({ay(p9)})"] = s9.reindex(u9.index)
+            u9.index.name = "Ülke (ISO3)"
+            ham("Türkiye'nin ülkelere göre mal ithalatı ($) ve ülkenin bölgesi", u9.sort_values(u9.columns[-1], ascending=False),
+                "Bölge tutarı: aynı bölgedeki ülkelerin toplamı (grafikte milyar $ = $ / 1.000.000.000). Belirtilmemiş: "
+                "IMF dünya toplamı − ülke toplamı. Pasta: bölgenin son 12 ay toplamı / tüm ithalat × 100.",
+                [("Son 12 ay payı (%)", "pay", f"Son 12 ay ({ay(p9)})")],
+                "IMF, International Trade in Goods by partner country (IMTS)")
             src("IMF, International Trade in Goods by partner country (IMTS): Türkiye'nin ortak ülkelere göre mal ithalatı "
                 "(CIF, $; toplam mal ticareti) · belirtilmemiş: IMF dünya toplamı ile ülke toplamı arasındaki fark (ortak ülkesi "
                 f"açıklanmayan ithalat) · bölgeler: AB-27, Natural Earth kıta/alt bölge sınıflaması (bolgeler.py) · "
@@ -3345,11 +3577,18 @@ with tab_sunum:
             if PS is not None:
                 PS.grup_tablo(ust10, None, sat10)
                 PS.not_(not10)
+            w10 = W10.loc[[g_ for g_, _, _ in GRUP_AD if g_ in W10.index], [y for y in yillar10 if y in W10.columns]]
+            w10.index = [dict((g_, a_) for g_, a_, _ in GRUP_AD)[g_] + f" ({g_})" for g_ in w10.index]
+            w10.columns = [str(c) for c in w10.columns]
+            w10.index.name = "Ülke / grup (IMF kodu)"
+            ham("Reel GSYH büyümesi (%), IMF verisi", w10,
+                f"Veri IMF'den olduğu gibi alınmıştır; işlem yapılmamıştır. {tah_bas} ve sonrası IMF tahminidir.",
+                kaynak="IMF, World Economic Outlook (DataMapper API, NGDP_RPCH)")
             src("IMF, World Economic Outlook veri tabanı (DataMapper, reel GSYH büyümesi, NGDP_RPCH; son yayım)")
         slayt_ayrac()
 
     def sektor_bolumu(sn_kod: str, sn_ad: str) -> None:
-        """Seçili sektörün slaytları (11–20). Tüm sektörler sunumunda her sektör için yeniden çağrılır."""
+        """Seçili sektörün slaytları (11–20)."""
         # ---------------------------------------------------------- slayt 11: sanayi ürün istatistikleri ve yurt içi pazar
         if U is not None and (U.bilgi["nace"] == sn_kod).any():
             with st.container(key="slayt_11"):
@@ -3467,6 +3706,63 @@ with tab_sunum:
                             f'önceki yıl satış değeri. Gizli olmayan ve iki yılda da miktarı ve satış değeri bulunan ürünler '
                             f'dahil edilmiştir (Laspeyres hacim endeksi, önceki yıl fiyatlarıyla). Birim fiyat değişimi = '
                             f'(1 + satış değeri değişimi) / (1 + hacim değişimi) − 1.</div>', unsafe_allow_html=True)
+                y0_ = str(int(y10) - 1)
+                B11 = U.bilgi[U.bilgi["nace"] == sn_kod]
+                u11 = pd.DataFrame({"Ürün": B11["ad"], "Gizli": B11["gizli"].map({True: "evet", False: ""}),
+                                    f"Satış değeri {y0_} (₺)": U.deger.reindex(B11.index).get(y0_),
+                                    f"Satış değeri {y10} (₺)": U.deger.reindex(B11.index).get(y10),
+                                    f"Miktar {y0_}": U.miktar.reindex(B11.index).get(y0_),
+                                    f"Miktar {y10}": U.miktar.reindex(B11.index).get(y10)})
+                u11.index.name = "PRODTR kodu"
+                V0_, V1_, Q0_, Q1_ = (f"Satış değeri {y0_} (₺)", f"Satış değeri {y10} (₺)", f"Miktar {y0_}", f"Miktar {y10}")
+                ham(f"Ürünlere göre satış değeri ve miktarı, {y0_}–{y10}", u11.sort_values(V1_, ascending=False),
+                    "Hacim hesabına dahil: gizli olmayan ve iki yılda da miktarı ve satış değeri sıfırdan büyük ürünler.\n"
+                    "Hacim değişimi = Σ(önceki yıl değeri × cari miktar / önceki yıl miktarı) / Σ(önceki yıl değeri) − 1 "
+                    "(dahil ürünler; Laspeyres). Birim fiyat değişimi = (1 + satış değeri değişimi) / (1 + hacim değişimi) − 1.",
+                    [("Hacim hesabına dahil (1/0)", "formul",
+                      f'=IF(AND({{Gizli}}<>"evet",{{{Q1_}}}>0,{{{Q0_}}}>0,{{{V0_}}}>0,{{{V1_}}}>0),1,0)'),
+                     ("Önceki yıl fiyatlarıyla cari değer (₺)", "formul",
+                      f'=IF({{Hacim hesabına dahil (1/0)}}=1,{{{V0_}}}*{{{Q1_}}}/{{{Q0_}}},"")')],
+                    "TÜİK, sanayi ürün istatistikleri (PRODTR)",
+                    [(f"Toplam satış değeri {y10} (₺)", f"=SUM({{{V1_}}})"),
+                     ("Satış değeri değişimi (%)", f"=(SUM({{{V1_}}})/SUM({{{V0_}}})-1)*100"),
+                     ("Hacim değişimi (%)", f"=(SUM({{Önceki yıl fiyatlarıyla cari değer (₺)}})/SUMIFS({{{V0_}}},"
+                                            f"{{Hacim hesabına dahil (1/0)}},1)-1)*100"),
+                     ("Hacim hesabının kapsamı (%)", f"=SUMIFS({{{V1_}}},{{Hacim hesabına dahil (1/0)}},1)/SUM({{{V1_}}})*100"),
+                     ("Birim fiyat değişimi (%)", f"=((SUM({{{V1_}}})/SUM({{{V0_}}}))/(SUM({{Önceki yıl fiyatlarıyla cari "
+                                                  f"değer (₺)}})/SUMIFS({{{V0_}}},{{Hacim hesabına dahil (1/0)}},1))-1)*100"),
+                     ("İlk 10 ürünün payı (%)", f'=SUMIF({{{V1_}}},">="&LARGE({{{V1_}}},MIN(10,COUNT({{{V1_}}}))))/SUM({{{V1_}}})*100'),
+                     ("Satış verisi olan ürün sayısı", f'=COUNTIF({{{V1_}}},">0")')])
+                if not SP10.empty:
+                    sat11 = U.deger.reindex(B11.index).sum(min_count=1)
+                    yl11 = list(SP10.index)
+                    def _yt11(s_):
+                        s_ = s_.dropna()
+                        g_ = s_.groupby(s_.index.year)
+                        return g_.sum()[g_.size() == 12].rename(lambda y_: str(y_))
+                    p11 = pd.DataFrame({"Satış değeri (₺)": sat11.reindex(yl11),
+                                        "Ortalama dolar kuru (₺/$)": USD_YIL.reindex(yl11),
+                                        "İhracat (bin $)": _yt11(TS["ihracat"][sn_kod]).reindex(yl11),
+                                        "İthalat (bin $)": _yt11(TS["ithalat"][sn_kod]).reindex(yl11),
+                                        "Yİ-ÜFE, yıllık ortalama": ufe_yillik(sn_kod).reindex(yl11)})
+                    p11.index.name = "Yıl"
+                    ham("Yurt içi pazar büyüklüğü: girdiler", p11,
+                        "Satış ($) = satış değeri (₺) / ortalama kur; yerli üretimden iç piyasaya = satış ($) − ihracat "
+                        "(en az 0); pazar = yerli üretimden iç piyasaya + ithalat. Reel değişim: ₺ pazarın değişimi, Yİ-ÜFE "
+                        "değişimiyle arındırılmış. Yıllık ortalama büyüme ($): (son yıl / ilk yıl)^(1/yıl sayısı) − 1.",
+                        [("Satış (milyar $)", "formul", "={Satış değeri (₺)}/{Ortalama dolar kuru (₺/$)}/1E9"),
+                         ("Yerli üretimden iç piyasaya (milyar $)", "formul", "=MAX({Satış (milyar $)}-{İhracat (bin $)}/1E6,0)"),
+                         ("Pazar (milyar $)", "formul", "={Yerli üretimden iç piyasaya (milyar $)}+{İthalat (bin $)}/1E6"),
+                         ("Pazar (milyar ₺)", "formul", "={Pazar (milyar $)}*{Ortalama dolar kuru (₺/$)}"),
+                         ("İthalatın pazardaki payı (%)", "formul", "={İthalat (bin $)}/1E6/{Pazar (milyar $)}*100"),
+                         ("İhracatın üretimdeki payı (%)", "formul", "={İhracat (bin $)}/1E6/{Satış (milyar $)}*100"),
+                         ("Pazarın reel değişimi (%)", "formul",
+                          "=(({Pazar (milyar ₺)}/{Pazar (milyar ₺)@-1})/({Yİ-ÜFE, yıllık ortalama}/{Yİ-ÜFE, yıllık "
+                          "ortalama@-1})-1)*100")],
+                        "TÜİK sanayi ürün istatistikleri; TÜİK dış ticaret (TCMB EVDS); TCMB dolar kuru; TÜİK Yİ-ÜFE",
+                        [("Yıllık ortalama büyüme, pazar ($, %)",
+                          "=((INDEX({Pazar (milyar $)},ROWS({Pazar (milyar $)}))/INDEX({Pazar (milyar $)},1))"
+                          "^(1/(ROWS({Pazar (milyar $)})-1))-1)*100")])
                 src("TÜİK sanayi ürün istatistikleri (satış değeri, miktar; yurt içi satış), TÜİK ISIC Rev.4 dış ticaret (TCMB EVDS), "
                     "TCMB kur, Yİ-ÜFE · gizli (c) ürünler nedeniyle pazar alt sınır (≥), ithalat payı üst sınırdır (≤)")
             slayt_ayrac()
@@ -3572,6 +3868,24 @@ with tab_sunum:
                     kol12.append([("eyebrow", "İhracat ve ithalat, yıllık değişim (%)"), ("fig", f12b)])
                 PS.satir(kol12)
             secd_yaz(c12)
+            ham(f"{sn_ad}: sanayi üretim endeksi, aylık (2021=100)",
+                sv12[sv12.index.year >= 2020].rename("Sanayi üretim endeksi").to_frame(),
+                "Yıllık değişim: yıllık ortalama endeksin bir önceki yılın ortalamasına oranı − 1. Dönem değişimi: yılın "
+                "Ocak–son ay ortalamasının geçen yılın aynı aylarının ortalamasına oranı − 1. Son ay: geçen yılın aynı ayına "
+                "göre değişim.",
+                [("Geçen yılın aynı ayına göre değişim (%)", "degisim", "Sanayi üretim endeksi", 12),
+                 ("Yıllık hesap", "yillik", "Sanayi üretim endeksi", m12)],
+                "TÜİK, sanayi üretim endeksi (takvim etkisinden arındırılmış)")
+            if f12b is not None:
+                dt12 = pd.DataFrame({"İhracat (bin $)": ex12, "İthalat (bin $)": im12})
+                ham(f"{sn_ad}: ihracat ve ithalat, aylık (bin $)", dt12[dt12.index.year >= 2020],
+                    "Yıllık değişim: 12 aylık toplamların oranı − 1 (yalnızca 12 ayı tam yıllar). Dönem değişimi: Ocak–son "
+                    "ay toplamının geçen yılın aynı dönemine oranı − 1. Son ay: geçen yılın aynı ayına göre değişim.",
+                    [("İhracat: geçen yılın aynı ayına göre (%)", "degisim", "İhracat (bin $)", 12),
+                     ("İthalat: geçen yılın aynı ayına göre (%)", "degisim", "İthalat (bin $)", 12),
+                     ("İhracat: yıllık hesap", "yillik", "İhracat (bin $)", q12.month, "toplam"),
+                     ("İthalat: yıllık hesap", "yillik", "İthalat (bin $)", q12.month, "toplam")],
+                    "TÜİK, ISIC Rev.4'e göre dış ticaret (TCMB EVDS)")
             src("TÜİK, sanayi üretim endeksi (takvim etkisinden arındırılmış, 2021=100; yıllık: yıllık ortalama endeks; "
                 f"{y12}: Ocak–{AYLAR_[m12 - 1]} ortalaması ve {AYLAR_[m12 - 1]} ayı, geçen yılın aynı dönemine göre) · TÜİK, "
                 "ISIC Rev.4'e göre dış ticaret (TCMB EVDS üzerinden; yıllık toplam, yılbaşından bugüne ve son ay, geçen yılın "
@@ -3729,6 +4043,30 @@ with tab_sunum:
                 if PS is not None:
                     PS.satir([kol7])
                     PS.not_(not7h)
+                ad_map7 = {c: f"{c} {kad(c)}" for c in alt7}
+                a7h = a7[a7.index.year >= 2020].rename(columns=ad_map7)
+                ham(f"{sn_ad}: alt sektörlerin sanayi üretim endeksi, aylık (2021=100)", a7h,
+                    "Yıllık değişim: yıllık ortalama endeksin bir önceki yıla oranı − 1. "
+                    f"{y7} değeri: Ocak–{AYLAR_[m7 - 1]} ortalamasının geçen yılın aynı aylarının ortalamasına oranı − 1.",
+                    ham_sutunlar(list(a7h.columns), ("yillik", m7)),
+                    "TÜİK, sanayi üretim endeksi (NACE 4'lü)")
+                if len(pay7):
+                    ham(f"{sn_ad}: alt sektörlerin satış değeri, {sy7} (₺)",
+                        sat7.rename(lambda c: ad_map7.get(c, c)).rename("Satış değeri (₺)").to_frame().rename_axis("Alt sektör"),
+                        "Pay = alt sektörün satış değeri / alt sektörlerin toplam satış değeri × 100.",
+                        [("Satış içindeki pay (%)", "pay", "Satış değeri (₺)")],
+                        "TÜİK, sanayi ürün istatistikleri")
+                if len(uf7):
+                    fu7 = TS["yiufe34"][list(uf7.index)]
+                    fu7 = fu7[fu7.index.year >= 2019].rename(columns=ad_map7)
+                    tur7 = []
+                    for c in fu7.columns:
+                        tur7 += [(f"{c}: yıllık değişim (%)", "degisim", c, 12),
+                                 (f"{c}: son 36 ayın yıllık değişim ortalaması (%)", "son_ort",
+                                  f"{c}: yıllık değişim (%)", 36)]
+                    ham(f"{sn_ad}: alt sektörlerin yurt içi üretici fiyat endeksi, aylık", fu7,
+                        "Yıllık değişim: endeksin geçen yılın aynı ayına oranı − 1. Yatay çizgi: son 36 ayın yıllık "
+                        "değişimlerinin ortalaması.", tur7, "TÜİK, Yİ-ÜFE (NACE 4'lü)")
                 src("TÜİK, sanayi üretim endeksi (NACE 4'lü, 2021=100) ve Yİ-ÜFE (NACE 4'lü); metindeki satış payları: "
                     f"TÜİK sanayi ürün istatistikleri ({sy7 if U is not None else ''})")
             slayt_ayrac()
@@ -3809,6 +4147,21 @@ with tab_sunum:
                 st.plotly_chart(f8, width="stretch", config=CFG, key=f"sunum_s8_{sn_kod}")
                 if PS is not None:
                     PS.satir([[("sub", lej8), ("fig", f8)]])
+                dt8 = pd.DataFrame({"İhracat (bin $)": ex8, "İthalat (bin $)": im8})
+                ham(f"{sn_ad}: ihracat ve ithalat, aylık (bin $)", dt8[dt8.index.year >= 2020],
+                    "Son 12 ay: son 12 ayın toplamı; değişim: önceki 12 aylık toplama göre. Denge = ihracat − ithalat; "
+                    "karşılama oranı = ihracat / ithalat × 100. Yıllık toplamlar ve son yılın Ocak–son ay dönemi sağdaki "
+                    "yıllık tabloda hesaplanmıştır.",
+                    [("İhracat, son 12 ay (bin $)", "toplam", "İhracat (bin $)", 12),
+                     ("İthalat, son 12 ay (bin $)", "toplam", "İthalat (bin $)", 12),
+                     ("İhracat, son 12 ay: önceki 12 aya göre (%)", "degisim", "İhracat, son 12 ay (bin $)", 12),
+                     ("İthalat, son 12 ay: önceki 12 aya göre (%)", "degisim", "İthalat, son 12 ay (bin $)", 12),
+                     ("Dış ticaret dengesi, son 12 ay (bin $)", "fark", "İhracat, son 12 ay (bin $)",
+                      "İthalat, son 12 ay (bin $)"),
+                     ("Karşılama oranı, son 12 ay (%)", "oran", "İhracat, son 12 ay (bin $)", "İthalat, son 12 ay (bin $)"),
+                     ("İhracat: yıllık hesap", "yillik", "İhracat (bin $)", m8, "toplam"),
+                     ("İthalat: yıllık hesap", "yillik", "İthalat (bin $)", m8, "toplam")],
+                    "TÜİK, ISIC Rev.4'e göre dış ticaret (TCMB EVDS)")
                 src(f"TÜİK, ISIC Rev.4'e göre dış ticaret istatistikleri (TCMB EVDS üzerinden) · en güncel veri {ay(p8)} "
                     "dönemine aittir")
             slayt_ayrac()
@@ -3932,6 +4285,53 @@ with tab_sunum:
                               [("metin", "<b>Tahsili gecikmiş alacak oranı, %</b>", 11),
                                ("sub", "yıl sonu" + (ytd_ad9 + " sonu" if ytd_ad9 else "")), ("fig", f9b)]])
                     PS.not_(not9)
+                kr15 = KR[(KR["sektor"] == sn_kod) & (KR["yil"] >= 2019)]
+                for seri_, ad_ in (("eski", "eski seri"), ("yeni", "yeni seri")):
+                    k_ = kr15[kr15["seri"] == seri_].set_index("yil")[["nakdi", "sorunlu"]].sort_index()
+                    if k_.empty:
+                        continue
+                    k_.columns = ["Nakdi kredi (bin ₺)", "Tahsili gecikmiş alacak (bin ₺)"]
+                    k_.index = k_.index.astype(str)
+                    k_.index.name = "Yıl (yıl sonu)"
+                    ham(f"{sn_ad}: yıl sonu kredi ve tahsili gecikmiş alacaklar, TCMB sektör bilançoları ({ad_})", k_,
+                        "Büyüme = yıl sonu nakdi kredinin önceki yıl sonuna oranı − 1 (aynı seri içinde; 2023 seri "
+                        "değişikliği nedeniyle 2023 büyümesi hesaplanmaz). Tahsili gecikmiş alacak oranı = sorunlu / "
+                        "(nakdi + sorunlu) × 100. Grafikte 2023 ve sonrası için yeni seri kullanılmıştır.",
+                        [("Yıllık büyüme (%)", "degisim", "Nakdi kredi (bin ₺)", 1),
+                         ("Tahsili gecikmiş alacak oranı (%)", "formul",
+                          "={Tahsili gecikmiş alacak (bin ₺)}/({Nakdi kredi (bin ₺)}+{Tahsili gecikmiş alacak (bin ₺)})*100")],
+                        "TCMB, sektör bilançoları")
+                tf15 = tf9[(tf9.index.month == 12) & (tf9.index.year >= kr9 - 1) & (tf9.index.year <= kr9)]
+                ham(f"Aralık ayı TÜFE ve {kr9} reel kredi büyümesi", tf15.rename("TÜFE (Aralık)").to_frame(),
+                    f"Aralık TÜFE artışı = {kr9} Aralık / {kr9 - 1} Aralık − 1. Reel büyüme = (1 + nominal büyüme) / "
+                    "(1 + TÜFE artışı) − 1.",
+                    [("Aralık TÜFE, yıllık değişim (%)", "degisim", "TÜFE (Aralık)", 1),
+                     ("Nominal kredi büyümesi (%, TCMB tablosundan)", "formul", f"={b9:.6f}"),
+                     ("Reel kredi büyümesi (%)", "formul",
+                      "=((1+{Nominal kredi büyümesi (%, TCMB tablosundan)}/100)/(1+{Aralık TÜFE, yıllık değişim (%)}/100)-1)*100")],
+                    "TÜİK, TÜFE")
+                if not BD.empty and grp9:
+                    bd15 = BD[BD["donem"] >= f"{p9.year - 1}-12"]
+                    gr15 = bd15[bd15["grup"] == grp9].set_index("donem")[["nakdi", "takipteki"]]
+                    im15 = bd15[bd15["grup"] == "İmalat sanayii"].set_index("donem")[["nakdi", "takipteki"]]
+                    b15 = pd.DataFrame({f"{grp9}: nakdi kredi": gr15["nakdi"], f"{grp9}: takipteki": gr15["takipteki"],
+                                        "İmalat sanayii: nakdi kredi": im15["nakdi"],
+                                        "İmalat sanayii: takipteki": im15["takipteki"]}).sort_index()
+                    b15.index.name = "Dönem"
+                    G1, G2 = f"{grp9}: nakdi kredi", f"{grp9}: takipteki"
+                    ham(f"BDDK aylık sektörel kredi dağılımı: {grp9} ve imalat sanayii", b15,
+                        f"Yılbaşından bu yana değişim = son ay nakdi kredi / önceki yıl Aralık − 1. Pay = grubun kredisi / "
+                        f"imalat sanayii kredisi × 100. {p9.year} tahsili gecikmiş alacak oranı = {kr9} TCMB oranı × (son ay "
+                        f"takipteki oranı / Aralık takipteki oranı). Sıra, son ayın tüm BDDK grupları içinde hesaplanmıştır.",
+                        [("Takipteki oranı (%)", "formul", f"={{{G2}}}/({{{G1}}}+{{{G2}}})*100"),
+                         ("Nakdi kredide imalat içindeki pay (%)", "oran", G1, "İmalat sanayii: nakdi kredi"),
+                         ("Takipteki kredide imalat içindeki pay (%)", "oran", G2, "İmalat sanayii: takipteki")],
+                        "BDDK, aylık bülten (sektörel kredi dağılımı)",
+                        [("Yılbaşından bu yana nakdi kredi değişimi (%)",
+                          f"=(INDEX({{{G1}}},ROWS({{{G1}}}))/INDEX({{{G1}}},1)-1)*100"),
+                         ("Son ay takipteki oranı / Aralık takipteki oranı",
+                          f"=(INDEX({{{G2}}},ROWS({{{G2}}}))/(INDEX({{{G1}}},ROWS({{{G1}}}))+INDEX({{{G2}}},ROWS({{{G2}}}))))"
+                          f"/(INDEX({{{G2}}},1)/(INDEX({{{G1}}},1)+INDEX({{{G2}}},1)))")])
                 src("TCMB, sektör bilançoları (yıl sonu nakdi kredi; tahsili gecikmiş: tasfiye olunacak krediler) · "
                     "BDDK, aylık bülten, sektörel kredi dağılımı (bankacılık sektörü, bddkdata kütüphanesi ile)")
             slayt_ayrac()
@@ -4036,6 +4436,37 @@ with tab_sunum:
                                     ["r", "r", "l", "l", "r"], [.35, .8, 3.0, 1.1, .6])],
                                   [("sub", "İlk n firmanın satışlardaki toplam payı (x: firma sayısı)"), ("fig", fc11)]],
                                  [1.15, 1])
+                    f16 = cur11.merge(prev11[["firma_id", "uretimden_satislar"]].rename(
+                        columns={"uretimden_satislar": "once"}), on="firma_id", how="left")
+                    f16 = f16.sort_values("uretimden_satislar", ascending=False)
+                    S16, O16, N16, FV16, IH16 = (f"Üretimden satışlar {y11} (₺)", f"Üretimden satışlar {y11 - 1} (₺)",
+                                                 f"Net satışlar {y11} (₺)", f"FAVÖK {y11} (₺)", f"İhracat {y11} (bin $)")
+                    t16 = pd.DataFrame({"Firma": f16["unvan"].values, "İl": f16["il"].values,
+                                        "İSO 1000 sırası": f16["sira1000"].values, S16: f16["uretimden_satislar"].values,
+                                        O16: f16["once"].values, N16: f16["net_satislar"].values, FV16: f16["favok"].values,
+                                        IH16: f16["ihracat_bin_usd"].values, "Çalışan": f16["calisan"].values},
+                                       index=pd.RangeIndex(1, len(f16) + 1, name="No"))
+                    ham(f"{sn_ad}: İSO 1000 listesindeki firmalar, {y11}", t16,
+                        f"Büyüme: iki yılda da listede olan firmaların {y11} satış toplamı / {y11 - 1} satış toplamı − 1. "
+                        f"Reel değişim = (1 + büyüme) / (1 + Yİ-ÜFE yıllık ortalama artışı, %{num(fiy11)}) − 1. HHI = "
+                        f"payların karelerinin toplamı. FAVÖK marjı ve ihracat oranı yalnızca verisi olan firmalarla; "
+                        f"ihracat {y11} ortalama dolar kuru ({num(usd11, 4)} ₺) ile ₺'ye çevrilmiştir.",
+                        [("Satış payı (%)", "pay", S16),
+                         ("Payın karesi", "formul", "={Satış payı (%)}^2")],
+                        "İSO, İSO 500 ve İkinci 500",
+                        [("Toplam üretimden satışlar (₺)", f"=SUM({{{S16}}})"),
+                         ("Firma sayısı", f"=COUNTA({{Firma}})"),
+                         ("Ortak firmaların satış büyümesi (%)",
+                          f'=(SUMPRODUCT(({{{O16}}}<>"")*{{{S16}}})/SUM({{{O16}}})-1)*100'),
+                         ("Reel değişim (%)", f'=((SUMPRODUCT(({{{O16}}}<>"")*{{{S16}}})/SUM({{{O16}}}))/(1+{fiy11:.6f}/100)-1)*100'),
+                         ("İlk 5 firmanın payı (%)", f'=SUMIF({{{S16}}},">="&LARGE({{{S16}}},MIN(5,COUNT({{{S16}}}))))/SUM({{{S16}}})*100'),
+                         ("İlk 10 firmanın payı (%)", f'=SUMIF({{{S16}}},">="&LARGE({{{S16}}},MIN(10,COUNT({{{S16}}}))))/SUM({{{S16}}})*100'),
+                         ("HHI", "=SUM({Payın karesi})"),
+                         ("FAVÖK marjı (%)", f'=SUMPRODUCT(({{{FV16}}}<>"")*({{{N16}}}>0),{{{FV16}}})/'
+                                             f'SUMPRODUCT(({{{FV16}}}<>"")*({{{N16}}}>0),{{{N16}}})*100'),
+                         ("İhracat / net satış (%)", f'=SUMPRODUCT(({{{IH16}}}<>"")*({{{N16}}}<>""),{{{IH16}}})*1000*{usd11:.6f}/'
+                                                     f'SUMPRODUCT(({{{IH16}}}<>"")*({{{N16}}}<>""),{{{N16}}})*100'),
+                         ("Çalışan toplamı", "=SUM({Çalışan})")])
                     src(f"İSO, Türkiye'nin 500 Büyük Sanayi Kuruluşu ve İkinci 500 Büyük Sanayi Kuruluşu {y11} (İSO 1000: iki "
                         f"listenin birleşimi; sıra: üretimden satışlara göre, İkinci 500 firmaları 501–1000) · TÜİK Yİ-ÜFE · "
                         f"TCMB kur")
@@ -4118,6 +4549,24 @@ with tab_sunum:
                                ("İlk 10 ilin payı", pct(ipay12.head(10).sum()), "üretimden satışlar"),
                                ("Firması olan il", num(len(il12), 0), "81 ilin içinde"),
                                ("Firma başına üretim", tl_buyuk(top11 / len(cur11)), f"sektör ortalaması · {len(cur11)} firma")])
+                        fv17 = fv_12.groupby("il")[["favok", "net_satislar"]].sum()
+                        t17 = pd.DataFrame({"Üretimden satışlar (₺)": il12["satis"], "Firma sayısı": il12["firma"],
+                                            "FAVÖK, verisi olan firmalar (₺)": fv17["favok"].reindex(il12.index),
+                                            "Net satışlar, FAVÖK verisi olan firmalar (₺)":
+                                                fv17["net_satislar"].reindex(il12.index)})
+                        t17.index.name = "İl"
+                        ham(f"{sn_ad}: İSO 1000 firmalarının illere göre toplamları, {y11}", t17,
+                            "İl toplamları, slayt 16'daki firma tablosunun il sütununa göre toplanmasıyla elde edilmiştir "
+                            "(ili belirtilmemiş firmalar hariç). Pay = ilin satışları / sektörün tüm İSO 1000 satışları × 100; "
+                            "firma başına üretim = satışlar / firma sayısı; FAVÖK marjı = FAVÖK / net satışlar × 100.",
+                            [("Pay (%)", "formul", f"={{Üretimden satışlar (₺)}}/{top11:.0f}*100"),
+                             ("Firma başına üretim (₺)", "formul", "={Üretimden satışlar (₺)}/{Firma sayısı}"),
+                             ("FAVÖK marjı (%)", "formul", "={FAVÖK, verisi olan firmalar (₺)}/{Net satışlar, FAVÖK verisi "
+                                                           "olan firmalar (₺)}*100")],
+                            "İSO, İSO 500 ve İkinci 500",
+                            [("İlk 3 ilin payı (%)", '=SUMIF({Pay (%)},">="&LARGE({Pay (%)},MIN(3,COUNT({Pay (%)}))))'),
+                             ("İlk 10 ilin payı (%)", '=SUMIF({Pay (%)},">="&LARGE({Pay (%)},MIN(10,COUNT({Pay (%)}))))'),
+                             ("Firması olan il sayısı", "=COUNTA({Firma sayısı})")])
                         src("İSO, İSO 500 ve İkinci 500 (İSO 1000) · il: firmanın bağlı olduğu sanayi/ticaret odasının ili "
                             "(genel merkez ili değil) · firma başına üretim: ildeki firmaların üretimden satışları / firma "
                             "sayısı · il sınırları: Turkey-Maps-GeoJSON (Apache-2.0) · gri: listede firma yok")
@@ -4275,6 +4724,38 @@ with tab_sunum:
                            unsafe_allow_html=True)
         if PS is not None:
             PS.karolar(karo_ps)
+        k21 = [x[0] for x in karolar2]
+        s21 = pd.DataFrame({("C İmalat sanayii" if k == "C" else f"{k} {ADLAR[k][1]}"): (sue if k == "C" else S[k])
+                            for k in k21})
+        s21 = s21[s21.index.year >= ytd_yil - 1]
+        ham("Sanayi üretim endeksi, sektörler, aylık (2021=100)", s21,
+            f"Kartlardaki değişim: {ytd_ad} ortalamasının geçen yılın aynı aylarının ortalamasına oranı − 1 (sağdaki yıllık "
+            "tablolarda 'Ocak–son ay ortalaması değişimi').",
+            ham_sutunlar(list(s21.columns), ("yillik", ytd_ay)), "TÜİK, sanayi üretim endeksi (TCMB EVDS)")
+        if U is not None and "ihracat" in TS and "ithalat" in TS and pz_yil in U.deger.columns:
+            sat21 = U.deger[pz_yil].groupby(U.bilgi["nace"].reindex(U.deger.index)).sum(min_count=1)
+
+            def _yt21(k_, akis):
+                if k_ not in TS[akis]:
+                    return 0.0 if k_ == "C33" else np.nan
+                s_ = TS[akis][k_].dropna()
+                s_ = s_[s_.index.year == int(pz_yil)]
+                return s_.sum() if len(s_) == 12 else np.nan
+            p21 = pd.DataFrame({"Satış değeri (₺)": [U.deger[pz_yil].sum(min_count=1) if k == "C" else sat21.get(k, np.nan)
+                                                     for k in k21],
+                                "İhracat (bin $)": [_yt21(k, "ihracat") for k in k21],
+                                "İthalat (bin $)": [_yt21(k, "ithalat") for k in k21]},
+                               index=pd.Index(list(s21.columns), name="Sektör"))
+            p21["Ortalama dolar kuru (₺/$)"] = USD_YIL.get(pz_yil, np.nan)
+            ham(f"Yurt içi pazar büyüklüğü, sektörler, {pz_yil}", p21,
+                "Pazar ($) = en az 0 olmak üzere (satış değeri / ortalama kur − ihracat) + ithalat. Gizli (c) ürünler satış "
+                "değerine dahil olmadığından pazar bir alt sınırdır; kurulum ve onarımda dış ticaret yoktur.",
+                [("Satış (milyar $)", "formul",
+                  '=IF({Satış değeri (₺)}="","",{Satış değeri (₺)}/{Ortalama dolar kuru (₺/$)}/1E9)'),
+                 ("Yurt içi pazar (milyar $)", "formul",
+                  '=IF({Satış (milyar $)}="","veri gizliliği nedeniyle yok",'
+                  'MAX({Satış (milyar $)}-{İhracat (bin $)}/1E6,0)+{İthalat (bin $)}/1E6)')],
+                "TÜİK sanayi ürün istatistikleri; TÜİK dış ticaret (TCMB EVDS); TCMB dolar kuru")
         src(f"TÜİK, sanayi üretim endeksi (takvim etkisinden arındırılmış, 2021=100) · TCMB EVDS üzerinden · "
             f"yurt içi pazar = PRODTR satış değeri ({pz_yil} ortalama kurla $) − ihracat + ithalat "
             f"(TÜİK, ISIC Rev.4 dış ticaret) · kurulum ve onarımda dış ticaret olmadığından pazar = satış")
@@ -4363,6 +4844,26 @@ with tab_sunum:
                                  ("sub", "son ay · son 12 ay ortalaması"), ("fig", f5c)])
             if PS is not None:
                 PS.satir(kol5)
+            def _adla(df_):
+                return df_.rename(columns={c: f"{c} {ADLAR[c][1]}" for c in df_.columns if c in ADLAR})
+            uc22 = _adla(uc[uc.index >= p_uc - 24])
+            ham("Ücretli çalışan sayısı, sektörler, aylık (kişi)", uc22,
+                "Değişim: son ayın geçen yılın aynı ayına oranı − 1.",
+                ham_sutunlar(list(uc22.columns), ("degisim", 12)), "TÜİK, ücretli çalışan (takvim etkisinden arındırılmış)")
+            ci22 = _adla(ci[ci.index >= p_ci - 35])
+            tur22 = []
+            for c in ci22.columns:
+                tur22 += [(f"{c}: son 12 ay toplamı", "toplam", c, 12),
+                          (f"{c}: son 12 ay, önceki 12 aya göre (%)", "degisim", f"{c}: son 12 ay toplamı", 12)]
+            ham("Ciro endeksi, sektörler, aylık (2021=100)", ci22,
+                "Son 12 ay: endeksin son 12 aylık toplamı; değişim: önceki 12 aylık toplama oranı − 1.", tur22,
+                "TÜİK, ciro endeksi")
+            if not kk.empty:
+                kk22 = _adla(kk[kk.index >= kk.index[-1] - 23])
+                ham("Kapasite kullanım oranı, sektörler, aylık (%)", kk22,
+                    "Son 12 ay ortalaması: son 12 aylık değerin aritmetik ortalaması.",
+                    [(f"{c}: son 12 ay ortalaması", "son_ort", c, 12) for c in kk22.columns],
+                    "TCMB EVDS, kapasite kullanım oranı")
             src("TÜİK SDMX, ücretli çalışan (takvim etkisinden arındırılmış) ve ciro endeksi (2021=100) · "
                 "TCMB EVDS, sektörlere göre kapasite kullanım oranı")
         slayt_ayrac()
@@ -4451,6 +4952,22 @@ with tab_sunum:
                        ("tablo", ["Sektör", "Geri", "Endeks", "İleri", "Endeks"], satir23,
                         ["l", "r", "r", "r", "r"], [2.2, .7, .8, .7, .8], 7, True)]],
                      [1.55, 1])
+        h23 = io23.set_index("kod")[["sektor", "geri", "ileri"]].rename(
+            columns={"sektor": "Sektör", "geri": "Geri bağlantı katsayısı", "ileri": "İleri bağlantı katsayısı"})
+        h23.index.name = "Ürün kodu (CPA)"
+        ham("Girdi-çıktı bağlantı katsayıları, imalat sanayii, 2023", h23,
+            "Katsayılar: A = Z / x (ara kullanım / toplam üretim), L = (I − A)⁻¹; geri bağlantı = L'nin sütun toplamı, ileri "
+            "bağlantı = L'nin satır toplamı (64 ürünlük yurtiçi üretim tablosundan; hesap: scripts/girdi_cikti.py).\n"
+            "Endeks = katsayı / 19 imalat sektörünün ortalaması. Kilit sektör: her iki endeks de 1'in üzerinde.",
+            [("Geri bağlantı endeksi", "ort_bol", "Geri bağlantı katsayısı"),
+             ("İleri bağlantı endeksi", "ort_bol", "İleri bağlantı katsayısı"),
+             ("Grup", "formul", '=IF(AND({Geri bağlantı endeksi}>1,{İleri bağlantı endeksi}>1),"Kilit sektör",'
+                                'IF({Geri bağlantı endeksi}>1,"Geri bağlantısı güçlü",IF({İleri bağlantı endeksi}>1,'
+                                '"İleri bağlantısı güçlü","Bağlantısı zayıf")))')],
+            "TÜİK, Yurtiçi Üretim Girdi-Çıktı Tablosu 2023",
+            [("Geri bağlantı katsayısı ortalaması", "=AVERAGE({Geri bağlantı katsayısı})"),
+             ("İleri bağlantı katsayısı ortalaması", "=AVERAGE({İleri bağlantı katsayısı})"),
+             ("Kilit sektör sayısı", '=COUNTIF({Grup},"Kilit sektör")')])
         src("TÜİK, Yurtiçi Üretim Girdi-Çıktı Tablosu 2023 (temel fiyatlarla, 64 ürün) · Leontief ters matrisi "
             "L = (I − A)⁻¹: geri bağlantı = sütun toplamı, ileri bağlantı = satır toplamı (Rasmussen) · endeks: katsayı / "
             "19 imalat sektörünün ortalaması · kilit sektör: her iki endeks de 1'in üzerinde")
@@ -4463,71 +4980,10 @@ with tab_sunum:
     # düzenlenebilir PPTX: dosya, düğmeye basılınca kayıttan üretilir (python-pptx; görüntü yakalama yok)
     _ps, PS = PS, None
     _dosya = re.sub(r"[^A-Za-z0-9]+", "_", trk(f"sunum {sn_ad}").translate(str.maketrans("çğıöşü", "cgiosu"))).strip("_")
-    class _Sessiz:
-        """Ekrana bir şey yazmadan slayt kodunu çalıştırmak için st yerine geçen boş nesne (tüm sektörler sunumu)."""
-        def __getattr__(self, _ad):
-            return self
-        def __call__(self, *a, **k):
-            return self
-        def __enter__(self):
-            return self
-        def __exit__(self, *a):
-            return False
-        def columns(self, spec, *a, **k):
-            return [self] * (spec if isinstance(spec, int) else len(spec))
-        tabs = columns
-
-    def tum_sektorler_paketi() -> bytes:
-        """Genel slaytlar (1–10), her sektör için bir ara slayt ve o sektörün slaytları (11–20 ve üretim slaytı),
-        sonra ek slaytlar; numaralar sırayla verilir. Sektör slaytları ekrana yazılmadan yeniden üretilir."""
-        g = globals()
-        genel, ek, ek_bolum = [], [], False
-        for s_ in _ps.slaytlar:
-            if s_.get("ara"):
-                ek_bolum = True
-                continue
-            if not ek_bolum and s_["no"] <= 10:
-                genel.append(s_)
-            elif ek_bolum and s_["no"] not in (24,):
-                ek.append(s_)
-        tum = _Sunum()
-        tum.slaytlar = list(genel)
-        eski_st, eski_ps = g["st"], g["PS"]
-        try:
-            g["st"] = _Sessiz()
-            for kod_ in sek_ops:
-                ad_s = ADLAR[kod_][1]
-                rec = _Sunum()
-                g["PS"] = rec
-                try:
-                    sektor_bolumu(kod_, ad_s)
-                    uretim_slayti(0, kod_, ad_s, bant=True)
-                except Exception:   # bir sektörün verisi eksikse o sektörün üretilebilen slaytlarıyla devam
-                    import traceback
-                    traceback.print_exc()
-                    rec.slaytlar = [s_ for s_ in rec.slaytlar if s_.get("bloklar")]
-                tum.ara_baslik(f"{ad_s}")
-                tum.slaytlar += rec.slaytlar
-        finally:
-            g["st"], g["PS"] = eski_st, eski_ps
-        tum.ara_baslik("Ek slaytlar")
-        tum.slaytlar += ek
-        n_ = 1
-        for i_, s_ in enumerate(tum.slaytlar):
-            if not s_.get("ara"):
-                tum.slaytlar[i_] = dict(s_, no=n_)
-                n_ += 1
-        return tum.olustur_paket("sunum_tum_sektorler")
-
     with _ust_s:
-        _, _dg, _dt = st.columns([2.2, 1.3, 1.3])
+        _, _dg = st.columns([3, 1.3])
         _dg.download_button("⬇ Sunumu indir (PPTX + Excel)", data=lambda: _ps.olustur_paket(_dosya),
                             file_name=f"{_dosya}.zip", mime="application/zip", key="sunum_pptx_indir",
                             width="stretch",
                             help="ZIP: düzenlenebilir sunum ve her slaytın verisinin ayrı sayfada olduğu Excel dosyası. "
                                  "Sunumdaki grafikler bu Excel dosyasına bağlıdır; iki dosyayı aynı klasöre çıkarın.")
-        _dt.download_button("⬇ Tüm sektörler (PPTX + Excel)", data=tum_sektorler_paketi,
-                            file_name="sunum_tum_sektorler.zip", mime="application/zip", key="sunum_tum_indir",
-                            width="stretch",
-                            help="Genel slaytlar, her imalat sektörü için 11–20. slaytlar ve üretim slaytı, ek slaytlar; "
-                                 "bağlı Excel dosyasıyla birlikte. Hazırlanması birkaç dakika sürebilir.")
