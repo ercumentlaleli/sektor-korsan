@@ -9,6 +9,27 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+# Streamlit Cloud, depo güncellenince app.py'yi yeniden çalıştırır ama içe aktarılmış yardımcı modülleri bellekteki
+# eski halleriyle tutabilir (yeni eklenen bir fonksiyon "ImportError" verir). Projenin kendi modülleri, dosyaları
+# bellektekinden yeniyse içe aktarmadan önce yeniden yüklenir.
+import importlib as _importlib
+import os as _os
+import sys as _sys
+import time as _time
+
+_YEREL = ("tuik", "data", "bolgeler", "riskler", "ulkeler", "pptx_sunum", "sunum_js")
+for _ad in _YEREL:
+    _mod = _sys.modules.get(_ad)
+    _dosya = getattr(_mod, "__file__", None)
+    if _mod is None or not _dosya or not _os.path.exists(_dosya):
+        continue
+    if _os.path.getmtime(_dosya) > getattr(_mod, "_yuklenme_zamani", 0):
+        try:
+            _importlib.reload(_mod)
+        except Exception:
+            pass
+    _mod._yuklenme_zamani = _time.time()
+
 from data import (SEKTORLER, ay, ay_kisa, guncelleme_bilgisi, load, load_geojson, load_iso500, load_kredi, load_urunler, load_urun6, pazar_tablosu, load_nace34, load_tuik, load_yillik_uretim, num, pct, son_gecerli,
                   veri_surumu, yoy)
 
