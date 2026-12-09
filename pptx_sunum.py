@@ -198,6 +198,23 @@ def yukseklik_tahmini(s: str, genislik: float, boy: float, satir=1.18) -> float:
     return n_satir * boy / 72 * satir + .02
 
 
+def _eksen_temizle(sl) -> None:
+    """Grafik eksenlerinde sonlu olmayan (NaN/sonsuz) alt-üst sınırları siler. Verisi boş bir seri eksen sınırını
+    NaN yapabilir; PowerPoint 'val="nan"' gördüğünde dosyayı bozuk sayıp onarmak ister. Sınır silinince eksen
+    otomatik ölçeklenir."""
+    for sh in sl.shapes:
+        if not (getattr(sh, "has_chart", False) and sh.has_chart):
+            continue
+        for etiket in ("c:min", "c:max"):
+            for el in list(sh.chart._chartSpace.iter(qn(etiket))):
+                try:
+                    sonlu = math.isfinite(float(el.get("val")))
+                except (TypeError, ValueError):
+                    sonlu = False
+                if not sonlu:
+                    el.getparent().remove(el)
+
+
 # ---------------------------------------------------------------------------------------------- kayıt
 class Sunum:
     """Sunum sekmesinin kaydı: slaytlar ve blokları. olustur() PPTX baytlarını döndürür."""
@@ -303,6 +320,7 @@ class Sunum:
                              html=False)
                 continue
             Slayt(sl, s).ciz()
+            _eksen_temizle(sl)
             if bag is not None:
                 bag.slayt(sl, s)
         b = io.BytesIO()
@@ -1011,7 +1029,8 @@ def _ortak_eksen(ch, yazi=8.5, gizli_deger=True, ters=False, alt_etiket=True):
 
 def _aralik(ch, rng):
     try:
-        if rng and rng[0] is not None and rng[1] is not None:
+        if rng and rng[0] is not None and rng[1] is not None and math.isfinite(float(rng[0])) \
+                and math.isfinite(float(rng[1])):
             ch.value_axis.minimum_scale = float(rng[0])
             ch.value_axis.maximum_scale = float(rng[1])
     except Exception:
