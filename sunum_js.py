@@ -185,4 +185,4 @@ def sunum_dugmesi(dosya_adi: str) -> None:
 def tum_sekmeler_dugmesi(dosya_adi: str, sektor_adi: str) -> None:
     """Tüm sekmeleri (Veri hariç) sırayla yakalayıp tek sunumda birleştiren düğme."""
     _bilesen("⬇ Tüm sekmeler (PPTX)", {"dosya": dosya_adi, "hepsi": True, "sektor": sektor_adi,
-                                       "haric": ["Veri", "Sunum"]}, sinif="ana")
+                                       "haric": ["Veri", "Sunum", "Sunum toplu"]}, sinif="ana")

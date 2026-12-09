@@ -215,6 +215,9 @@ def section(no: str, title: str, desc: str = "") -> None:
 
 
 PS = None          # Sunum sekmesi çizilirken pptx_sunum.Sunum kaydı (düzenlenebilir PPTX için)
+KS = ""            # Sunum öğelerinin anahtar soneki: Sunum ve Sunum toplu sekmeleri (ve toplu sunumdaki her sektör)
+                   # aynı slaytları çizdiği için anahtarlar çakışmasın diye
+SIRA = None        # Sunum toplu: slayt numaraları sıra ile verilir (None: slaytın kendi numarası)
 
 
 def stats(items: list[tuple[str, str, str]]) -> None:
@@ -426,8 +429,8 @@ with st.sidebar:
 # ---------------------------------------------------------------- başlık
 st.markdown('<div class="brand">Sektör veri atlası</div>', unsafe_allow_html=True)
 (tab_atlas, tab_uretim, tab_ist, tab_tcmb, tab_haber, tab_urun, tab_nace, tab_firma, tab_kod, tab_sunum,
- tab_veri) = st.tabs(["Atlas", "Üretim ve fiyat", "İstihdam ve ciro", "TCMB", "Haber", "Ürünler", "NACE 4'lü",
-                      "Firmalar", "Kod analizi", "Sunum", "Veri"])
+ tab_toplu, tab_veri) = st.tabs(["Atlas", "Üretim ve fiyat", "İstihdam ve ciro", "TCMB", "Haber", "Ürünler",
+                                 "NACE 4'lü", "Firmalar", "Kod analizi", "Sunum", "Sunum toplu", "Veri"])
 
 # ================================================================ ATLAS
 p_kko, v_kko = son_gecerli(kko)
@@ -2328,6 +2331,10 @@ def deg_isim(x: float) -> str:
 
 def slayt_baslik(no: int, metin: str) -> None:
     """Numaralı slayt başlık şeridi (Sunum kaydına da yeni slayt olarak girer)."""
+    global SIRA
+    if SIRA is not None:   # toplu sunum: sektör slaytları art arda geldiği için numaralar sıradan verilir
+        SIRA += 1
+        no = SIRA
     if PS is not None:
         PS.slayt(no, duz_metin(metin))
     st.markdown(f'<div class="sbas"><span class="no">{no}</span><span>{metin}</span></div>', unsafe_allow_html=True)
@@ -2387,7 +2394,7 @@ def uretim_slayti(no: int, kod: str, ad: str, bant: bool = False, siralama: bool
     kod = "C" imalat toplamı ya da NACE 2'li sektör (C13 …); ekranda kod ve NACE adı gösterilmez, yalnızca `ad`.
     """
     seviye = sue if kod == "C" else S[kod]
-    with st.container(key=f"slayt_{no}"):
+    with st.container(key=f"slayt_{no}{KS}"):
         s_y = yoy(seviye)
         u_p, u_v = son_gecerli(s_y)
         u_once = s_y.get(u_p - 12, np.nan)
@@ -2437,7 +2444,7 @@ def uretim_slayti(no: int, kod: str, ad: str, bant: bool = False, siralama: bool
             st.markdown(f'<div class="sub" style="text-align:right">● Yıllık ortalama, önceki yıla göre{ek}{lej}</div>',
                         unsafe_allow_html=True)
             f_1 = yillik_bar(b_y, b_ytd, b_ay, ref=ref, ad=ad, h=250 if siralama else 330)
-            st.plotly_chart(f_1, width="stretch", config=CFG, key=f"sunum_s{no}_bar_{kod}")
+            st.plotly_chart(f_1, width="stretch", config=CFG, key=f"sunum_s{no}_bar_{kod}{KS}")
         if PS is not None:
             buyuk_ = (f'<span style="color:{RED if buyuk_v < 0 else NAVY}">{"−" if buyuk_v < 0 else ""}'
                       f'<span style="font-size:.6em">%</span>{num(abs(buyuk_v))}</span>')
@@ -2571,7 +2578,13 @@ def uretim_slayti(no: int, kod: str, ad: str, bant: bool = False, siralama: bool
                if siralama else ""))
 
 
-with tab_sunum:
+def sunum_sayfasi(toplu: bool = False) -> None:
+    """Sunum sayfası. toplu=False: 1–10. imalat slaytları + seçili sektörün slaytları (11–20) + ek slaytlar.
+    toplu=True (Sunum toplu sekmesi): 1–10. imalat slaytları aynen; ardından tüm sektörlerin slaytları NACE
+    sırasıyla (gıda, içecek, tütün, tekstil …) alt alta; ek slaytlar ve her sektörün üretim slaytı en sonda."""
+    global PS, KS, SIRA
+    KS = "__toplu" if toplu else ""
+    SIRA = None
     _ust_s = sunum_basla("sunum")
     # Streamlit Cloud uygulama dosyası değişince app.py'yi yeniden çalıştırır ama içe aktarılmış yardımcı modülleri
     # bellekteki eski haliyle tutabilir; sunum modülleri her çalıştırmada güncel dosyadan yeniden yüklenir.
@@ -2581,7 +2594,7 @@ with tab_sunum:
         _il.reload(_m)
     from pptx_sunum import Sunum as _Sunum
     PS = _Sunum()   # bu sekmedeki slaytlar çizilirken düzenlenebilir PPTX için kaydedilir
-    s_kod = st.session_state.get("atlas_sektor", "C")
+    s_kod = "C" if toplu else st.session_state.get("atlas_sektor", "C")   # toplu: 1. slayt her zaman imalat
     if s_kod != "C" and (s_kod not in S or S[s_kod].dropna().empty):
         s_kod = "C"
     ss_ad = "İmalat sanayii" if s_kod == "C" else ADLAR[s_kod][1]
@@ -2589,17 +2602,20 @@ with tab_sunum:
     # Sektör seçimi: 11–20. slaytlar ve 24. ek slayt bu sektörün verisini gösterir. Seçim kutusu sunuma girmez
     # (PPTX ilk slaytın '.eyebrow' satırından başlar; bkz. sunum_js.py).
     sek_ops = sorted([k for k in S.columns if k in ADLAR and S[k].notna().any()], key=lambda k: int(k[1:]))
-    sc_, _ = st.columns([1.3, 3])
-    sn_kod = sc_.selectbox("Sektör", sek_ops,
-                           index=sek_ops.index("C13") if "C13" in sek_ops else 0, key="sunum_sektor",
-                           format_func=lambda k: f"{k} · {ADLAR[k][1]}")
-    sn_ad = ADLAR[sn_kod][1]
+    if toplu:
+        sn_kod, sn_ad = "toplu", "Tüm sektörler"
+    else:
+        sc_, _ = st.columns([1.3, 3])
+        sn_kod = sc_.selectbox("Sektör", sek_ops,
+                               index=sek_ops.index("C13") if "C13" in sek_ops else 0, key="sunum_sektor" + KS,
+                               format_func=lambda k: f"{k} · {ADLAR[k][1]}")
+        sn_ad = ADLAR[sn_kod][1]
     # indirme düğmesinin yeri: slaytlar seçili sektör için yeniden hazırlanırken önceki sektörün düğmesi
     # tıklanamasın diye önce devre dışı bir düğme gösterilir, sonunda indirme düğmesiyle değiştirilir.
     with _ust_s:
         _, _dg_sut = st.columns([3, 1.3])
         _dg_yer = _dg_sut.empty()
-    _dg_yer.button(f"⏳ {sn_ad} sunumu hazırlanıyor…", disabled=True, width="stretch", key=f"sunum_hazir_{sn_kod}")
+    _dg_yer.button(f"⏳ {sn_ad} sunumu hazırlanıyor…", disabled=True, width="stretch", key=f"sunum_hazir_{sn_kod}{KS}")
 
     # ---------------------------------------------------------- slayt 1: sanayi üretimi, yıllık (imalat)
     uretim_slayti(1, s_kod, ss_ad, bant=True, siralama=True)
@@ -2607,7 +2623,7 @@ with tab_sunum:
 
     # ---------------------------------------------------------- slayt 2: alt sektörlerin üretim payı ve büyümesi (imalat)
     PAY = uretim_payi()
-    with st.container(key="slayt_2"):
+    with st.container(key="slayt_2" + KS):
         slayt_baslik(2, "İmalat sanayii alt sektörleri: üretim payı ve büyüme")
         yy2, ya2 = int(sue.dropna().index[-1].year), int(sue.dropna().index[-1].month)
         dn2 = f"Ocak–{AYLAR_[ya2 - 1]} {yy2}"
@@ -2662,7 +2678,7 @@ with tab_sunum:
             with q1_:
                 st.markdown(f'<div class="eyebrow" style="margin:.2rem 0">Üretim değerinden alınan pay, {pay_yil} '
                             f'(%)</div>', unsafe_allow_html=True)
-                st.plotly_chart(f2a, width="stretch", config=CFG, key="sunum_s2_pay")
+                st.plotly_chart(f2a, width="stretch", config=CFG, key="sunum_s2_pay" + KS)
             kol2.append([("eyebrow", f"Üretim değerinden alınan pay, {pay_yil} (%)"), ("fig", f2a)])
         sira2 = ["C"] + list(b_sek["b26"].sort_values(ascending=False).index)
         ad_b = [kisa_sektor(k) for k in sira2]
@@ -2688,7 +2704,7 @@ with tab_sunum:
         with q2_:
             st.markdown(f'<div class="eyebrow" style="margin:.2rem 0">Sanayi üretim endeksi büyümesi '
                         f'(yıllık ortalamaya göre, %)</div>', unsafe_allow_html=True)
-            st.plotly_chart(f2b, width="stretch", config=CFG, key="sunum_s2_buyume")
+            st.plotly_chart(f2b, width="stretch", config=CFG, key="sunum_s2_buyume" + KS)
         kol2.append([("eyebrow", "Sanayi üretim endeksi büyümesi (yıllık ortalamaya göre, %)"), ("fig", f2b)])
         if PS is not None:
             PS.satir(kol2)
@@ -2739,7 +2755,7 @@ with tab_sunum:
     # ---------------------------------------------------------- slayt 3: kapasite kullanım oranı (imalat ve sektörler)
     kko_i = M["kko"].dropna()
     if len(kko_i):
-        with st.container(key="slayt_3"):
+        with st.container(key="slayt_3" + KS):
             slayt_baslik(3, "Kapasite kullanım oranı")
             p3 = kko_i.index[-1]
             k10 = kko_i.iloc[-120:]
@@ -2785,7 +2801,7 @@ with tab_sunum:
             with g1_:
                 st.markdown(f'<div class="eyebrow" style="margin:.2rem 0">İmalat sanayii kapasite kullanım oranı '
                             f'(%) · {ay(p3)}</div>', unsafe_allow_html=True)
-                st.plotly_chart(f3a, width="stretch", config=CFG, key="sunum_s3_kko")
+                st.plotly_chart(f3a, width="stretch", config=CFG, key="sunum_s3_kko" + KS)
             kol3_ = [[("eyebrow", f"İmalat sanayii kapasite kullanım oranı (%) · {ay(p3)}"), ("fig", f3a)]]
             if not kks.empty:
                 srt3 = ks_son.sort_values()
@@ -2808,7 +2824,7 @@ with tab_sunum:
                 with g2_:
                     st.markdown(f'<div class="eyebrow" style="margin:.2rem 0">Sektörlere göre kapasite kullanım oranı '
                                 f'(%) · {ay(pk)}</div>', unsafe_allow_html=True)
-                    st.plotly_chart(f3b, width="stretch", config=CFG, key="sunum_s3_kko_sek")
+                    st.plotly_chart(f3b, width="stretch", config=CFG, key="sunum_s3_kko_sek" + KS)
                 kol3_.append([("eyebrow", f"Sektörlere göre kapasite kullanım oranı (%) · {ay(pk)}"), ("fig", f3b)])
             if PS is not None:
                 PS.satir(kol3_, [1.5, 1])
@@ -2833,7 +2849,7 @@ with tab_sunum:
 
     # ---------------------------------------------------------- slayt 4: imalat sanayii dış ticareti, 2019– (2×2 düzen)
     if "ihracat" in TS and "ithalat" in TS:
-        with st.container(key="slayt_4"):
+        with st.container(key="slayt_4" + KS):
             exC, imC = TS["ihracat"]["C"].dropna(), TS["ithalat"]["C"].dropna()
             p4 = min(exC.index[-1], imC.index[-1])
             y4, m4 = p4.year, p4.month
@@ -2966,14 +2982,14 @@ with tab_sunum:
             r1a, r1b = st.columns(2, gap="large")
             r1a.markdown('<div class="eyebrow" style="margin:.2rem 0">İhracat ve ithalat, yıllık değişim (%)</div>',
                          unsafe_allow_html=True)
-            r1a.plotly_chart(f4a, width="stretch", config=CFG, key="sunum_s4_deg")
+            r1a.plotly_chart(f4a, width="stretch", config=CFG, key="sunum_s4_deg" + KS)
             r1b.markdown('<div class="eyebrow" style="margin:.2rem 0">İhracat ve ithalat (milyar $)</div>',
                          unsafe_allow_html=True)
-            r1b.plotly_chart(f4b, width="stretch", config=CFG, key="sunum_s4_tutar")
+            r1b.plotly_chart(f4b, width="stretch", config=CFG, key="sunum_s4_tutar" + KS)
             r2a, r2b = st.columns(2, gap="large")
             r2a.markdown('<div class="eyebrow" style="margin:.2rem 0">İhracatın ithalatı karşılama oranı (%) · '
                          'yükselen piyasalarla karşılaştırma</div>', unsafe_allow_html=True)
-            r2a.plotly_chart(f4c, width="stretch", config=CFG, key="sunum_s4_kars")
+            r2a.plotly_chart(f4c, width="stretch", config=CFG, key="sunum_s4_kars" + KS)
             r2b.markdown(f'<div class="eyebrow" style="margin:.2rem 0">Değerlendirme</div>'
                          f'<div class="secd" style="font-size:.95rem">{yorum_html}</div>', unsafe_allow_html=True)
             if PS is not None:
@@ -3021,7 +3037,7 @@ with tab_sunum:
     TY = tim_ulke_yillik(_SURUM)
     TIM5 = tim_ulke(_SURUM)
     if not TY.empty and not TIM5.empty:
-        with st.container(key="slayt_5"):
+        with st.container(key="slayt_5" + KS):
             from bolgeler import BOLGE
             from ulkeler import ISO3
 
@@ -3096,10 +3112,10 @@ with tab_sunum:
             c5a, c5b = st.columns([1.5, 1], gap="large")
             c5a.markdown(f'<div class="eyebrow" style="margin:.2rem 0">Bölgelere göre ihracat (milyar $) · 2019–{y5}'
                          f'</div>', unsafe_allow_html=True)
-            c5a.plotly_chart(f5a, width="stretch", config=CFG, key="sunum_s5_bolge")
+            c5a.plotly_chart(f5a, width="stretch", config=CFG, key="sunum_s5_bolge" + KS)
             c5b.markdown(f'<div class="eyebrow" style="margin:.2rem 0">Son 12 ay, bölgelerin payı (%) · {ay(p5)}</div>',
                          unsafe_allow_html=True)
-            c5b.plotly_chart(f5b, width="stretch", config=CFG, key="sunum_s5_pasta")
+            c5b.plotly_chart(f5b, width="stretch", config=CFG, key="sunum_s5_pasta" + KS)
             if PS is not None:
                 PS.satir([[("eyebrow", f"Bölgelere göre ihracat (milyar $) · 2019–{y5}"), ("fig", f5a)],
                           [("eyebrow", f"Son 12 ay, bölgelerin payı (%) · {ay(p5)}"), ("fig", f5b)]], [1.5, 1])
@@ -3130,7 +3146,7 @@ with tab_sunum:
     # ---------------------------------------------------------- slayt 6: ülkelere göre ihracat (TİM)
     TIM = tim_ulke(_SURUM)
     if not TIM.empty:
-        with st.container(key="slayt_6"):
+        with st.container(key="slayt_6" + KS):
             t_p = pd.Period(TIM["donem"].iloc[0], "M")
             ulk = TIM[~TIM["serbest_bolge"]].nlargest(20, "son12").copy()
             ulk["deg"] = (ulk["son12"] / ulk["onceki12"] - 1) * 100
@@ -3164,7 +3180,7 @@ with tab_sunum:
             k1.markdown(f'<div class="eyebrow" style="margin:.2rem 0">İhracat, son 12 ay · {ay(t_p)}</div>',
                         unsafe_allow_html=True)
             k1.markdown('<div style="height:1.6rem"></div>', unsafe_allow_html=True)
-            k1.plotly_chart(ihracat_haritasi(TIM, 410), width="stretch", config=CFG, key="sunum_s4_harita")
+            k1.plotly_chart(ihracat_haritasi(TIM, 410), width="stretch", config=CFG, key="sunum_s4_harita" + KS)
             k2.markdown('<div class="eyebrow" style="margin:.2rem 0">İlk 20 ülke · son 12 ay</div>',
                         unsafe_allow_html=True)
             th6 = (f'<th style="text-align:{{a}};font-size:.68rem;color:{MUTED};font-weight:700;border:none;'
@@ -3214,7 +3230,7 @@ with tab_sunum:
     # ---------------------------------------------------------- slayt 7: sektörlere ve pazarlara göre ihracat tablosu (TİM)
     SU = tim_sektor_ulke(_SURUM)
     if not SU.empty:
-        with st.container(key="slayt_7"):
+        with st.container(key="slayt_7" + KS):
             from bolgeler import BOLGE
             from ulkeler import ISO3
             y7s = int(SU["yil_son_yili"].iloc[0])
@@ -3331,7 +3347,7 @@ with tab_sunum:
 
     # ---------------------------------------------------------- slayt 8: dış ticaret, sektörlere göre (ihracat ve ithalat)
     if "ihracat" in TS and "ithalat" in TS:
-        with st.container(key="slayt_8"):
+        with st.container(key="slayt_8" + KS):
             def dt12(df: pd.DataFrame) -> tuple:
                 """Son 12 ay: sektörlerin yıllık değişimi, imalat içindeki payı, imalat toplamı, dönem,
                 sektör tutarları (bin $)."""
@@ -3404,11 +3420,11 @@ with tab_sunum:
                     a_.markdown(f'<div class="eyebrow" style="margin:.2rem 0">Son 12 ay değişim ve tutar (%, milyar $)</div>',
                                 unsafe_allow_html=True)
                     fg_ = kucuk_bar(g_, TEAL, RED, tutar=t_)
-                    a_.plotly_chart(fg_, width="stretch", config=CFG, key=f"sunum_s3_{ad_dt}_g")
+                    a_.plotly_chart(fg_, width="stretch", config=CFG, key=f"sunum_s3_{ad_dt}_g{KS}")
                     b_.markdown(f'<div class="eyebrow" style="margin:.2rem 0">İmalat {trk(ad_dt)}ındaki pay</div>',
                                 unsafe_allow_html=True)
                     fp_ = kucuk_bar(pay_, renk, renk, pay=True)
-                    b_.plotly_chart(fp_, width="stretch", config=CFG, key=f"sunum_s3_{ad_dt}_p")
+                    b_.plotly_chart(fp_, width="stretch", config=CFG, key=f"sunum_s3_{ad_dt}_p{KS}")
                     kol3.append([("baslik2", f"{ad_dt} ($), son 12 ay · {ay(p_)}"),
                                  ("ic", [[("eyebrow", "Son 12 ay değişim ve tutar (%, milyar $)"), ("fig", fg_)],
                                          [("eyebrow", f"İmalat {trk(ad_dt)}ındaki pay"), ("fig", fp_)]], [1.5, 1.1],
@@ -3437,7 +3453,7 @@ with tab_sunum:
     # ---------------------------------------------------------- slayt 9: bölgelere göre ithalat (IMF IMTS)
     ITU = imf_tur_ithalat(_SURUM)
     if not ITU.empty:
-        with st.container(key="slayt_9"):
+        with st.container(key="slayt_9" + KS):
             from bolgeler import BOLGE
             ITU = ITU.assign(p=pd.PeriodIndex(ITU["donem"], freq="M"))
             ITU["bolge"] = [("Belirtilmemiş" if u == "BELIRTILMEMIS" else BOLGE.get(u, "Diğer")) for u in ITU["ulke"]]
@@ -3503,10 +3519,10 @@ with tab_sunum:
             c9a, c9b = st.columns([1.5, 1], gap="large")
             c9a.markdown(f'<div class="eyebrow" style="margin:.2rem 0">Bölgelere göre ithalat (milyar $) · 2019–{y9}'
                          f'</div>', unsafe_allow_html=True)
-            c9a.plotly_chart(f9a, width="stretch", config=CFG, key="sunum_s9_bolge")
+            c9a.plotly_chart(f9a, width="stretch", config=CFG, key="sunum_s9_bolge" + KS)
             c9b.markdown(f'<div class="eyebrow" style="margin:.2rem 0">Son 12 ay, bölgelerin payı (%) · {ay(p9)}</div>',
                          unsafe_allow_html=True)
-            c9b.plotly_chart(f9b, width="stretch", config=CFG, key="sunum_s9_pasta")
+            c9b.plotly_chart(f9b, width="stretch", config=CFG, key="sunum_s9_pasta" + KS)
             if PS is not None:
                 PS.satir([[("eyebrow", f"Bölgelere göre ithalat (milyar $) · 2019–{y9}"), ("fig", f9a)],
                           [("eyebrow", f"Son 12 ay, bölgelerin payı (%) · {ay(p9)}"), ("fig", f9b)]], [1.5, 1])
@@ -3531,7 +3547,7 @@ with tab_sunum:
     # ---------------------------------------------------------- slayt 10: IMF büyüme tahminleri (WEO)
     WEO = imf_weo(_SURUM)
     if not WEO.empty:
-        with st.container(key="slayt_10"):
+        with st.container(key="slayt_10" + KS):
             GRUP_AD = [("WEOWORLD", "Dünya", True), ("ADVEC", "Gelişmiş Ekonomiler", True), ("EURO", "Euro Bölgesi", False),
                        ("OAE", "Diğer Gelişmiş Ekonomiler", False), ("EU", "Avrupa Birliği", False),
                        ("OEMDC", "Gelişmekte Olan Ekonomiler", True), ("DA", "Gelişmekte Olan Asya Ülkeleri", False),
@@ -3597,7 +3613,7 @@ with tab_sunum:
         """Seçili sektörün slaytları (11–20)."""
         # ---------------------------------------------------------- slayt 11: sanayi ürün istatistikleri ve yurt içi pazar
         if U is not None and (U.bilgi["nace"] == sn_kod).any():
-            with st.container(key="slayt_11"):
+            with st.container(key="slayt_11" + KS):
                 y10 = PAZAR_YILI
                 oz = urun_ozet(sn_kod, y10)
                 slayt_baslik(11, f"{sn_ad} sanayii ürün istatistikleri, {y10}")
@@ -3698,7 +3714,7 @@ with tab_sunum:
                                                   range=[SP10["ith_pay"].min() - 6 * max(np.ptp(SP10["ith_pay"]), 2),
                                                          SP10["ith_pay"].max() + 1.2 * max(np.ptp(SP10["ith_pay"]), 2)]))
                     f10.update_xaxes(type="category", showgrid=False, linecolor=LINE)
-                    st.plotly_chart(f10, width="stretch", config=CFG, key=f"sunum_s10_{sn_kod}")
+                    st.plotly_chart(f10, width="stretch", config=CFG, key=f"sunum_s10_{sn_kod}{KS}")
                     if PS is not None:   # solda 6,5 × 6,5 cm metin, sağda 25 × 7 cm grafik; çizgiye yapışık
                         PS.satir([[("metin", p10, 10, 6.5 / 2.54, .5 / 2.54)], [("fig", f10)]], h=7 / 2.54,
                                  genislik_cm=[6.5, 25], yapis=True)
@@ -3774,7 +3790,7 @@ with tab_sunum:
             slayt_ayrac()
 
         # ---------------------------------------------------------- slayt 12: seçili sektörün üretim ve dış ticaret büyümesi
-        with st.container(key="slayt_12"):
+        with st.container(key="slayt_12" + KS):
             sv12 = S[sn_kod].dropna()
             p12 = sv12.index[-1]
             y12, m12 = p12.year, p12.month
@@ -3863,11 +3879,11 @@ with tab_sunum:
             g12a, g12b = st.columns(2, gap="large")
             g12a.markdown('<div class="eyebrow" style="margin:.2rem 0">Sanayi üretim endeksi, yıllık değişim (%)</div>',
                           unsafe_allow_html=True)
-            g12a.plotly_chart(f12a, width="stretch", config=CFG, key=f"sunum_s12_uretim_{sn_kod}")
+            g12a.plotly_chart(f12a, width="stretch", config=CFG, key=f"sunum_s12_uretim_{sn_kod}{KS}")
             if f12b is not None:
                 g12b.markdown('<div class="eyebrow" style="margin:.2rem 0">İhracat ve ithalat, yıllık değişim (%)</div>',
                               unsafe_allow_html=True)
-                g12b.plotly_chart(f12b, width="stretch", config=CFG, key=f"sunum_s12_dt_{sn_kod}")
+                g12b.plotly_chart(f12b, width="stretch", config=CFG, key=f"sunum_s12_dt_{sn_kod}{KS}")
             if PS is not None:
                 kol12 = [[("eyebrow", "Sanayi üretim endeksi, yıllık değişim (%)"), ("fig", f12a)]]
                 if f12b is not None:
@@ -3899,7 +3915,7 @@ with tab_sunum:
         slayt_ayrac()
 
         # ---------------------------------------------------------- slayt 13: seçili sektörün alt sektörleri
-        with st.container(key="slayt_13"):
+        with st.container(key="slayt_13" + KS):
             slayt_baslik(13, "Alt sektörler")
             N4s, NADI4s = load_nace34(_SURUM)
             alt7 = [c for c in N4s.columns if len(c) == 5 and c.startswith(sn_kod)] if not N4s.empty else []
@@ -4009,7 +4025,7 @@ with tab_sunum:
                 st.markdown(f'<div class="eyebrow" style="margin:.2rem 0">Üretim, yıllık değişim (%) · '
                             f'{yil7[0]}–{yil7[-1]} ve {ytd_ad7}</div><div class="sub" style="font-size:.72rem">{sira_ac7}'
                             f'</div>', unsafe_allow_html=True)
-                st.plotly_chart(f7a, width="stretch", config=CFG, key=f"sunum_s13_uretim_{sn_kod}")
+                st.plotly_chart(f7a, width="stretch", config=CFG, key=f"sunum_s13_uretim_{sn_kod}{KS}")
                 kol7 = [("eyebrow", f"Üretim, yıllık değişim (%) · {yil7[0]}–{yil7[-1]} ve {ytd_ad7}"), ("sub", sira_ac7),
                         ("fig", f7a)]
 
@@ -4035,7 +4051,7 @@ with tab_sunum:
                     f7b.update_yaxes(visible=False, range=[min(0, float(uf7.min())) * 1.2, hi7 * 1.18])
                     st.markdown(f'<div class="eyebrow" style="margin:.6rem 0 .2rem 0">Üretici fiyatları, yıllık değişim (%) · '
                                 f'{ay(p_uf7)}</div>', unsafe_allow_html=True)
-                    st.plotly_chart(f7b, width="stretch", config=CFG, key=f"sunum_s13_fiyat_{sn_kod}")
+                    st.plotly_chart(f7b, width="stretch", config=CFG, key=f"sunum_s13_fiyat_{sn_kod}{KS}")
                     kol7 += [("eyebrow", f"Üretici fiyatları, yıllık değişim (%) · {ay(p_uf7)}"), ("fig", f7b)]
                 else:
                     st.caption("Bu alt sektörler için üretici fiyat endeksi yayımlanmıyor.")
@@ -4079,7 +4095,7 @@ with tab_sunum:
 
         # ---------------------------------------------------------- slayt 14: seçili sektörün dış ticareti
         if "ihracat" in TS and "ithalat" in TS and sn_kod in TS["ihracat"] and sn_kod in TS["ithalat"]:
-            with st.container(key="slayt_14"):
+            with st.container(key="slayt_14" + KS):
                 ex8, im8 = TS["ihracat"][sn_kod].dropna(), TS["ithalat"][sn_kod].dropna()
                 p8 = min(ex8.index[-1], im8.index[-1])
                 ex8, im8 = ex8[ex8.index <= p8], im8[im8.index <= p8]
@@ -4150,7 +4166,7 @@ with tab_sunum:
                 lej8 = (f'Yıllık toplam (milyar $) ve önceki yıla göre değişim{ek8} &nbsp;·&nbsp; '
                         f'<span style="color:{EX_R}">■</span> İhracat &nbsp; <span style="color:{IM_R}">■</span> İthalat')
                 st.markdown(f'<div class="sub" style="margin-top:.6rem">{lej8}</div>', unsafe_allow_html=True)
-                st.plotly_chart(f8, width="stretch", config=CFG, key=f"sunum_s8_{sn_kod}")
+                st.plotly_chart(f8, width="stretch", config=CFG, key=f"sunum_s8_{sn_kod}{KS}")
                 if PS is not None:
                     PS.satir([[("sub", lej8), ("fig", f8)]])
                 dt8 = pd.DataFrame({"İhracat (bin $)": ex8, "İthalat (bin $)": im8})
@@ -4175,7 +4191,7 @@ with tab_sunum:
         # ---------------------------------------------------------- slayt 15: seçili sektörün kredileri
         kr9 = int(KR["yil"].max()) if not KR.empty else None
         if kr9 and pd.notna(kredi_deger(sn_kod, kr9)):
-            with st.container(key="slayt_15"):
+            with st.container(key="slayt_15" + KS):
                 n9 = kredi_deger(sn_kod, kr9)
                 b9 = kredi_buyume(sn_kod, kr9)
                 tf9 = M["tufe"].dropna()
@@ -4268,13 +4284,13 @@ with tab_sunum:
                                 f'<div class="sub">yıl sonu, önceki yıl sonuna göre{ytd_ad9 + ", geçen yıl sonuna göre" if ytd_ad9 else ""}</div>',
                                 unsafe_allow_html=True)
                     f9a = kredi_bar9(yb9, [kredi_buyume(sn_kod, y) for y in yb9], ytd_b9)
-                    st.plotly_chart(f9a, width="stretch", config=CFG, key=f"sunum_s9_b_{sn_kod}")
+                    st.plotly_chart(f9a, width="stretch", config=CFG, key=f"sunum_s9_b_{sn_kod}{KS}")
                 with k9r:
                     st.markdown(f'<p style="font-weight:600;margin:.8rem 0 0 0">Tahsili gecikmiş alacak oranı, %</p>'
                                 f'<div class="sub">yıl sonu{ytd_ad9 + " sonu" if ytd_ad9 else ""}</div>',
                                 unsafe_allow_html=True)
                     f9b = kredi_bar9(yil9, [kredi_oran(sn_kod, y) for y in yil9], ytd_o9)
-                    st.plotly_chart(f9b, width="stretch", config=CFG, key=f"sunum_s9_o_{sn_kod}")
+                    st.plotly_chart(f9b, width="stretch", config=CFG, key=f"sunum_s9_o_{sn_kod}{KS}")
                 not9 = (f"<b>Not:</b> {kr9} ve önceki yıllar TCMB sektör bilançolarından (yıl sonu), "
                         f"{p9.year} verisi BDDK aylık sektörel kredi dağılımından alınmıştır; en güncel veri {ay(p9)} "
                         f"dönemine aittir. {p9.year} tahsili gecikmiş alacak oranı, {kr9} yıl sonu oranına BDDK takipteki "
@@ -4350,7 +4366,7 @@ with tab_sunum:
             Fs["sira1000"] = Fs["sira"] + np.where(Fs["liste"] == 2, 500, 0)
             cur11, prev11 = Fs[Fs["yil"] == y11], Fs[Fs["yil"] == y11 - 1]
             if not cur11.empty:
-                with st.container(key="slayt_16"):
+                with st.container(key="slayt_16" + KS):
                     top11 = cur11["uretimden_satislar"].sum()
                     ort11 = cur11.merge(prev11[["firma_id", "uretimden_satislar"]], on="firma_id", suffixes=("", "_once"))
                     buy11 = (ort11["uretimden_satislar"].sum() / ort11["uretimden_satislar_once"].sum() - 1) * 100 \
@@ -4432,7 +4448,7 @@ with tab_sunum:
                         fc11.update_xaxes(dtick=None, tickformat=",d", title=dict(text="firma sayısı", font=dict(size=10)))
                         fc11.update_yaxes(tickprefix="%", range=[0, 102])
                         st.markdown('<div class="sub">İlk n firmanın satışlardaki toplam payı</div>', unsafe_allow_html=True)
-                        st.plotly_chart(fc11, width="stretch", config=CFG, key=f"sunum_s11_{sn_kod}")
+                        st.plotly_chart(fc11, width="stretch", config=CFG, key=f"sunum_s11_{sn_kod}{KS}")
                     if PS is not None:
                         satir11 = [[f"<b>{i_}</b>", str(int(r['sira1000'])), r['unvan'], r['il'],
                                     f"<b>{pct(r['uretimden_satislar'] / top11 * 100)}</b>"]
@@ -4485,7 +4501,7 @@ with tab_sunum:
                 il12["favok"] = fv_12.groupby("il")["favok"].sum() / fv_12.groupby("il")["net_satislar"].sum() * 100
                 il12 = il12.drop(index="Belirtilmemiş", errors="ignore").sort_values("satis", ascending=False)
                 if not il12.empty:
-                    with st.container(key="slayt_17"):
+                    with st.container(key="slayt_17" + KS):
                         il12["fbu"] = il12["satis"] / il12["firma"]
                         ipay12 = il12["satis"] / top11 * 100
                         slayt_baslik(17, f"{sn_ad} sektöründe İSO 1000 firmalarının illere göre dağılımı, {y11}")
@@ -4511,7 +4527,7 @@ with tab_sunum:
                             fm1 = il_haritasi(il12["satis"], tl_buyuk, h=250,
                                               hover_ek={k: f"{int(v)} firma" for k, v in il12["firma"].items()})
                             if fm1 is not None:
-                                st.plotly_chart(fm1, width="stretch", config=CFG, key=f"sunum_s12_h1_{sn_kod}")
+                                st.plotly_chart(fm1, width="stretch", config=CFG, key=f"sunum_s12_h1_{sn_kod}{KS}")
                         with h2:
                             st.markdown('<div class="eyebrow" style="margin:.2rem 0">İlk 10 il</div>', unsafe_allow_html=True)
                             th = (f'<th style="text-align:{{a}};font-size:.68rem;color:{MUTED};font-weight:700;border:none;'
@@ -4538,7 +4554,7 @@ with tab_sunum:
                             fm2 = il_haritasi(il12["firma"].astype(float), lambda v: f"{int(v)} firma", h=250,
                                               hover_ek={k: tl_buyuk(v) for k, v in il12["satis"].items()})
                             if fm2 is not None:
-                                st.plotly_chart(fm2, width="stretch", config=CFG, key=f"sunum_s12_h2_{sn_kod}")
+                                st.plotly_chart(fm2, width="stretch", config=CFG, key=f"sunum_s12_h2_{sn_kod}{KS}")
                         if PS is not None:
                             satir12 = [[f"<b>{i_}</b>", k, f"<b>{tl_buyuk(r['satis'])}</b>", pct(ipay12[k]),
                                         str(int(r["firma"])), f'<b><span style="color:{NAVY}">{tl_buyuk(r["fbu"])}</span></b>']
@@ -4596,7 +4612,7 @@ with tab_sunum:
                 i += 1
             return sorted(sec, key=lambda x: x["tarih"] or pd.Timestamp(0, tz="UTC"), reverse=True)
 
-        with st.container(key="slayt_18"):
+        with st.container(key="slayt_18" + KS):
             slayt_baslik(18, f"{sn_ad} · haberler ve raporlar")
             tr13 = [h for h in hb13 if h["dil"] == "tr"]
             en13 = [h for h in hb13 if h["dil"] == "en"]
@@ -4661,7 +4677,7 @@ with tab_sunum:
 
         # ---------------------------------------------------------- slayt 19 ve 20: içi boş 16 kutu
         def bos_kutu_slayti(no: int) -> None:
-            with st.container(key=f"slayt_{no}"):
+            with st.container(key=f"slayt_{no}{KS}"):
                 slayt_baslik(no, f"Sektöre ilişkin riskler · {sn_ad}")
                 if PS is not None:
                     PS.bos_kutular(16, 4)
@@ -4673,7 +4689,16 @@ with tab_sunum:
         bos_kutu_slayti(19)
         bos_kutu_slayti(20)
 
-    sektor_bolumu(sn_kod, sn_ad)
+    if not toplu:
+        sektor_bolumu(sn_kod, sn_ad)
+    else:
+        # tüm sektörler sırayla; her sektörün slaytları 11–20. slaytların aynısıdır, numaralar sıradan devam eder
+        SIRA = 10
+        for k_ in sek_ops:
+            KS = f"__toplu_{k_}"
+            st.markdown(f'<div class="ek-baslik">{ADLAR[k_][1]}</div>', unsafe_allow_html=True)
+            sektor_bolumu(k_, ADLAR[k_][1])
+        KS = "__toplu"
 
     # ---------------------------------------------------------- ek slaytlar
     st.markdown('<div class="ek-baslik">Ek slaytlar</div>', unsafe_allow_html=True)
@@ -4682,7 +4707,7 @@ with tab_sunum:
     slayt_ayrac()
 
     # ---------------------------------------------------------- slayt 21: sektör haritası, yılbaşından bugüne
-    with st.container(key="slayt_21"):
+    with st.container(key="slayt_21" + KS):
         ytd_yil, ytd_ay = int(sue.dropna().index[-1].year), int(sue.dropna().index[-1].month)
         ytd_ad = f"Ocak–{AYLAR_[ytd_ay - 1]} {ytd_yil}" if ytd_ay > 1 else f"Ocak {ytd_yil}"
 
@@ -4769,7 +4794,7 @@ with tab_sunum:
 
     # ---------------------------------------------------------- slayt 22: ücretli çalışan, ciro ve KKO, sektörlere göre
     if "ucretli_calisan" in TS and "ciro" in TS:
-        with st.container(key="slayt_22"):
+        with st.container(key="slayt_22" + KS):
             def sek_son(df: pd.DataFrame) -> pd.DataFrame:
                 d = df.drop(columns="C", errors="ignore")
                 return d[[c for c in d.columns if c in ADLAR]]
@@ -4825,7 +4850,7 @@ with tab_sunum:
                             unsafe_allow_html=True)
                 f5a = sunum_hbar(uc_g, {k: f"{num(uc_v[k] / 1e3, 0)} · {pct(uc_g[k], sign=True)}"
                                         for k in uc_g.index}, BLUE, RED)
-                st.plotly_chart(f5a, width="stretch", config=CFG, key="sunum_s5_uc")
+                st.plotly_chart(f5a, width="stretch", config=CFG, key="sunum_s5_uc" + KS)
                 kol5.append([("eyebrow", f"Ücretli çalışan (bin kişi) · {ay(p_uc)}"),
                              ("sub", "kişi sayısı · geçen yılın aynı ayına göre"), ("fig", f5a)])
             with g2:
@@ -4833,7 +4858,7 @@ with tab_sunum:
                             f'<div class="sub" style="font-size:.72rem">son 12 ay, önceki 12 aya göre</div>',
                             unsafe_allow_html=True)
                 f5b = sunum_hbar(ci_g, {k: pct(ci_g[k], sign=True) for k in ci_g.index}, NAVY, RED)
-                st.plotly_chart(f5b, width="stretch", config=CFG, key="sunum_s5_ciro")
+                st.plotly_chart(f5b, width="stretch", config=CFG, key="sunum_s5_ciro" + KS)
                 kol5.append([("eyebrow", f"Ciro (nominal) · {ay(p_ci)}"),
                              ("sub", "son 12 ay, önceki 12 aya göre"), ("fig", f5b)])
             with g3:
@@ -4845,7 +4870,7 @@ with tab_sunum:
                                 unsafe_allow_html=True)
                     f5c = sunum_hbar(kk_son, {k: f"%{num(kk_son[k])} · %{num(kk_ort[k])}"
                                               for k in kk_son.index}, TEAL, TEAL, eksen0=None)
-                    st.plotly_chart(f5c, width="stretch", config=CFG, key="sunum_s5_kko")
+                    st.plotly_chart(f5c, width="stretch", config=CFG, key="sunum_s5_kko" + KS)
                     kol5.append([("eyebrow", f"Kapasite kullanım oranı · {ay(p_kk)}"),
                                  ("sub", "son ay · son 12 ay ortalaması"), ("fig", f5c)])
             if PS is not None:
@@ -4875,7 +4900,7 @@ with tab_sunum:
         slayt_ayrac()
 
     # ---------------------------------------------------------- slayt 23: kilit sektörler (girdi-çıktı bağlantıları)
-    with st.container(key="slayt_23"):
+    with st.container(key="slayt_23" + KS):
         from pathlib import Path as _P23
         io23 = pd.read_csv(_P23(__file__).parent / "data" / "girdi_cikti_2023_baglanti.csv")
         io23 = io23[io23["no"].between(5, 23)].copy()          # imalat sanayii (C10–C33), 19 sektör
@@ -4939,7 +4964,7 @@ with tab_sunum:
                     num(r.geri, 2), num(r.g, 2), num(r.ileri, 2), num(r.i, 2)] for r in tb23.itertuples()]
         a23, b23 = st.columns([1.55, 1], gap="medium")
         with a23:
-            st.plotly_chart(f23, width="stretch", config=CFG, key="sunum_s23_io")
+            st.plotly_chart(f23, width="stretch", config=CFG, key="sunum_s23_io" + KS)
         with b23:
             st.markdown('<div class="eyebrow" style="margin:.2rem 0">Bağlantı katsayıları ve endeksler</div>',
                         unsafe_allow_html=True)
@@ -4980,14 +5005,42 @@ with tab_sunum:
     slayt_ayrac()
 
     # ---------------------------------------------------------- slayt 24: seçili sektör (slayt 1'in sektör sürümü)
-    uretim_slayti(24, sn_kod, sn_ad, bant=True)
-    slayt_ayrac()
+    if not toplu:
+        uretim_slayti(24, sn_kod, sn_ad, bant=True)
+        slayt_ayrac()
+    else:
+        for k_ in sek_ops:   # her sektörün üretim slaytı (slayt 1'in sektör sürümü), sektör sırasıyla
+            KS = f"__toplu_{k_}"
+            uretim_slayti(24, k_, ADLAR[k_][1], bant=True)
+            slayt_ayrac()
+        KS = "__toplu"
 
     # düzenlenebilir PPTX: dosya, düğmeye basılınca kayıttan üretilir (python-pptx; görüntü yakalama yok)
     _ps, PS = PS, None
     _dosya = re.sub(r"[^A-Za-z0-9]+", "_", trk(f"sunum {sn_ad}").translate(str.maketrans("çğıöşü", "cgiosu"))).strip("_")
     _dg_yer.download_button(f"⬇ {sn_ad} sunumunu indir (PPTX + Excel)", data=lambda: _ps.olustur_paket(_dosya),
-                            file_name=f"{_dosya}.zip", mime="application/zip", key=f"sunum_pptx_indir_{sn_kod}",
+                            file_name=f"{_dosya}.zip", mime="application/zip", key=f"sunum_pptx_indir_{sn_kod}{KS}",
                             width="stretch",
                             help="ZIP: düzenlenebilir sunum ve her slaytın verisinin ayrı sayfada olduğu Excel dosyası. "
                                  "Sunumdaki grafikler bu Excel dosyasına bağlıdır; iki dosyayı aynı klasöre çıkarın.")
+    KS, SIRA = "", None
+
+
+with tab_sunum:
+    sunum_sayfasi()
+
+with tab_toplu:
+    # Tüm sektörlerin slaytları uzun sürdüğünden (sekme açık olmasa da her etkileşimde yeniden çizilir) sayfa
+    # yalnızca istenince hazırlanır ve kapatılabilir.
+    if st.session_state.get("toplu_acik"):
+        _, _kp = st.columns([3, 1.3])
+        _kp.button("✕ Toplu sunumu kapat", width="stretch", key="toplu_kapat",
+                   on_click=lambda: st.session_state.update(toplu_acik=False))
+        sunum_sayfasi(toplu=True)
+    else:
+        st.markdown('<div class="secd">Bu sekmede Sunum sekmesindeki sayfa tüm sektörler için hazırlanır: ilk 10 '
+                    'imalat sanayii slaytının ardından her sektörün slaytları NACE sırasıyla (gıda, içecek, tütün, '
+                    'tekstil …) alt alta gelir; ek slaytlar en sondadır. Sunum ve bağlı Excel dosyası tek ZIP olarak '
+                    'indirilir. Tüm sektörlerin hazırlanması birkaç dakika sürebilir.</div>', unsafe_allow_html=True)
+        st.button("Toplu sunumu hazırla", type="primary", key="toplu_ac",
+                  on_click=lambda: st.session_state.update(toplu_acik=True))
