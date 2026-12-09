@@ -2594,6 +2594,12 @@ with tab_sunum:
                            index=sek_ops.index("C13") if "C13" in sek_ops else 0, key="sunum_sektor",
                            format_func=lambda k: f"{k} · {ADLAR[k][1]}")
     sn_ad = ADLAR[sn_kod][1]
+    # indirme düğmesinin yeri: slaytlar seçili sektör için yeniden hazırlanırken önceki sektörün düğmesi
+    # tıklanamasın diye önce devre dışı bir düğme gösterilir, sonunda indirme düğmesiyle değiştirilir.
+    with _ust_s:
+        _, _dg_sut = st.columns([3, 1.3])
+        _dg_yer = _dg_sut.empty()
+    _dg_yer.button(f"⏳ {sn_ad} sunumu hazırlanıyor…", disabled=True, width="stretch", key=f"sunum_hazir_{sn_kod}")
 
     # ---------------------------------------------------------- slayt 1: sanayi üretimi, yıllık (imalat)
     uretim_slayti(1, s_kod, ss_ad, bant=True, siralama=True)
@@ -4980,10 +4986,8 @@ with tab_sunum:
     # düzenlenebilir PPTX: dosya, düğmeye basılınca kayıttan üretilir (python-pptx; görüntü yakalama yok)
     _ps, PS = PS, None
     _dosya = re.sub(r"[^A-Za-z0-9]+", "_", trk(f"sunum {sn_ad}").translate(str.maketrans("çğıöşü", "cgiosu"))).strip("_")
-    with _ust_s:
-        _, _dg = st.columns([3, 1.3])
-        _dg.download_button("⬇ Sunumu indir (PPTX + Excel)", data=lambda: _ps.olustur_paket(_dosya),
-                            file_name=f"{_dosya}.zip", mime="application/zip", key="sunum_pptx_indir",
+    _dg_yer.download_button(f"⬇ {sn_ad} sunumunu indir (PPTX + Excel)", data=lambda: _ps.olustur_paket(_dosya),
+                            file_name=f"{_dosya}.zip", mime="application/zip", key=f"sunum_pptx_indir_{sn_kod}",
                             width="stretch",
                             help="ZIP: düzenlenebilir sunum ve her slaytın verisinin ayrı sayfada olduğu Excel dosyası. "
                                  "Sunumdaki grafikler bu Excel dosyasına bağlıdır; iki dosyayı aynı klasöre çıkarın.")
