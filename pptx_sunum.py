@@ -290,7 +290,8 @@ class Sunum:
           ("Ortalama", "satir_ort", ["Sütun 1", "Sütun 2", …])          =AVERAGE(X1[r], X2[r], …)
           ("Toplam", "satir_top", ["Sütun 1", "Sütun 2", …])            =SUM(X1[r]:Xn[r])
           ("10 yıllık ortalama", "son_ort", "Kaynak sütun", n)         =AVERAGE(sütunun son n değeri)
-          ("Serbest", "formul", "={Sütun A}/{Sütun B@-1}*100")         sütun adlarıyla formül ({Ad@-1}: üst satır)
+          ("Serbest", "formul", "={Sütun A}/{Sütun B@-1}*100")         sütun adlarıyla formül ({Ad@-1}: üst satır,
+                                                                       {Ad@son}: tablonun son satırı)
         ozet: tablonun altına özet satırları [("Etiket", "=SUM({Sütun})/…")]; {Sütun} tüm sütun aralığıdır.
           ("Yıllık", "yillik", "Kaynak sütun", son_ay)  aylık seriden yıllık ortalama, yıllık değişim ve yılbaşından
                                                         son_ay'a kadar dönem değişimi tablosu (AVERAGEIFS);
@@ -533,12 +534,15 @@ def ham_yaz(ws, satir: int, b: dict) -> int:
             ws.cell(bas, j, ad).font = Font(bold=True, color="203764")
             for r in range(ilk, son + 1):
                 def _y(m, r=r):
-                    ad_, ofs = m.group(1), int(m.group(2) or 0)
+                    ad_ = m.group(1)
+                    if ad_ in kol and m.group(2) == "son":       # {Sütun@son}: tablonun son satırı (sabit)
+                        return f"${kol[ad_]}${son}"
+                    ofs = int(m.group(2) or 0)
                     if ad_ not in kol or not (ilk <= r + ofs <= son):
                         raise KeyError(ad_)
                     return f"{kol[ad_]}{r + ofs}"
                 try:
-                    f = re.sub(r"\{([^{}@]+)(?:@([+-]\d+))?\}", _y, t[2])
+                    f = re.sub(r"\{([^{}@]+)(?:@([+-]\d+|son))?\}", _y, t[2])
                 except KeyError:
                     continue
                 ws.cell(r, j, f'=IFERROR({f[1:]},"")' if f.startswith("=") else f).number_format = "0.00"
@@ -1544,8 +1548,12 @@ def karma_grafik(sl, x, y, w, h, kategoriler, seriler, cizgi_s, yazi=8.5):
     pl = ch.plots[0]
     pl.gap_width, pl.overlap = 55, 100
     _ortak_eksen(ch, yazi, True)
+    # eksen veriye göre: en uzun sütun yüksekliğin %80'i (üstteki bant çizgi ve etiketleri için)
     yigin_top = [sum(float(s["degerler"][i] or 0) for s in seriler) for i in range(len(kategoriler))]
-    ch.value_axis.minimum_scale, ch.value_axis.maximum_scale = 0, max(yigin_top) * 1.9
+    ust_c = max([v for v in yigin_top if math.isfinite(v)] or [0])
+    ch.value_axis.minimum_scale = 0
+    if ust_c > 0:
+        ch.value_axis.maximum_scale = ust_c / .8
     for s, ser in zip(seriler, pl.series):
         ser.invert_if_negative = False
         rk = (s.get("renkler") or [R["NAVY"]])[0] or R["NAVY"]
@@ -1644,7 +1652,11 @@ def karma_grafik(sl, x, y, w, h, kategoriler, seriler, cizgi_s, yazi=8.5):
     # ikincil eksenler: görünmez kategori ekseni + sağda değer ekseni (yüzde)
     vals = cizgi_s["degerler"]
     aralik = (max(vals) - min(vals)) or 2
-    alt_, ust_ = 0, max(vals) * 1.15     # sağ eksen sıfırdan; çizgi çubukların üstündeki bantta kalır
+    # çubuk ekseni otomatik olduğundan çizgi grafiğin üst bandında (yüksekliğin ~%84–96'sı) tutulur; sağ eksen
+    # bu bandı ölçeklemek içindir, yazıları gizlidir (değerler çizginin etiketlerinde)
+    bant = aralik / .12
+    ust_ = max(vals) + .04 * bant
+    alt_ = ust_ - bant
     son_eksen = plotArea.findall(qn("c:valAx"))[-1]
     cat2 = E("c:catAx")
     for el in (E("c:axId", val=50010), ):
@@ -1670,12 +1682,12 @@ def karma_grafik(sl, x, y, w, h, kategoriler, seriler, cizgi_s, yazi=8.5):
     sc2.append(E("c:max", val=round(ust_, 2)))
     sc2.append(E("c:min", val=round(alt_, 2)))
     val2.append(sc2)
-    val2.append(E("c:delete", val=0))
+    val2.append(E("c:delete", val=0))   # eksen silinmez (bazı uygulamalar silinen eksenin ölçeğini yok sayar)
     val2.append(E("c:axPos", val="r"))
     val2.append(E("c:numFmt", formatCode='"%"0', sourceLinked=0))
     val2.append(E("c:majorTickMark", val="none"))
     val2.append(E("c:minorTickMark", val="none"))
-    val2.append(E("c:tickLblPos", val="nextTo"))
+    val2.append(E("c:tickLblPos", val="none"))   # yazısız
     vsp = E("c:spPr")
     vln = vsp.makeelement(qn("a:ln"), {})
     vln.append(vln.makeelement(qn("a:noFill"), {}))
@@ -1811,7 +1823,8 @@ def _grafik_ekle(sl, fig, x, y, w, h, veri_adi=""):
                                           konum=True)]
             lejant_ = True
             ch = cubuk_grafigi(sl, x, y, w, h, kategoriler, seriler, yatay, yigin, float(lay.bargap or .3), ters,
-                               None, lejant_, yazi, ekler=ekler, veri_adi=veri_adi)
+                               None, lejant_, yazi, ekler=ekler, veri_adi=veri_adi,
+                               dikey_etiket=not yatay and lay.xaxis.tickangle in (-90, 270))
             if yatay:
                 noktalari_ekle_yatay(ch, n_kat, renkler[0], ch._eksen_araligi or [0, 100])
             else:
