@@ -159,6 +159,13 @@ def tuik_() -> dict:
     except Exception as e:
         hatalar["nace34"] = str(e)
         print(f"  nace34: HATA {e}")
+
+    # Yıllık Sanayi ve Hizmet İstatistikleri: sektörlerin üretim değeri (Sunum 2. slayt, üretim payları)
+    try:
+        yillik_sanayi(c)
+    except Exception as e:
+        hatalar["yillik_uretim_degeri"] = str(e)
+        print(f"  yillik_uretim_degeri: HATA {e}")
     return {"tuik": datetime.now().isoformat(timespec="minutes"), "tuik_hatalar": hatalar}
 
 
@@ -212,6 +219,37 @@ def iso500(yillar: tuple[int, ...] = (2024, 2025)) -> dict:
     df.to_csv(DATA / "iso500.csv", index=False)
     print(f"  iso500.csv: {len(df)} satır")
     return {"iso500": datetime.now().isoformat(timespec="minutes")}
+
+
+def yillik_sanayi(c: "tuik.TuikClient") -> None:
+    """Yıllık Sanayi ve Hizmet İstatistikleri: imalat sanayii (C) ve 2'li/3'lü NACE sektörlerinin üretim değeri (TL).
+
+    NACE Rev.2 serisi (DF_YAPISAL_EFGTG) ve TÜİK'in NACE Rev.2.1'e geçtiği yıllar için NACE Rev.2.1 serisi
+    (DF_YAPISAL_EFGTG_NACEREV21; Rev.2'de bulunmayan yıllar eklenir, imalat bölümleri iki sürümde de aynı kodlu).
+    Gizli (CONF = C) değerler boş bırakılır. Çıktı: data/tuik_yillik_uretim_degeri.csv (satır = yıl, sütun = NACE).
+    """
+    GOSTERGE = "8"                       # Üretim değeri (TL)
+    parcalar = []
+    for df_id, boyut, gizli in (("DF_YAPISAL_EFGTG", "ACTIVITY_NACE_REV2", "CONF"),
+                                ("DF_YAPISAL_EFGTG_NACEREV21", "EKONOMIK_FAALIYET_NACE_REV_2_1", "CONF_STATUS")):
+        t0 = time.time()
+        d = c.data(df_id, "all", start="2009")
+        print(f"  {df_id}: {len(d)} gözlem ({time.time() - t0:.0f} sn)")
+        d = d[(d["TEMEL_GOSTERGE_YILLIK_SANAYI_VE_HIZMET"].astype(str) == GOSTERGE)
+              & d[boyut].astype(str).str.fullmatch(r"C(\d{2,3})?", na=False)]
+        if "YAYIM_DONEMI" in d:
+            d = d[d["YAYIM_DONEMI"] == d["YAYIM_DONEMI"].max()]
+        if gizli in d:
+            d = d[d[gizli].astype(str) != "C"]
+        parcalar.append(d.pivot_table(index="TIME_PERIOD", columns=boyut, values="OBS_VALUE", aggfunc="first"))
+    t = parcalar[0]
+    for ek in parcalar[1:]:            # yeni sürüm yalnızca eski sürümde olmayan yıllar için
+        t = pd.concat([t, ek.loc[[y for y in ek.index if y not in t.index]]])
+    t.index = t.index.astype(int)
+    t = t.sort_index()
+    t.index.name = "yil"
+    t.to_csv(DATA / "tuik_yillik_uretim_degeri.csv")
+    print(f"  tuik_yillik_uretim_degeri.csv: {t.index.min()}–{t.index.max()}, {t.shape[1]} sütun")
 
 
 def main(argv: list[str]) -> int:

@@ -198,6 +198,59 @@ def yukseklik_tahmini(s: str, genislik: float, boy: float, satir=1.18) -> float:
     return n_satir * boy / 72 * satir + .02
 
 
+GRAFIK_BASLIK = 11     # grafik başlıkları (punto)
+EKSEN_YAZI = 9         # grafik eksen yazıları (punto)
+TABLO_YAZI_MIN = 9     # tablolarda en küçük yazı (punto)
+
+
+def _eksen_yazi(sl, boy: float) -> None:
+    """Grafiklerdeki tüm eksen (kategori, değer, tarih) yazılarını aynı puntoya getirir."""
+    sz = str(int(boy * 100))
+    for sh in sl.shapes:
+        if not (getattr(sh, "has_chart", False) and sh.has_chart):
+            continue
+        cs = sh.chart._chartSpace
+        for tag in ("c:catAx", "c:valAx", "c:dateAx"):
+            for ax in cs.iter(qn(tag)):
+                txPr = ax.find(qn("c:txPr"))
+                if txPr is None:
+                    txPr = ax.makeelement(qn("c:txPr"), {})
+                    txPr.append(txPr.makeelement(qn("a:bodyPr"), {}))
+                    txPr.append(txPr.makeelement(qn("a:lstStyle"), {}))
+                    p_ = txPr.makeelement(qn("a:p"), {})
+                    pPr = p_.makeelement(qn("a:pPr"), {})
+                    pPr.append(pPr.makeelement(qn("a:defRPr"), {}))
+                    p_.append(pPr)
+                    p_.append(p_.makeelement(qn("a:endParaRPr"), {"lang": "tr-TR"}))
+                    txPr.append(p_)
+                    # şemadaki yeri: crossAx'tan önce (numFmt, tickMark, tickLblPos, spPr'den sonra)
+                    ca = ax.find(qn("c:crossAx"))
+                    if ca is not None:
+                        ca.addprevious(txPr)
+                    else:
+                        ax.append(txPr)
+                drs = list(txPr.iter(qn("a:defRPr")))
+                if not drs:
+                    for pPr in txPr.iter(qn("a:pPr")):
+                        drs.append(pPr.makeelement(qn("a:defRPr"), {}))
+                        pPr.insert(0, drs[-1])
+                for dr in drs:
+                    dr.set("sz", sz)
+
+
+def _tablo_yazi(sl, en_az: float) -> None:
+    """Tablolarda en küçük punto: daha küçük yazılar en_az'a çıkarılır."""
+    sz_min = int(en_az * 100)
+    for sh in sl.shapes:
+        if not (getattr(sh, "has_table", False) and sh.has_table):
+            continue
+        for el in sh.table._tbl.iter():
+            if el.tag in (qn("a:rPr"), qn("a:defRPr"), qn("a:endParaRPr")):
+                sz = el.get("sz")
+                if sz is not None and int(sz) < sz_min:
+                    el.set("sz", str(sz_min))
+
+
 def _eksen_temizle(sl) -> None:
     """Grafik eksenlerinde sonlu olmayan (NaN/sonsuz) alt-üst sınırları siler. Verisi boş bir seri eksen sınırını
     NaN yapabilir; PowerPoint 'val="nan"' gördüğünde dosyayı bozuk sayıp onarmak ister. Sınır silinince eksen
@@ -290,7 +343,8 @@ class Sunum:
           ("Ortalama", "satir_ort", ["Sütun 1", "Sütun 2", …])          =AVERAGE(X1[r], X2[r], …)
           ("Toplam", "satir_top", ["Sütun 1", "Sütun 2", …])            =SUM(X1[r]:Xn[r])
           ("10 yıllık ortalama", "son_ort", "Kaynak sütun", n)         =AVERAGE(sütunun son n değeri)
-          ("Serbest", "formul", "={Sütun A}/{Sütun B@-1}*100")         sütun adlarıyla formül ({Ad@-1}: üst satır)
+          ("Serbest", "formul", "={Sütun A}/{Sütun B@-1}*100")         sütun adlarıyla formül ({Ad@-1}: üst satır,
+                                                                       {Ad@son}: tablonun son satırı)
         ozet: tablonun altına özet satırları [("Etiket", "=SUM({Sütun})/…")]; {Sütun} tüm sütun aralığıdır.
           ("Yıllık", "yillik", "Kaynak sütun", son_ay)  aylık seriden yıllık ortalama, yıllık değişim ve yılbaşından
                                                         son_ay'a kadar dönem değişimi tablosu (AVERAGEIFS);
@@ -321,6 +375,8 @@ class Sunum:
                 continue
             Slayt(sl, s).ciz()
             _eksen_temizle(sl)
+            _eksen_yazi(sl, EKSEN_YAZI)
+            _tablo_yazi(sl, TABLO_YAZI_MIN)
             if bag is not None:
                 bag.slayt(sl, s)
         b = io.BytesIO()
@@ -533,12 +589,15 @@ def ham_yaz(ws, satir: int, b: dict) -> int:
             ws.cell(bas, j, ad).font = Font(bold=True, color="203764")
             for r in range(ilk, son + 1):
                 def _y(m, r=r):
-                    ad_, ofs = m.group(1), int(m.group(2) or 0)
+                    ad_ = m.group(1)
+                    if ad_ in kol and m.group(2) == "son":       # {Sütun@son}: tablonun son satırı (sabit)
+                        return f"${kol[ad_]}${son}"
+                    ofs = int(m.group(2) or 0)
                     if ad_ not in kol or not (ilk <= r + ofs <= son):
                         raise KeyError(ad_)
                     return f"{kol[ad_]}{r + ofs}"
                 try:
-                    f = re.sub(r"\{([^{}@]+)(?:@([+-]\d+))?\}", _y, t[2])
+                    f = re.sub(r"\{([^{}@]+)(?:@([+-]\d+|son))?\}", _y, t[2])
                 except KeyError:
                     continue
                 ws.cell(r, j, f'=IFERROR({f[1:]},"")' if f.startswith("=") else f).number_format = "0.00"
@@ -662,7 +721,14 @@ def _sayiya(v: str):
 
 
 SABIT = {"altbaslik": .34, "kaynak": None, "not": None}
-KPI_H, IZGARA_SATIR = .96, .96 + .05 + .2 + 3 * .2   # kart yüksekliği; kart + sıralama tablosu
+KPI_H, IZGARA_SATIR = .96, .96 + .05 + .3 + 3 * .21  # kart yüksekliği; kart + sıralama tablosu (9 punto)
+# KPI kartlarının altındaki dar sıralama tablolarında 9 punto sığsın diye kısa sektör adları
+IZGARA_KISA = {"Elektronik ve optik": "Elektronik", "Diğer ulaşım araçları": "Diğer ulaşım",
+               "Makine ve ekipman": "Makine", "Kauçuk ve plastik": "Kauçuk-plastik",
+               "Elektrikli teçhizat": "Elektrikli teç.", "Kurulum ve onarım": "Kurulum-onarım",
+               "Motorlu taşıtlar": "Motorlu taşıt", "Mineral ürünler": "Mineral ürün",
+               "Metalik olmayan mineral": "Mineral ürün", "Metal ürünleri": "Metal ürün",
+               "Ağaç ürünleri": "Ağaç ürün", "Diğer imalat": "Diğer imalat"}
 
 
 class Slayt:
@@ -768,9 +834,10 @@ class Slayt:
             ty = yy + KPI_H + .06
             tw = (kw - .1) / 2
             for j, (bas, liste) in enumerate((("En yüksek 3", ust3), ("En düşük 3", alt3))):
-                satirlar = [[ad, f'<b><span style="color:{rk}">{v}</span></b>'] for ad, v, rk in liste]
+                satirlar = [[IZGARA_KISA.get(ad, ad), f'<b><span style="color:{rk}">{v}</span></b>']
+                            for ad, v, rk in liste]
                 tablo_ekle(self.sl, x + j * (tw + .1), ty, tw, IZGARA_SATIR - KPI_H - .05, [bas, ""], satirlar,
-                           ["l", "r"], [1.9, 1], boy=6.5, sikistir=True)
+                           ["l", "r"], [2.05, 1], boy=TABLO_YAZI_MIN, sikistir=True)
 
     def _kpi_kart(self, o, x, y, kw, h):
         """KPI kartı: solda etiket/değer/not, sağda dikeyde ortalı kıvılcım grafiği."""
@@ -918,7 +985,9 @@ class Slayt:
 
         def oh(o):
             t = o[0]
-            if t in ("eyebrow", "sub", "baslik2"):
+            if t == "eyebrow":                   # grafik başlığı: 11 punto, uzunsa iki satır
+                return max(.3, yukseklik_tahmini(duz(o[1]).upper(), w, GRAFIK_BASLIK, 1.1) + .06)
+            if t in ("sub", "baslik2"):
                 return sabit_h[t] if t != "sub" else yukseklik_tahmini(o[1], w, 8) + .02
             if t == "bosluk":
                 return o[1]
@@ -940,7 +1009,8 @@ class Slayt:
             if t in ("eyebrow", "baslik2", "metin") and duz(o[1]).strip():
                 veri_adi = duz(o[1]).strip()
             if t == "eyebrow":
-                metin_kutusu(self.sl, x, yy, w, hh, o[1].upper(), 8, R["BLUE"], True, html=False)
+                metin_kutusu(self.sl, x, yy, w, hh, o[1].upper(), GRAFIK_BASLIK, R["BLUE"], True, html=False,
+                             satir=1.05)
             elif t == "sub":
                 metin_kutusu(self.sl, x, yy, w, hh, o[1], 8, R["MUTED"])
             elif t == "baslik2":
@@ -1544,8 +1614,12 @@ def karma_grafik(sl, x, y, w, h, kategoriler, seriler, cizgi_s, yazi=8.5):
     pl = ch.plots[0]
     pl.gap_width, pl.overlap = 55, 100
     _ortak_eksen(ch, yazi, True)
+    # eksen veriye göre: en uzun sütun yüksekliğin %80'i (üstteki bant çizgi ve etiketleri için)
     yigin_top = [sum(float(s["degerler"][i] or 0) for s in seriler) for i in range(len(kategoriler))]
-    ch.value_axis.minimum_scale, ch.value_axis.maximum_scale = 0, max(yigin_top) * 1.9
+    ust_c = max([v for v in yigin_top if math.isfinite(v)] or [0])
+    ch.value_axis.minimum_scale = 0
+    if ust_c > 0:
+        ch.value_axis.maximum_scale = ust_c / .8
     for s, ser in zip(seriler, pl.series):
         ser.invert_if_negative = False
         rk = (s.get("renkler") or [R["NAVY"]])[0] or R["NAVY"]
@@ -1644,7 +1718,11 @@ def karma_grafik(sl, x, y, w, h, kategoriler, seriler, cizgi_s, yazi=8.5):
     # ikincil eksenler: görünmez kategori ekseni + sağda değer ekseni (yüzde)
     vals = cizgi_s["degerler"]
     aralik = (max(vals) - min(vals)) or 2
-    alt_, ust_ = 0, max(vals) * 1.15     # sağ eksen sıfırdan; çizgi çubukların üstündeki bantta kalır
+    # çubuk ekseni otomatik olduğundan çizgi grafiğin üst bandında (yüksekliğin ~%84–96'sı) tutulur; sağ eksen
+    # bu bandı ölçeklemek içindir, yazıları gizlidir (değerler çizginin etiketlerinde)
+    bant = aralik / .12
+    ust_ = max(vals) + .04 * bant
+    alt_ = ust_ - bant
     son_eksen = plotArea.findall(qn("c:valAx"))[-1]
     cat2 = E("c:catAx")
     for el in (E("c:axId", val=50010), ):
@@ -1670,12 +1748,12 @@ def karma_grafik(sl, x, y, w, h, kategoriler, seriler, cizgi_s, yazi=8.5):
     sc2.append(E("c:max", val=round(ust_, 2)))
     sc2.append(E("c:min", val=round(alt_, 2)))
     val2.append(sc2)
-    val2.append(E("c:delete", val=0))
+    val2.append(E("c:delete", val=0))   # eksen silinmez (bazı uygulamalar silinen eksenin ölçeğini yok sayar)
     val2.append(E("c:axPos", val="r"))
     val2.append(E("c:numFmt", formatCode='"%"0', sourceLinked=0))
     val2.append(E("c:majorTickMark", val="none"))
     val2.append(E("c:minorTickMark", val="none"))
-    val2.append(E("c:tickLblPos", val="nextTo"))
+    val2.append(E("c:tickLblPos", val="none"))   # yazısız
     vsp = E("c:spPr")
     vln = vsp.makeelement(qn("a:ln"), {})
     vln.append(vln.makeelement(qn("a:noFill"), {}))
@@ -1811,7 +1889,8 @@ def _grafik_ekle(sl, fig, x, y, w, h, veri_adi=""):
                                           konum=True)]
             lejant_ = True
             ch = cubuk_grafigi(sl, x, y, w, h, kategoriler, seriler, yatay, yigin, float(lay.bargap or .3), ters,
-                               None, lejant_, yazi, ekler=ekler, veri_adi=veri_adi)
+                               None, lejant_, yazi, ekler=ekler, veri_adi=veri_adi,
+                               dikey_etiket=not yatay and lay.xaxis.tickangle in (-90, 270))
             if yatay:
                 noktalari_ekle_yatay(ch, n_kat, renkler[0], ch._eksen_araligi or [0, 100])
             else:

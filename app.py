@@ -9,7 +9,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from data import (SEKTORLER, ay, ay_kisa, guncelleme_bilgisi, load, load_geojson, load_iso500, load_kredi, load_urunler, pazar_tablosu, load_nace34, load_tuik, num, pct, son_gecerli,
+from data import (SEKTORLER, ay, ay_kisa, guncelleme_bilgisi, load, load_geojson, load_iso500, load_kredi, load_urunler, pazar_tablosu, load_nace34, load_tuik, load_yillik_uretim, num, pct, son_gecerli,
                   veri_surumu, yoy)
 
 st.set_page_config(page_title="Sektör veri atlası", page_icon="📊", layout="wide",
@@ -2415,13 +2415,22 @@ def kisa_sektor(k: str) -> str:
     return "İmalat sanayii" if k == "C" else ADLAR[k][1].replace("Metalik olmayan mineral", "Mineral ürünler")
 
 
-def uretim_payi() -> pd.DataFrame:
-    """2'li NACE sektörlerinin imalat sanayii üretim (satış) değeri içindeki payı (%), yıl x sektör."""
-    if U is None:
+def uretim_degeri() -> pd.DataFrame:
+    """Yıllık Sanayi ve Hizmet İstatistikleri: imalat sanayii (C) ve 2'li NACE sektörlerinin üretim değeri (TL),
+    yıl x sektör. TÜİK'in gizli tuttuğu değerler boştur."""
+    d = load_yillik_uretim(_SURUM)
+    if d.empty or "C" not in d:
         return pd.DataFrame()
-    d = U.deger.groupby(U.bilgi["nace"].reindex(U.deger.index)).sum(min_count=1)
-    d = d[[c for c in d.columns if d[c].notna().any()]]
-    return (d / d.sum() * 100).T.rename(index=int)
+    return d[["C"] + [k for k in d.columns if k in ADLAR]].dropna(subset=["C"])
+
+
+def uretim_payi() -> pd.DataFrame:
+    """2'li NACE sektörlerinin imalat sanayii üretim değeri içindeki payı (%), yıl x sektör (Yıllık Sanayi ve
+    Hizmet İstatistikleri; pay = sektörün üretim değeri / imalat sanayii toplamı × 100, gizli değerler boş)."""
+    d = uretim_degeri()
+    if d.empty:
+        return pd.DataFrame()
+    return d.drop(columns="C").div(d["C"], axis=0) * 100
 
 
 def ytd_seri(seviye: pd.Series) -> pd.Series:
@@ -2772,7 +2781,7 @@ def sunum_sayfasi(toplu: bool = False, kisa: bool = False) -> None:
                           legend=dict(orientation="h", y=1.08, x=0, font=dict(size=10, color=INK)),
                           paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                           font=dict(family=FONT, size=10, color=MUTED))
-        f2b.update_xaxes(tickangle=-60, tickfont=dict(size=9, color=INK), showgrid=False, linecolor=LINE)
+        f2b.update_xaxes(tickangle=-90, tickfont=dict(size=9, color=INK), showgrid=False, linecolor=LINE)
         f2b.update_yaxes(showgrid=True, gridcolor="#E7E6E6", ticksuffix="%", zeroline=True, zerolinecolor="#A6A6A6")
         with q2_:
             st.markdown(f'<div class="eyebrow" style="margin:.2rem 0">Sanayi üretim endeksi büyümesi '
@@ -2782,20 +2791,23 @@ def sunum_sayfasi(toplu: bool = False, kisa: bool = False) -> None:
         if PS is not None:
             PS.satir(kol2)
         if pay_yil:
-            d2 = U.deger.groupby(U.bilgi["nace"].reindex(U.deger.index)).sum(min_count=1)
+            d2 = uretim_degeri().T
             yil2 = [y for y in d2.columns if pay_yil - 9 <= int(y) <= pay_yil]
             d2 = d2[yil2].copy()
             d2.columns = [str(int(y)) for y in yil2]
-            d2.index = [kisa_sektor(k) if k in ADLAR else k for k in d2.index]
+            d2 = d2.loc[[k for k in d2.index if k != "C"] + ["C"]]   # imalat toplamı en altta
+            d2.index = ["İmalat sanayii (toplam)" if k == "C" else kisa_sektor(k) for k in d2.index]
             d2.index.name = "Sektör"
-            ham("Üretim değeri (satış değeri, TL), sektörlere ve yıllara göre", d2,
-                "Pay (%): sektörün üretim değeri / o yılki toplam üretim değeri × 100.\n"
+            ham("Üretim değeri (TL), sektörlere ve yıllara göre", d2,
+                "Pay (%): sektörün üretim değeri / o yılki imalat sanayii toplam üretim değeri (son satır) × 100. "
+                "Boş hücreler TÜİK'in gizli tuttuğu değerlerdir.\n"
                 f"10 yıllık ortalama pay: {pay_yil - 9}–{pay_yil} yıllarının paylarının basit ortalaması.",
-                [(f"{y} payı (%)", "pay", y) for y in d2.columns]
+                [(f"{y} payı (%)", "formul", f"={{{y}}}/{{{y}@son}}*100") for y in d2.columns]
                 + [(f"{pay_yil - 9}–{pay_yil} ortalama pay (%)", "satir_ort", [f"{y} payı (%)" for y in d2.columns]),
                    (f"{pay_yil} payı − ortalama (puan)", "fark", f"{pay_yil} payı (%)",
                     f"{pay_yil - 9}–{pay_yil} ortalama pay (%)")],
-                "TÜİK, sanayi ürün istatistikleri (PRODTR), ürünler NACE 2'li sektörlere toplanmıştır")
+                "TÜİK, Yıllık Sanayi ve Hizmet İstatistikleri (ekonomik faaliyetlere göre temel göstergeler, üretim "
+                "değeri; NACE Rev.2, son yıl NACE Rev.2.1 öncül)")
         ya_tab = {}
         for k in ["C"] + sek2:
             sv = (sue if k == "C" else S[k]).dropna()
@@ -2819,7 +2831,7 @@ def sunum_sayfasi(toplu: bool = False, kisa: bool = False) -> None:
             "TÜİK, sanayi üretim endeksi (takvim etkisinden arındırılmış, 2021=100), TCMB EVDS üzerinden")
         ay2 = pd.DataFrame({kisa_sektor(k): (sue if k == "C" else S[k]) for k in ["C"] + sek2})
         ham("Sanayi üretim endeksi, aylık değerler (2021=100)", ay2[ay2.index.year >= son_tam - 10])
-        src(f"TÜİK, sanayi ürün istatistikleri (üretim değeri: PRODTR satış değeri, {pay_yil}; 10 yıllık ortalama "
+        src(f"TÜİK, Yıllık Sanayi ve Hizmet İstatistikleri (üretim değeri, {pay_yil}; 10 yıllık ortalama "
             f"{pay_yil - 9}–{pay_yil}) · TÜİK, sanayi üretim endeksi (takvim etkisinden arındırılmış, 2021=100), TCMB EVDS "
             f"üzerinden · {son_tam} büyümesi yıllık ortalama endekse göre; {dn2} büyümesi dönem ortalamasının geçen yılın "
             f"aynı dönemine göre değişimi; 10 yıllık ortalama {son_tam - 10}–{son_tam} bileşik yıllık büyüme")
@@ -3781,11 +3793,13 @@ def sunum_sayfasi(toplu: bool = False, kisa: bool = False) -> None:
                                       paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                                       font=dict(family=FONT, size=11, color=MUTED),
                                       legend=dict(orientation="h", y=1.02, yanchor="bottom", x=0, font=dict(color=INK, size=11)),
-                                      yaxis=dict(visible=False, range=[0, SP10["pazar"].max() * 1.5]),
-                                      # ithalat payı çizgisi barların üstündeki bantta kalsın (etiketler çakışmasın)
+                                      # eksen veriye göre: en uzun sütun yüksekliğin %80'i, üst bant çizgi için
+                                      yaxis=dict(visible=False, range=[0, SP10["pazar"].max() / .8]),
+                                      # ithalat payı çizgisi grafiğin üst bandında kalsın (çubuk ekseni otomatik)
                                       yaxis2=dict(overlaying="y", side="right", visible=False,
-                                                  range=[SP10["ith_pay"].min() - 6 * max(np.ptp(SP10["ith_pay"]), 2),
-                                                         SP10["ith_pay"].max() + 1.2 * max(np.ptp(SP10["ith_pay"]), 2)]))
+                                                  range=[SP10["ith_pay"].max() + .04 * max(np.ptp(SP10["ith_pay"]), 2) / .12
+                                                         - max(np.ptp(SP10["ith_pay"]), 2) / .12,
+                                                         SP10["ith_pay"].max() + .04 * max(np.ptp(SP10["ith_pay"]), 2) / .12]))
                     f10.update_xaxes(type="category", showgrid=False, linecolor=LINE)
                     st.plotly_chart(f10, width="stretch", config=CFG, key=f"sunum_s10_{sn_kod}{KS}")
                     if PS is not None:   # solda 6,5 × 6,5 cm metin, sağda 25 × 7 cm grafik; çizgiye yapışık

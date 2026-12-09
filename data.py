@@ -178,6 +178,15 @@ def load_tuik(surum: float = 0) -> TuikVeri:
 
 
 @st.cache_data(show_spinner=False)
+def load_yillik_uretim(surum: float = 0) -> pd.DataFrame:
+    """Yıllık Sanayi ve Hizmet İstatistikleri: üretim değeri (TL), satır = yıl, sütun = NACE (C, C10, C101 …)."""
+    f = DATA_DIR / "tuik_yillik_uretim_degeri.csv"
+    if not f.exists():
+        return pd.DataFrame()
+    return pd.read_csv(f, index_col=0).sort_index()
+
+
+@st.cache_data(show_spinner=False)
 def load_nace34(surum: float = 0) -> tuple[pd.DataFrame, dict[str, str]]:
     f = DATA_DIR / "tuik_nace34.csv"
     if not f.exists():
