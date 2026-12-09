@@ -257,6 +257,30 @@ class Sunum:
         self.slaytlar.append(dict(no=None, baslik=metin, bloklar=[], ara=True))
         return self
 
+    def ham(self, baslik: str, df, islem: str = "", turet: list | None = None, kaynak: str = "",
+            ozet: list | None = None):
+        """Slayta çizilmez; Excel veri kitabında bu slaytın sayfasına yazılır: verinin özgün hali (df; indeks ilk
+        sütun) ve üzerinde yapılan işlemler. islem: işlemlerin açıklaması. turet: Excel formülüyle eklenecek sütunlar:
+          ("Yıllık değişim (%)", "degisim", "Kaynak sütun", gecikme)   =(X[r]/X[r-gecikme]-1)*100
+          ("12 aylık ortalama", "ort", "Kaynak sütun", n)              =AVERAGE(X[r-n+1]:X[r])
+          ("12 aylık toplam", "toplam", "Kaynak sütun", n)             =SUM(X[r-n+1]:X[r])
+          ("Pay (%)", "pay", "Kaynak sütun")                           =X[r]/SUM(X)*100
+          ("Oran (%)", "oran", "Pay sütunu", "Payda sütunu")           =X[r]/Y[r]*100
+          ("Endeks", "ort_bol", "Kaynak sütun")                        =X[r]/AVERAGE(X)
+          ("Fark", "fark", "Kaynak sütun", "Diğer sütun")              =X[r]-Y[r]
+          ("Değişim (%)", "degisim_s", "Sütun", "Önceki sütun")         =(X[r]/Y[r]-1)*100
+          ("Bileşik büyüme (%)", "bilesik", "Son", "İlk", n)           =((X[r]/Y[r])^(1/n)-1)*100
+          ("Ortalama", "satir_ort", ["Sütun 1", "Sütun 2", …])          =AVERAGE(X1[r], X2[r], …)
+          ("Toplam", "satir_top", ["Sütun 1", "Sütun 2", …])            =SUM(X1[r]:Xn[r])
+          ("10 yıllık ortalama", "son_ort", "Kaynak sütun", n)         =AVERAGE(sütunun son n değeri)
+          ("Serbest", "formul", "={Sütun A}/{Sütun B@-1}*100")         sütun adlarıyla formül ({Ad@-1}: üst satır)
+        ozet: tablonun altına özet satırları [("Etiket", "=SUM({Sütun})/…")]; {Sütun} tüm sütun aralığıdır.
+          ("Yıllık", "yillik", "Kaynak sütun", son_ay)  aylık seriden yıllık ortalama, yıllık değişim ve yılbaşından
+                                                        son_ay'a kadar dönem değişimi tablosu (AVERAGEIFS);
+                                                        5. öğe "toplam" ise ortalama yerine toplam (SUMIFS)"""
+        return self._ekle(tur="ham", baslik=baslik, df=df, islem=islem, turet=turet or [], kaynak=kaynak,
+                          ozet=ozet or [])
+
     def not_(self, html: str):
         return self._ekle(tur="not", html=html)
 
@@ -378,6 +402,18 @@ class VeriKitabi:
                         if i == 0:
                             h.font = Font(bold=True)
                 satir += len(tb.rows) + 2
+        hamlar = [b for b in kayit["bloklar"] if b["tur"] == "ham"]
+        if hamlar:
+            if ws is None:
+                ws = self._sayfa(sayfa_ad, kayit)
+                satir = 3
+            satir += 1
+            ws.cell(satir, 1, "Verinin özgün hali ve yapılan işlemler").font = Font(bold=True, size=12)
+            ws.cell(2, 1, f"Grafik verilerinin altında, {satir}. satırdan itibaren: verinin özgün hali ve yapılan "
+                          f"işlemler (türetilmiş sütunlar Excel formülüdür)").font = Font(italic=True, color="595959")
+            satir += 2
+            for b in hamlar:
+                satir = ham_yaz(ws, satir, b) + 2
         if ws is not None:
             ws.column_dimensions["A"].width = 34
             for col in "BCDEFGHIJKL":
@@ -423,6 +459,177 @@ class VeriKitabi:
         b = io.BytesIO()
         self.kitap.save(b)
         return b.getvalue()
+
+
+def ham_yaz(ws, satir: int, b: dict) -> int:
+    """Ham veri bloğunu yazar (başlık, işlem açıklaması, veri, formüllü türetilmiş sütunlar); son satırı döndürür."""
+    import datetime as _dt
+    import pandas as _pd
+    from openpyxl.styles import Alignment, Font
+    from openpyxl.utils import get_column_letter as harf
+    df = b["df"]
+    if isinstance(df, _pd.Series):
+        df = df.to_frame(df.name or "Değer")
+    df = df.copy()
+    if isinstance(df.index, _pd.PeriodIndex):
+        df.index = df.index.to_timestamp()
+    ws.cell(satir, 1, b["baslik"]).font = Font(bold=True)
+    if b.get("kaynak"):
+        satir += 1
+        ws.cell(satir, 1, "Kaynak: " + b["kaynak"]).font = Font(italic=True, color="595959")
+    for ln in [x for x in (b.get("islem") or "").split("\n") if x.strip()]:
+        satir += 1
+        h = ws.cell(satir, 1, ln)
+        h.font = Font(italic=True, color="203764")
+        h.alignment = Alignment(wrap_text=False)
+    satir += 1
+    bas = satir
+    idx_tarih = isinstance(df.index, _pd.DatetimeIndex)
+    ws.cell(bas, 1, "Dönem" if idx_tarih else (df.index.name or "Kalem")).font = Font(bold=True)
+    kol = {}
+    for j, c in enumerate(df.columns, start=2):
+        ws.cell(bas, j, str(c)).font = Font(bold=True)
+        kol[str(c)] = harf(j)
+    ilk, son = bas + 1, bas + len(df)
+    for i, (ix, rw) in enumerate(df.iterrows()):
+        r = ilk + i
+        if idx_tarih:
+            h = ws.cell(r, 1, _dt.date(ix.year, ix.month, ix.day))
+            h.number_format = "mmm yyyy"
+        else:
+            ws.cell(r, 1, ix if isinstance(ix, (int, float, str)) else str(ix))
+        for j, v in enumerate(rw.values, start=2):
+            try:
+                if v is None or (isinstance(v, float) and np.isnan(v)):
+                    continue
+            except TypeError:
+                pass
+            if isinstance(v, (np.integer, np.floating)):
+                v = v.item()
+            ws.cell(r, j, v if isinstance(v, (int, float, str)) else str(v))
+    j = len(df.columns) + 2
+    yillik = []
+    for t in b.get("turet") or []:
+        ad, tur = t[0], t[1]
+        if tur == "formul":   # ("Ad", "formul", "={Sütun A}/{Sütun B}*100"); {Sütun@-1}: bir üst satır
+            ws.cell(bas, j, ad).font = Font(bold=True, color="203764")
+            for r in range(ilk, son + 1):
+                def _y(m, r=r):
+                    ad_, ofs = m.group(1), int(m.group(2) or 0)
+                    if ad_ not in kol or not (ilk <= r + ofs <= son):
+                        raise KeyError(ad_)
+                    return f"{kol[ad_]}{r + ofs}"
+                try:
+                    f = re.sub(r"\{([^{}@]+)(?:@([+-]\d+))?\}", _y, t[2])
+                except KeyError:
+                    continue
+                ws.cell(r, j, f'=IFERROR({f[1:]},"")' if f.startswith("=") else f).number_format = "0.00"
+            kol[ad] = harf(j)
+            j += 1
+            continue
+        if tur in ("satir_ort", "satir_top"):
+            X = "x" if any(str(c) in kol for c in t[2]) else None
+        else:
+            X = kol.get(str(t[2])) if len(t) > 2 else None
+        if X is None:
+            continue
+        if tur == "yillik":
+            yillik.append((ad, X, t[3] if len(t) > 3 else None, len(t) > 4 and t[4] == "toplam"))
+            continue
+        Lh = harf(j)
+        ws.cell(bas, j, ad).font = Font(bold=True, color="203764")
+        for r in range(ilk, son + 1):
+            f = None
+            if tur == "degisim":
+                n = int(t[3]) if len(t) > 3 else 1
+                if r - n >= ilk:
+                    f = f'=IFERROR(({X}{r}/{X}{r - n}-1)*100,"")'
+            elif tur == "ort":
+                n = int(t[3])
+                if r - n + 1 >= ilk:
+                    f = f'=IFERROR(AVERAGE({X}{r - n + 1}:{X}{r}),"")'
+            elif tur == "toplam":
+                n = int(t[3])
+                if r - n + 1 >= ilk:
+                    f = f'=IFERROR(SUM({X}{r - n + 1}:{X}{r}),"")'
+            elif tur == "pay":
+                f = f'=IFERROR({X}{r}/SUM({X}${ilk}:{X}${son})*100,"")'
+            elif tur == "oran":
+                Y = kol.get(str(t[3]))
+                f = f'=IFERROR({X}{r}/{Y}{r}*100,"")' if Y else None
+            elif tur == "ort_bol":
+                f = f'=IFERROR({X}{r}/AVERAGE({X}${ilk}:{X}${son}),"")'
+            elif tur == "fark":
+                Y = kol.get(str(t[3]))
+                f = f'=IFERROR({X}{r}-{Y}{r},"")' if Y else None
+            elif tur == "degisim_s":
+                Y = kol.get(str(t[3]))
+                f = f'=IFERROR(({X}{r}/{Y}{r}-1)*100,"")' if Y else None
+            elif tur == "bilesik":
+                Y = kol.get(str(t[3]))
+                f = f'=IFERROR((({X}{r}/{Y}{r})^(1/{t[4]})-1)*100,"")' if Y else None
+            elif tur == "son_ort":     # sütunun son n değerinin ortalaması (her satırda aynı)
+                n = int(t[3])
+                f = f'=IFERROR(AVERAGE({X}${max(ilk, son - n + 1)}:{X}${son}),"")'
+            elif tur in ("satir_ort", "satir_top"):
+                hs = [kol[str(c)] for c in t[2] if str(c) in kol]
+                fn_ = "AVERAGE" if tur == "satir_ort" else "SUM"
+                if hs:   # bitişik sütunlar: aralık; değilse tek tek
+                    f = (f'=IFERROR({fn_}({hs[0]}{r}:{hs[-1]}{r}),"")' if len(hs) > 2 else
+                         f'=IFERROR({fn_}({",".join(h + str(r) for h in hs)}),"")')
+            if f:
+                ws.cell(r, j, f).number_format = "0.0" if tur != "ort_bol" else "0.00"
+        kol[ad] = Lh
+        j += 1
+    oz_son = son
+    for etk, sab in b.get("ozet") or []:
+        oz_son += 1
+        try:
+            f = re.sub(r"\{([^{}]+)\}", lambda m: f"{kol[m.group(1)]}{ilk}:{kol[m.group(1)]}{son}", sab)
+        except KeyError:
+            continue
+        ws.cell(oz_son, 1, etk).font = Font(bold=True, color="203764")
+        ws.cell(oz_son, 2, f'=IFERROR({f[1:]},"")' if f.startswith("=") else f).number_format = "0.00"
+    if yillik and idx_tarih:
+        # yardımcı sütunlar: yıl ve ay; sağında yıllık tablo
+        Yc, Ac = harf(j), harf(j + 1)
+        ws.cell(bas, j, "Yıl").font = Font(bold=True, color="595959")
+        ws.cell(bas, j + 1, "Ay").font = Font(bold=True, color="595959")
+        for r in range(ilk, son + 1):
+            ws.cell(r, j, f"=YEAR(A{r})")
+            ws.cell(r, j + 1, f"=MONTH(A{r})")
+        j += 3
+        yillar = sorted(set(df.index.year))
+        for ad, X, son_ay, top_ in yillik:
+            FN = "SUMIFS" if top_ else "AVERAGEIFS"
+            sz = "toplamı" if top_ else "ortalaması"
+            ws.cell(bas - 1, j, ad).font = Font(bold=True, color="203764")
+            for k_, h_ in enumerate(["Yıl", "Ay sayısı", "Yıllık toplam" if top_ else "Yıllık ortalama",
+                                     "Yıllık değişim (%)", f"Ocak–son ay {sz}", "Ocak–son ay değişimi (%)"]):
+                ws.cell(bas, j + k_, h_).font = Font(bold=True)
+            rng = f"{X}${ilk}:{X}${son}"
+            yr = f"${Yc}${ilk}:${Yc}${son}"
+            ar = f"${Ac}${ilk}:${Ac}${son}"
+            G = [harf(j + k_) for k_ in range(6)]
+            ay_hucre = None
+            for i, y in enumerate(yillar):
+                r = ilk + i
+                ws.cell(r, j, y)
+                ws.cell(r, j + 1, f'=COUNTIFS({yr},{G[0]}{r},{rng},"<>")')
+                ws.cell(r, j + 2, f'=IF({G[1]}{r}=12,{FN}({rng},{yr},{G[0]}{r}),"")').number_format = "0.00"
+                if i:
+                    ws.cell(r, j + 3, f'=IFERROR(({G[2]}{r}/{G[2]}{r - 1}-1)*100,"")').number_format = "0.0"
+                    m = son_ay
+                    ay_ref = str(m) if m else f"{G[1]}{ilk + len(yillar) - 1}"
+                    ws.cell(r, j + 4, f'=IFERROR({FN}({rng},{yr},{G[0]}{r},{ar},"<="&{ay_ref}),"")'
+                            ).number_format = "0.00"
+                    ws.cell(r, j + 5, f'=IFERROR(({FN}({rng},{yr},{G[0]}{r},{ar},"<="&{ay_ref})/{FN}('
+                                      f'{rng},{yr},{G[0]}{r - 1},{ar},"<="&{ay_ref})-1)*100,"")').number_format = "0.0"
+            j += 7
+    for c in range(2, j + 1):
+        if ws.column_dimensions[harf(c)].width in (None, 13.0):
+            ws.column_dimensions[harf(c)].width = 14
+    return oz_son
 
 
 def _sayiya(v: str):
@@ -484,7 +691,7 @@ class Slayt:
         bloklar = self.k["bloklar"]
         kaynaklar = [b for b in bloklar if b["tur"] == "kaynak"]
         self.kaynak = " · ".join(b["metin"] for b in kaynaklar)
-        akis = [b for b in bloklar if b["tur"] != "kaynak"]
+        akis = [b for b in bloklar if b["tur"] not in ("kaynak", "ham")]   # ham: yalnızca Excel
         kaynak_h = sum(self._sabit_h(b) for b in kaynaklar)
         alt = SH - MB - kaynak_h - (.06 if kaynaklar else 0)
         bosluk = .1
