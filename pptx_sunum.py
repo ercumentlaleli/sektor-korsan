@@ -63,6 +63,51 @@ def karis(c1: str, c2: str, t: float) -> str:
     return "#" + "".join(f"{round(x + (y - x) * t):02X}" for x, y in zip(a, b))
 
 
+def buyuk(s: str) -> str:
+    """Türkçe büyük harf: i -> İ, ı -> I (str.upper 'i' harfini 'I' yapar)."""
+    return str(s).replace("i", "İ").replace("ı", "I").upper()
+
+
+def kirmizimsi(c) -> bool:
+    """Kırmızı tonlarında bir renk mi (#RRGGBB, saydamlık eki olabilir)."""
+    if not isinstance(c, str) or not c.startswith("#") or len(c) < 7:
+        return False
+    try:
+        r, g, b = int(c[1:3], 16), int(c[3:5], 16), int(c[5:7], 16)
+    except ValueError:
+        return False
+    return r - max(g, b) >= 40
+
+
+def negatif_renkler(degerler, renkler) -> tuple[list[int], str | None]:
+    """Negatif değerlerin ayrı, kırmızı tonlu bir renkle boyandığı çubuk serisi: (negatif noktalar, negatif rengi).
+    Böyle bir boyama yoksa ([], None)."""
+    if not isinstance(renkler, (list, tuple)) or degerler is None or len(renkler) != len(degerler):
+        return [], None
+
+    def sayi(v):
+        try:
+            v = float(v)
+        except (TypeError, ValueError):
+            return None
+        return v if math.isfinite(v) else None
+    neg = [i for i, v in enumerate(degerler) if sayi(v) is not None and sayi(v) < 0]
+    if not neg:
+        return [], None
+    nr = {str(renkler[i])[:7].upper() for i in neg}
+    if len(nr) != 1 or not kirmizimsi(next(iter(nr))):
+        return [], None
+    pr = {str(renkler[i])[:7].upper() for i, v in enumerate(degerler) if i not in neg and sayi(v) is not None}
+    if nr & pr:
+        return [], None
+    return neg, next(iter(nr))
+
+
+def _yorum_mu(s: str) -> bool:
+    """Düz yazı yorum mu (dolgulu kutuya konur), yoksa tamamı kalın bir başlık mı."""
+    return not re.fullmatch(r"\s*<b>[^<]*</b>\s*", str(s))
+
+
 def duz(s) -> str:
     """HTML etiketlerini atar, <br> -> satır sonu."""
     s = str(s or "")
@@ -127,11 +172,16 @@ def html_parcalar(s: str, renk: str, kalin: bool = False) -> list[tuple[str, dic
 
 
 def metin_kutusu(sl, x, y, w, h, s, boy=11.0, renk=None, kalin=False, hiza="l", dikey="t", satir=1.15,
-                 italik=False, html=True):
+                 italik=False, html=True, dolgu=None):
     tb = sl.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = tb.text_frame
     tf.word_wrap = True
     tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    if dolgu:                    # yorum kutusu: dolgulu zemin, iç boşluklu
+        tb.fill.solid()
+        tb.fill.fore_color.rgb = rgb(dolgu)
+        tf.margin_left = tf.margin_right = Inches(YORUM_IC_X)
+        tf.margin_top = tf.margin_bottom = Inches(YORUM_IC_Y)
     tf.vertical_anchor = {"t": MSO_ANCHOR.TOP, "m": MSO_ANCHOR.MIDDLE, "b": MSO_ANCHOR.BOTTOM}[dikey]
     paragrafa_yaz(tf.paragraphs[0], tf, s, boy, renk or R["INK"], kalin, hiza, satir, italik, html)
     return tb
@@ -199,6 +249,8 @@ def yukseklik_tahmini(s: str, genislik: float, boy: float, satir=1.18) -> float:
 
 
 GRAFIK_BASLIK = 11     # grafik başlıkları (punto)
+YORUM_DOLGU = "#F7F8F5"            # yorum (düz yazı) metinlerinin zemin rengi
+YORUM_IC_X, YORUM_IC_Y = .1, .06     # yorum kutusunun iç boşlukları (inç)
 EKSEN_YAZI = 9         # grafik eksen yazıları (punto)
 TABLO_YAZI_MIN = 9     # tablolarda en küçük yazı (punto)
 
@@ -740,7 +792,7 @@ class Slayt:
     def _sabit_h(self, b) -> float | None:
         t = b["tur"]
         if t == "paragraf":
-            return yukseklik_tahmini(b["html"], W, b["boy"], 1.2) + .04
+            return yukseklik_tahmini(b["html"], W - 2 * YORUM_IC_X, b["boy"], 1.2) + .04 + 2 * YORUM_IC_Y
         if t == "altbaslik":
             return .34
         if t == "kartlar":
@@ -799,7 +851,7 @@ class Slayt:
 
     # --- bloklar
     def _paragraf(self, b, y, h):
-        metin_kutusu(self.sl, ML, y, W * .97, h, b["html"], b["boy"], satir=1.12)
+        metin_kutusu(self.sl, ML, y, W, h, b["html"], b["boy"], satir=1.12, dolgu=YORUM_DOLGU)
 
     def _altbaslik(self, b, y, h):
         metin_kutusu(self.sl, ML, y + .02, W, .26, b["metin"], 11.5, R["INK"], True, html=False)
@@ -948,7 +1000,7 @@ class Slayt:
             tf = et.text_frame
             tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
             tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-            paragrafa_yaz(tf.paragraphs[0], tf, etk.upper(), 6, renk, True, "c", html=False)
+            paragrafa_yaz(tf.paragraphs[0], tf, buyuk(etk), 6, renk, True, "c", html=False)
             metin_kutusu(self.sl, x + .1, yy + .07, kw - 1.1, .36,
                          f'<span style="color:{"#2E6B4F" if firsat else R["RED"]}">{i + 1:02d}</span> {bas}', 9,
                          R["INK"], True)
@@ -986,7 +1038,7 @@ class Slayt:
         def oh(o):
             t = o[0]
             if t == "eyebrow":                   # grafik başlığı: 11 punto, uzunsa iki satır
-                return max(.3, yukseklik_tahmini(duz(o[1]).upper(), w, GRAFIK_BASLIK, 1.1) + .06)
+                return max(.3, yukseklik_tahmini(buyuk(duz(o[1])), w, GRAFIK_BASLIK, 1.1) + .06)
             if t in ("sub", "baslik2"):
                 return sabit_h[t] if t != "sub" else yukseklik_tahmini(o[1], w, 8) + .02
             if t == "bosluk":
@@ -994,7 +1046,12 @@ class Slayt:
             if t == "metin":
                 if len(o) > 3 and o[3]:          # sabit yükseklik (inç)
                     return o[3]
-                return yukseklik_tahmini(o[1], w, o[2] if len(o) > 2 else 10.5, 1.2) + .04
+                if not duz(o[1]).strip():
+                    return .04
+                if not _yorum_mu(o[1]):           # kalın tek satırlık başlık: kutusuz
+                    return yukseklik_tahmini(o[1], w, o[2] if len(o) > 2 else 10.5, 1.2) + .04
+                return yukseklik_tahmini(o[1], w - 2 * YORUM_IC_X, o[2] if len(o) > 2 else 10.5, 1.2) + .04 \
+                    + 2 * YORUM_IC_Y
             if t == "buyuk":
                 return .78 + (yukseklik_tahmini(o[3], w, 10.5, 1.2) if len(o) > 3 and o[3] else 0)
             return None
@@ -1009,7 +1066,7 @@ class Slayt:
             if t in ("eyebrow", "baslik2", "metin") and duz(o[1]).strip():
                 veri_adi = duz(o[1]).strip()
             if t == "eyebrow":
-                metin_kutusu(self.sl, x, yy, w, hh, o[1].upper(), GRAFIK_BASLIK, R["BLUE"], True, html=False,
+                metin_kutusu(self.sl, x, yy, w, hh, buyuk(o[1]), GRAFIK_BASLIK, R["BLUE"], True, html=False,
                              satir=1.05)
             elif t == "sub":
                 metin_kutusu(self.sl, x, yy, w, hh, o[1], 8, R["MUTED"])
@@ -1018,7 +1075,9 @@ class Slayt:
                 cizgi(self.sl, x, yy + .29, x + w, yy + .29, R["NAVY"], 1.5)
             elif t == "metin":   # ("metin", html, boy[, sabit_yükseklik_inç[, dikey_kaydırma_inç]])
                 dy = o[4] if len(o) > 4 and o[4] else 0
-                metin_kutusu(self.sl, x, yy + dy, w, hh, o[1], o[2] if len(o) > 2 else 10.5, satir=1.12)
+                if duz(o[1]).strip():
+                    metin_kutusu(self.sl, x, yy + dy, w, hh, o[1], o[2] if len(o) > 2 else 10.5, satir=1.12,
+                                 dolgu=YORUM_DOLGU if _yorum_mu(o[1]) else None)
             elif t == "buyuk":
                 metin_kutusu(self.sl, x, yy, w, .24, o[1], 10, R["INK"], True)
                 metin_kutusu(self.sl, x, yy + .22, w, .52, o[2], 30, R["NAVY"], True)
@@ -1123,7 +1182,7 @@ def _temiz(v):
 
 
 def cubuk_grafigi(sl, x, y, w, h, kategoriler, seriler, yatay=False, yigin=False, bosluk=.3, ters=False,
-                  rng=None, lejant=False, yazi=8.5, ekler=None, veri_adi="Değer", dikey_etiket=False):
+                  rng=None, lejant=False, yazi=8.5, ekler=None, veri_adi="Değer", dikey_etiket=False, toplamlar=None):
     """seriler: [dict(ad, degerler, renkler, etiketler, etiket_boy)]. ekler: veri sayfasına eklenip sonra başka
     grafik türüne taşınacak seriler [dict(ad, degerler)] (ör. nokta serileri)."""
     ekler = ekler or []
@@ -1139,6 +1198,8 @@ def cubuk_grafigi(sl, x, y, w, h, kategoriler, seriler, yatay=False, yigin=False
         cd.categories = kategoriler
     for s in seriler + ekler:
         cd.add_series(s.get("ad") or veri_adi or "Değer", [_temiz(v) for v in s["degerler"]])
+    if toplamlar:
+        cd.add_series("Toplam", [_temiz(v) for v in toplamlar["degerler"]])
     if yatay:
         tur = XL_CHART_TYPE.BAR_STACKED if yigin else XL_CHART_TYPE.BAR_CLUSTERED
     else:
@@ -1208,7 +1269,8 @@ def cubuk_grafigi(sl, x, y, w, h, kategoriler, seriler, yatay=False, yigin=False
                 for p in tf.paragraphs:
                     for r_ in p.runs:
                         r_.font.size = Pt(s.get("etiket_boy", yazi))
-                        r_.font.color.rgb = rgb(s.get("etiket_renk", R["INK"]))
+                        r_.font.color.rgb = rgb((s.get("etiket_renkler") or [None] * len(s["degerler"]))[i]
+                                                or s.get("etiket_renk", R["INK"]))
                         r_.font.name = FONT
                 if s.get("dondur"):         # tabanda, 90° sola döndürülmüş (dikey) etiket
                     tf._txBody.find(qn("a:bodyPr")).set("rot", "-5400000")
@@ -1216,7 +1278,86 @@ def cubuk_grafigi(sl, x, y, w, h, kategoriler, seriler, yatay=False, yigin=False
                     dl.position = XL_LABEL_POSITION.INSIDE_BASE
                 else:
                     dl.position = XL_LABEL_POSITION.CENTER if yigin else XL_LABEL_POSITION.OUTSIDE_END
+    if toplamlar:
+        plotArea = ch._chartSpace.chart.plotArea
+        bar = plotArea.find(qn("c:barChart"))
+        toplam_etiketleri(plotArea, bar.findall(qn("c:ser"))[-1], toplamlar["etiketler"], yazi + .5)
     return ch
+
+
+def toplam_etiketleri(plotArea, ser_el, etiketler, yazi):
+    """Yığılmış sütunların toplamları: veri sayfasındaki 'Toplam' serisi görünmez bir çizgiye çevrilir ve değerleri
+    sütunların üstüne etiket olarak yazılır (birincil eksende)."""
+    bar = ser_el.getparent()
+    eksenler = [a.get("val") for a in bar.findall(qn("c:axId"))]
+    bar.remove(ser_el)
+    for tag in ("c:invertIfNegative", "c:shape", "c:dLbls", "c:spPr", "c:dPt"):
+        for el in ser_el.findall(qn(tag)):
+            ser_el.remove(el)
+    E = lambda tag, **a: plotArea.makeelement(qn(tag), {k: str(v) for k, v in a.items()})  # noqa: E731
+    spPr = E("c:spPr")
+    ln = spPr.makeelement(qn("a:ln"), {})
+    ln.append(ln.makeelement(qn("a:noFill"), {}))
+    spPr.append(ln)
+    tx = ser_el.find(qn("c:tx"))
+    (tx if tx is not None else ser_el.find(qn("c:order"))).addnext(spPr)
+    marker = E("c:marker")
+    marker.append(E("c:symbol", val="none"))
+    spPr.addnext(marker)
+    dLbls = E("c:dLbls")
+    for i, et in enumerate(etiketler):
+        if not et:
+            continue
+        d = E("c:dLbl")
+        d.append(E("c:idx", val=i))
+        txx = E("c:tx")
+        rich = E("c:rich")
+        rich.append(rich.makeelement(qn("a:bodyPr"), {"wrap": "none"}))
+        rich.append(rich.makeelement(qn("a:lstStyle"), {}))
+        ap = rich.makeelement(qn("a:p"), {})
+        ar = ap.makeelement(qn("a:r"), {})
+        rpr = ar.makeelement(qn("a:rPr"), {"lang": "tr-TR", "sz": str(int(yazi * 100)), "b": "1"})
+        rf = rpr.makeelement(qn("a:solidFill"), {})
+        rf.append(rf.makeelement(qn("a:srgbClr"), {"val": R["INK"].lstrip("#")}))
+        rpr.append(rf)
+        ar.append(rpr)
+        at = ar.makeelement(qn("a:t"), {})
+        at.text = et
+        ar.append(at)
+        ap.append(ar)
+        rich.append(ap)
+        txx.append(rich)
+        d.append(txx)
+        d.append(E("c:dLblPos", val="t"))
+        for tag in ("c:showLegendKey", "c:showVal", "c:showCatName", "c:showSerName", "c:showPercent",
+                    "c:showBubbleSize"):
+            d.append(E(tag, val=1 if tag == "c:showVal" else 0))
+        dLbls.append(d)
+    for tag in ("c:showLegendKey", "c:showVal", "c:showCatName", "c:showSerName", "c:showPercent",
+                "c:showBubbleSize"):
+        dLbls.append(E(tag, val=0))
+    marker.addnext(dLbls)
+    ser_el.append(E("c:smooth", val=0))
+    line = E("c:lineChart")
+    line.append(E("c:grouping", val="standard"))
+    line.append(E("c:varyColors", val=0))
+    line.append(ser_el)
+    line.append(E("c:marker", val=1))
+    for a in eksenler:
+        line.append(E("c:axId", val=a))
+    bar.addnext(line)     # çubukların hemen ardından (lejant sırası seri sırasıyla aynı kalsın)
+    # lejantta görünmesin
+    leg = plotArea.getparent().find(qn("c:legend"))
+    if leg is not None:
+        idx = ser_el.find(qn("c:idx")).get("val")
+        le = leg.makeelement(qn("c:legendEntry"), {})
+        le.append(leg.makeelement(qn("c:idx"), {"val": idx}))
+        le.append(leg.makeelement(qn("c:delete"), {"val": "1"}))
+        lp = leg.find(qn("c:legendPos"))
+        if lp is not None:
+            lp.addnext(le)
+        else:
+            leg.insert(0, le)
 
 
 def cizgi_grafigi(sl, x, y, w, h, degerler, renk, kategoriler=None, etiketler=None, alan=False, rng=None,
@@ -1597,14 +1738,16 @@ def kitap_notu(ch, veri_adi: str, kaynak: str):
         pass
 
 
-def karma_grafik(sl, x, y, w, h, kategoriler, seriler, cizgi_s, yazi=8.5, deger_ekseni=False):
+def karma_grafik(sl, x, y, w, h, kategoriler, seriler, cizgi_s, yazi=8.5, deger_ekseni=False, toplamlar=None):
     """Yığılmış sütun + çizgi (ikincil eksen) tek bir PowerPoint grafiği. Tüm seriler aynı veri sayfasındadır;
     çizgi serisi çubuk grafiğinden alınıp ikincil eksenli bir çizgi grafiğine taşınır."""
-    tum = seriler + [dict(ad=cizgi_s["ad"], degerler=cizgi_s["degerler"])]
+    # sıra: çubuklar, (toplam), çizgi; lejant girişleri her uygulamada seri sırasıyla eşleşsin
+    tum = seriler + ([dict(ad="Toplam", degerler=toplamlar["degerler"])] if toplamlar else []) \
+        + [dict(ad=cizgi_s["ad"], degerler=cizgi_s["degerler"])]
     cd = CategoryChartData()
     cd.categories = kategoriler
     for s in tum:
-        cd.add_series(s["ad"] or " ", [None if v is None else float(v) for v in s["degerler"]])
+        cd.add_series(s["ad"] or " ", [_temiz(v) for v in s["degerler"]])
     gf = sl.shapes.add_chart(XL_CHART_TYPE.COLUMN_STACKED, Inches(x), Inches(y), Inches(w), Inches(h), cd)
     ch = gf.chart
     ch.has_legend = True
@@ -1644,6 +1787,8 @@ def karma_grafik(sl, x, y, w, h, kategoriler, seriler, cizgi_s, yazi=8.5, deger_
     # --- çizgi serisini ikincil eksenli lineChart'a taşı
     plotArea = ch._chartSpace.chart.plotArea
     bar = plotArea.find(qn("c:barChart"))
+    if toplamlar:     # toplamlar sütunların üstünde (birincil eksen)
+        toplam_etiketleri(plotArea, bar.findall(qn("c:ser"))[len(seriler)], toplamlar["etiketler"], yazi + .5)
     ser_el = bar.findall(qn("c:ser"))[-1]
     bar.remove(ser_el)
     for tag in ("c:invertIfNegative", "c:shape", "c:dLbls"):
@@ -1720,7 +1865,12 @@ def karma_grafik(sl, x, y, w, h, kategoriler, seriler, cizgi_s, yazi=8.5, deger_
     line.append(E("c:marker", val=1))
     line.append(E("c:axId", val=50010))
     line.append(E("c:axId", val=50020))
-    bar.addnext(line)
+    # çizgi grafiği diğer grafik gruplarının (çubuk, toplam) ardından, eksenlerden önce
+    eksen_el = next((el for el in plotArea if el.tag in (qn("c:catAx"), qn("c:valAx"), qn("c:dateAx"))), None)
+    if eksen_el is not None:
+        eksen_el.addprevious(line)
+    else:
+        bar.addnext(line)
     # ikincil eksenler: görünmez kategori ekseni + sağda değer ekseni (yüzde)
     vals = cizgi_s["degerler"]
     aralik = (max(vals) - min(vals)) or 2
@@ -1794,9 +1944,34 @@ def grafik_ekle(sl, fig, x, y, w, h, veri_adi="", kaynak=""):
         kitap_notu(ch, veri_adi, kaynak)
 
 
+def _negatif_gruplar(seriler, yigin) -> list[tuple[str, str]]:
+    """Negatifleri kırmızı tonla boyanmış seriler: [(seri adı, negatif rengi)]. Sütun dışındaki etiketleri kırmızı yapar."""
+    gruplar = []
+    for s in seriler:
+        neg, nr = negatif_renkler(s["degerler"], s.get("renkler"))
+        if not neg:
+            continue
+        gruplar.append((s.get("ad") or "", nr))
+        if not yigin and not s.get("dondur"):
+            s["etiket_renkler"] = [R["RED"] if i in neg else None for i in range(len(s["degerler"]))]
+    return gruplar
+
+
+def _negatif_lejant(sl, x, y, w, gruplar) -> float:
+    """Grafiğin sağ üstüne negatif değer renklerinin lejantı; kullanılan yükseklik (inç)."""
+    if not gruplar:
+        return 0.0
+    renkler = list(dict.fromkeys(nr for _, nr in gruplar))
+    parca = [f'<span style="color:{nr}">■</span> '
+             + ("Negatif değer" if len(renkler) == 1 else f"{[g for g, r in gruplar if r == nr][0]}: negatif")
+             for nr in renkler]
+    metin_kutusu(sl, x, y, w, .2, "   ".join(parca), 8.5, R["INK"], hiza="r")
+    return .2
+
+
 def _grafik_ekle(sl, fig, x, y, w, h, veri_adi=""):
     """Çubuk, yığılmış çubuk, çubuk + nokta, çubuk + çizgi (ikincil eksen), çizgi(ler), alan."""
-    izler = list(fig.data)
+    izler = [t for t in fig.data if getattr(t, "meta", None) != "neg_lejant"]   # lejant için eklenen boş izler
     lay = fig.layout
     if lay.meta and isinstance(lay.meta, dict) and lay.meta.get("xy"):
         m = lay.meta
@@ -1832,6 +2007,8 @@ def _grafik_ekle(sl, fig, x, y, w, h, veri_adi=""):
         seri = dict(ad=duz(t.name or "") or veri_adi, degerler=list(t.y), renkler=_renkler(t.marker.color, len(kat2)),
                     etiketler=etk, etiket_boy=_yazi_boyu(t), etiket_renk=yaz_r,
                     dondur=(t.textposition == "inside" and t.textangle in (-90, 270)))
+        dy = _negatif_lejant(sl, x, y, w, _negatif_gruplar([seri], False))
+        y, h = y + dy, h - dy
         return cubuk_grafigi(sl, x, y, w, h, kat2, [seri], False, False, float(lay.bargap or .2), False, None, False,
                              7, veri_adi=veri_adi, dikey_etiket=(lay.xaxis.tickangle in (-90, 270)))
     if cubuk:
@@ -1844,7 +2021,12 @@ def _grafik_ekle(sl, fig, x, y, w, h, veri_adi=""):
             key = a.y if yatay else a.x
             ek_et[duz(key)] = duz(a.text)
         # toplam etiketleri (yalnızca metin izi) kategori adına eklenir
-        if yazilar:
+        toplamlar = None
+        if yazilar and (lay.barmode or "") == "stack" and not yatay:   # toplamlar sütunların üstünde
+            ty = {duz(k): (duz(t), v) for k, t, v in zip(yazilar[0].x, yazilar[0].text, yazilar[0].y)}
+            toplamlar = dict(etiketler=[ty.get(k, ("", None))[0] for k in kategoriler],
+                             degerler=[ty.get(k, ("", None))[1] for k in kategoriler])
+        elif yazilar:
             top = {duz(k): duz(t) for k, t in zip(yazilar[0].x, yazilar[0].text)}
             kategoriler = [f"{k}\n{top.get(k, '')}".strip() for k in kategoriler]
         seriler = []
@@ -1865,6 +2047,8 @@ def _grafik_ekle(sl, fig, x, y, w, h, veri_adi=""):
             seriler.append(dict(ad=duz(t.name or ""), degerler=deg, renkler=_renkler(t.marker.color, n),
                                 etiketler=etk, etiket_boy=_yazi_boyu(t), etiket_renk=renk_et, dondur=dondur))
         yigin = (lay.barmode or "") == "stack"
+        dy = _negatif_lejant(sl, x, y, w, _negatif_gruplar(seriler, yigin))   # negatif değer rengi lejantı
+        y, h = y + dy, h - dy
         eks = lay.xaxis if yatay else lay.yaxis
         rng = list(eks.range) if eks.range is not None else None
         ters = bool(lay.yaxis.autorange == "reversed") if yatay else False
@@ -1875,7 +2059,7 @@ def _grafik_ekle(sl, fig, x, y, w, h, veri_adi=""):
             return karma_grafik(sl, x, y, w, h, kategoriler, seriler, dict(
                 ad=duz(t.name or ""), degerler=[float(v) for v in t.y], renk=t.line.color or R["RED"],
                 etiketler=[duz(e) for e in etk] if etk else None), yazi=8.5,
-                deger_ekseni=lay.yaxis.visible is not False)
+                deger_ekseni=lay.yaxis.visible is not False, toplamlar=toplamlar)
         if isaretler:            # çubuk + nokta (ör. 10 yıllık ortalama): tek grafik, aynı veri sayfası
             n_kat = len(kategoriler)
             yazi = 8 if n_kat <= 12 else (7 if n_kat <= 20 else 6.5)
@@ -1922,7 +2106,7 @@ def _grafik_ekle(sl, fig, x, y, w, h, veri_adi=""):
         n_kat = len(kategoriler)
         yazi = 8.5 if n_kat <= 12 else (7.5 if n_kat <= 20 else 7)
         return cubuk_grafigi(sl, x, cy, w, chh, kategoriler, seriler, yatay, yigin, float(lay.bargap or .3), ters,
-                             rng, lejant, yazi, veri_adi=veri_adi)
+                             rng, lejant, yazi, veri_adi=veri_adi, toplamlar=toplamlar)
     cz = [t for t in izler if t.type == "scatter" and ("lines" in (t.mode or "lines") or "markers" in (t.mode or ""))]
     if cizgiler and len(cz) > 1:   # birden çok çizgi / nokta serisi (kesikli, sabit ortalama, bağımsız noktalar)
         kat = [duz(v) for v in cz[0].x]
@@ -2060,7 +2244,7 @@ def haber_tablosu(sl, x, y, w, h, kolonlar):
         c.margin_left = c.margin_right = Inches(.05)
         c.margin_top = c.margin_bottom = Inches(.01)
         c.vertical_anchor = MSO_ANCHOR.BOTTOM
-        paragrafa_yaz(c.text_frame.paragraphs[0], c.text_frame, (bas or "").upper(), 7, R["BLUE"], True, html=False)
+        paragrafa_yaz(c.text_frame.paragraphs[0], c.text_frame, buyuk(bas or ""), 7, R["BLUE"], True, html=False)
         _hucre_kenar(c, "BFBFBF", 15875)
         for i in range(n_s):
             c = tbl.cell(i + 1, j)
@@ -2075,7 +2259,7 @@ def haber_tablosu(sl, x, y, w, h, kolonlar):
                 ust = (f'<span style="color:{R["RED"]}"><b>{no:02d}</b></span>  {meta}'
                        + ("  <b>RAPOR</b>" if rapor else ""))
                 if grp and i > 0:   # sütun ortasında grup değişiyorsa
-                    ust = f'<b><span style="color:{R["BLUE"]}">{grp.upper()}</span></b>  ' + ust
+                    ust = f'<b><span style="color:{R["BLUE"]}">{buyuk(grp)}</span></b>  ' + ust
                 paragrafa_yaz(tf.paragraphs[0], tf, ust, 6.5, R["MUTED"], satir=1.0)
                 p2 = tf.add_paragraph()
                 paragrafa_yaz(p2, tf, baslik, 7.5, R["INK"], True, html=False, link=link, satir=1.0)
@@ -2094,7 +2278,7 @@ def haber_listesi(sl, x, y, w, h, liste):
         if grup:
             p = tf.paragraphs[0] if ilk else tf.add_paragraph()
             ilk = False
-            paragrafa_yaz(p, tf, grup.upper(), 7, R["BLUE"], True, html=False)
+            paragrafa_yaz(p, tf, buyuk(grup), 7, R["BLUE"], True, html=False)
             p.space_after = Pt(2)
         p = tf.paragraphs[0] if ilk else tf.add_paragraph()
         ilk = False
