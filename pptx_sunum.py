@@ -1181,6 +1181,12 @@ def _temiz(v):
     return None if v is None or (isinstance(v, float) and math.isnan(v)) else float(v)
 
 
+def _yatay_sol(kategoriler, w) -> float:
+    """Yatay çubuk grafiğinde kategori adlarına ayrılan sol pay (grafik genişliğinin oranı)."""
+    en_uzun_k = max(len(str(k)) for k in kategoriler)
+    return min((en_uzun_k * EKSEN_YAZI * .5 / 72 + .12) / max(w, .5), .55)
+
+
 def cubuk_grafigi(sl, x, y, w, h, kategoriler, seriler, yatay=False, yigin=False, bosluk=.3, ters=False,
                   rng=None, lejant=False, yazi=8.5, ekler=None, veri_adi="Değer", dikey_etiket=False, toplamlar=None):
     """seriler: [dict(ad, degerler, renkler, etiketler, etiket_boy)]. ekler: veri sayfasına eklenip sonra başka
@@ -1226,23 +1232,100 @@ def cubuk_grafigi(sl, x, y, w, h, kategoriler, seriler, yatay=False, yigin=False
         aralik = (hi - lo) or 1.0
         en_uzun = max((len(e) for s in seriler for e in (s.get("etiketler") or []) if e), default=0)
         if yatay:
-            # çizim alanı ~ grafiğin %62'si (kategori adları solda); etiket genişliği oranı kadar pay bırak
+            # çizim alanı: kategori adlarının sağı (aşağıdaki elle yerleşimle aynı); etiket genişliği oranı kadar pay
             et_w = en_uzun * yazi / 72 * .6
-            f = min(et_w / max(w * .62, .5), .55)
+            cizim_w = w * (1 - _yatay_sol(kategoriler, w) - .02) if kategoriler and not \
+                isinstance(kategoriler[0], tuple) else w * .62
+            f = min(et_w / max(cizim_w, .5), .55)
         else:
             f = .16 if en_uzun else .05
         pay = aralik * f / max(1 - f, .3)
         alt_ = lo - (pay if lo < 0 else 0)
         ust_ = hi + (pay if hi > 0 else 0)
+        if yatay:   # iki yandaki etiket genişliklerine göre: çubuk + etiket çizim alanına sığsın
+            def _gen(isaret):
+                return max((len(e) for s in seriler for e, v in zip(s.get("etiketler") or [], s["degerler"])
+                            if e and v is not None and not (isinstance(v, float) and math.isnan(v))
+                            and (float(v) < 0) == isaret), default=0) * yazi / 72 * .62 / max(cizim_w, .5)
+            a_n, a_p = _gen(True), _gen(False)
+            kalan_ = max(1 - a_n - a_p, .2)
+            R_ = aralik / kalan_
+            alt_ = lo - (a_n * R_ if lo < 0 or a_n else 0)
+            ust_ = hi + (a_p * R_ if hi > 0 or a_p else 0)
         rng = [alt_, ust_]
     _aralik(ch, rng)
     ch._eksen_araligi = rng
+    if yatay:   # yatay çubuklarda bütün kategori adları tek satırda yazılsın (uygulama seyreltmesin)
+        ca_ = ch.category_axis._element
+        ch.category_axis.tick_labels.font.size = Pt(yazi)
+        ca_.find(qn("c:txPr")).find(qn("a:bodyPr")).set("wrap", "none")
+        # çizim alanı elle: solda en uzun kategori adı kadar yer (adlar tek satırda, hiçbiri atlanmaz)
+        if kategoriler and not isinstance(kategoriler[0], tuple):
+            sol = _yatay_sol(kategoriler, w)
+            ust = .12 if lejant else .02
+            pa = ch._chartSpace.chart.plotArea
+            lay_ = pa.find(qn("c:layout"))
+            if lay_ is None:
+                lay_ = pa.makeelement(qn("c:layout"), {})
+                pa.insert(0, lay_)
+            for el in list(lay_):
+                lay_.remove(el)
+            ml = lay_.makeelement(qn("c:manualLayout"), {})
+            for tag, val in (("c:layoutTarget", "inner"), ("c:xMode", "edge"), ("c:yMode", "edge"),
+                             ("c:x", f"{sol:.4f}"), ("c:y", f"{ust:.4f}"), ("c:w", f"{1 - sol - .02:.4f}"),
+                             ("c:h", f"{1 - ust - .02:.4f}")):
+                e_ = ml.makeelement(qn(tag), {"val": val})
+                ml.append(e_)
+            lay_.append(ml)
+        if ca_.find(qn("c:tickLblSkip")) is None:
+            el_ = ca_.makeelement(qn("c:tickLblSkip"), {"val": "1"})
+            nm_ = ca_.find(qn("c:noMultiLvlLbl"))
+            if nm_ is not None:
+                nm_.addprevious(el_)
+            else:
+                ca_.append(el_)
     if dikey_etiket:   # kategori etiketleri dikey (iki katmanlı eksende iç katman: yıllar)
         ca = ch.category_axis._element
         ch.category_axis.tick_labels.font.size = Pt(yazi)
         txPr = ca.find(qn("c:txPr"))
         txPr.find(qn("a:bodyPr")).set("rot", "-5400000")
         txPr.find(qn("a:bodyPr")).set("vert", "horz")
+    # işaretli grafiklerde (ör. ortalama çizgisi) dış etiket işaretin altında kalmasın: sütun yeterince uzunsa
+    # sütunun içinde, tabanda
+    if not yigin and rng and rng[1] > rng[0]:
+        uzun = w * .62 if yatay else h * .62
+        for s in seriler:
+            if not s.get("ic_uc") or s.get("dondur"):
+                continue
+            ic = set()
+            for i, (v, et) in enumerate(zip(s["degerler"], s.get("etiketler") or [])):
+                try:
+                    boy_ = abs(float(v)) / (rng[1] - rng[0]) * uzun
+                except (TypeError, ValueError):
+                    continue
+                gerek = (len(et) * s.get("etiket_boy", yazi) * .55 / 72 if yatay else s.get("etiket_boy", yazi) / 72) + .08
+                if et and boy_ > gerek:
+                    ic.add(i)
+            s["ic_noktalar"] = ic
+    # sütun içine (döndürülmüş) yazılan etiket sütuna sığmıyorsa sütunun dışına, koyu renkle
+    if not yigin and not yatay and rng and rng[1] > rng[0]:
+        cizim_h = h * .62                       # çizim alanı yüksekliği (kategori adları ve lejant hariç, yaklaşık)
+        for s in seriler:
+            if not s.get("dondur"):
+                continue
+            dis = set(s.get("dis_noktalar", ()))
+            renkler_et = list(s.get("etiket_renkler") or [None] * len(s["degerler"]))
+            for i, (v, et) in enumerate(zip(s["degerler"], s.get("etiketler") or [])):
+                if not et or v is None or i in dis:
+                    continue
+                try:
+                    boy_ = abs(float(v)) / (rng[1] - rng[0]) * cizim_h
+                except (TypeError, ValueError):
+                    continue
+                if boy_ < len(et) * s.get("etiket_boy", yazi) * .55 / 72 + .06:
+                    dis.add(i)
+                    renkler_et[i] = renkler_et[i] or R["INK"]
+            s["dis_noktalar"], s["etiket_renkler"] = dis, renkler_et
     for s, ser in zip(seriler, pl.series):
         ser.invert_if_negative = False
         rk = s.get("renkler") or [None] * len(s["degerler"])
@@ -1260,6 +1343,17 @@ def cubuk_grafigi(sl, x, y, w, h, kategoriler, seriler, yatay=False, yigin=False
                 pt.format.fill.fore_color.rgb = rgb(rk[i])
                 _ters_cevirme(ser._element, i)
             et = (s.get("etiketler") or [None] * len(s["degerler"]))[i]
+            ic_ = yigin or (s.get("dondur") and i not in s.get("dis_noktalar", ())) or \
+                (s.get("ic_uc") and i in s.get("ic_noktalar", ()))
+            if et and ic_ and not (s.get("etiket_renkler") or [None] * len(s["degerler"]))[i]:
+                zemin = rk[i] or sik or R["NAVY"]
+                yz_ = _parlaklik(s.get("etiket_renk", R["INK"]))
+                if _parlaklik(zemin) > .62 and yz_ > .62:
+                    s.setdefault("etiket_renkler", [None] * len(s["degerler"]))
+                    s["etiket_renkler"][i] = R["INK"]     # açık renkli sütunda beyaz yazı okunmaz
+                elif _parlaklik(zemin) < .5 and yz_ < .5:
+                    s.setdefault("etiket_renkler", [None] * len(s["degerler"]))
+                    s["etiket_renkler"][i] = "#FFFFFF"    # koyu sütunda koyu yazı okunmaz
             if et:
                 et = et.replace(" ", "\u00a0")
                 dl = pt.data_label
@@ -1275,7 +1369,10 @@ def cubuk_grafigi(sl, x, y, w, h, kategoriler, seriler, yatay=False, yigin=False
                 if s.get("dondur"):         # tabanda, 90° sola döndürülmüş (dikey) etiket
                     tf._txBody.find(qn("a:bodyPr")).set("rot", "-5400000")
                     tf._txBody.find(qn("a:bodyPr")).set("vert", "horz")
-                    dl.position = XL_LABEL_POSITION.INSIDE_BASE
+                    dl.position = (XL_LABEL_POSITION.OUTSIDE_END if i in s.get("dis_noktalar", ())
+                                   else XL_LABEL_POSITION.INSIDE_BASE)
+                elif s.get("ic_uc") and i in s.get("ic_noktalar", ()):
+                    dl.position = XL_LABEL_POSITION.INSIDE_BASE   # işaret (ortalama) sütunun ucuna yakın olabilir
                 else:
                     dl.position = XL_LABEL_POSITION.CENTER if yigin else XL_LABEL_POSITION.OUTSIDE_END
     if toplamlar:
@@ -1583,8 +1680,25 @@ def coklu_cizgi_grafigi(sl, x, y, w, h, kategoriler, seriler, yazi=8, son_etiket
                     for r_ in p.runs:
                         r_.font.size = Pt(yazi)
                         r_.font.color.rgb = rgb(s.get("renk", R["NAVY"]))
-                # serinin son değeri sağa, diğerleri üste
-                dl.position = XL_LABEL_POSITION.RIGHT if i == len(s["degerler"]) - 1 else XL_LABEL_POSITION.ABOVE
+                # serinin son değeri sağa; dip noktaları (komşularından düşük) alta, diğerleri üste: çizgiye binmesin
+                vv = [_temiz(v) for v in s["degerler"]]
+                komsu = [vv[j] for j in (i - 1, i + 1) if 0 <= j < len(vv) and vv[j] is not None]
+                onc = vv[i - 1] if i > 0 else None
+                son_ = vv[i + 1] if i + 1 < len(vv) else None
+                if i == len(vv) - 1 or son_ is None and onc is not None:
+                    dl.position = XL_LABEL_POSITION.RIGHT        # son nokta: sağda boşluk var
+                elif vv[i] is None or not komsu:
+                    dl.position = XL_LABEL_POSITION.ABOVE
+                elif vv[i] < min(komsu):
+                    dl.position = XL_LABEL_POSITION.BELOW        # dip
+                elif vv[i] > max(komsu):
+                    dl.position = XL_LABEL_POSITION.ABOVE        # tepe
+                elif onc is None or son_ is None:
+                    dl.position = XL_LABEL_POSITION.LEFT if onc is None else XL_LABEL_POSITION.RIGHT
+                elif onc < vv[i] < son_:
+                    dl.position = XL_LABEL_POSITION.LEFT         # yükselen: çizgi solda aşağıda, sağda yukarıda
+                else:
+                    dl.position = XL_LABEL_POSITION.RIGHT        # düşen: çizgi solda yukarıda, sağda aşağıda
     if son_etiket:
         ser = ch.plots[0].series[0]
         v0 = [_temiz(v) for v in seriler[0]["degerler"]]
@@ -1763,12 +1877,18 @@ def karma_grafik(sl, x, y, w, h, kategoriler, seriler, cizgi_s, yazi=8.5, deger_
         va.tick_labels.font.size = Pt(EKSEN_YAZI)
         va.tick_labels.font.color.rgb = rgb(R["MUTED"])
         va.format.line.color.rgb = rgb(R["LINE"])
-    # eksen veriye göre: en uzun sütun yüksekliğin %80'i (üstteki bant çizgi ve etiketleri için)
+    # eksen veriye göre: en uzun sütun yüksekliğin %72'si (üstteki bant çizgi ve etiketleri için)
     yigin_top = [sum(float(s["degerler"][i] or 0) for s in seriler) for i in range(len(kategoriler))]
     ust_c = max([v for v in yigin_top if math.isfinite(v)] or [0])
     ch.value_axis.minimum_scale = 0
-    if ust_c > 0:
-        ch.value_axis.maximum_scale = ust_c / .8
+    if ust_c > 0:     # en uzun sütun yüksekliğin %72'si: üstündeki toplam etiketi çizgi bandına değmesin
+        ch.value_axis.maximum_scale = ust_c / .72
+    # dilime sığmayan (çok ince) dilim etiketleri yazılmaz
+    cizim_h = h * .72
+    for s in seriler:
+        if s.get("etiketler") and ust_c > 0:
+            s["etiketler"] = [e if e and v is not None and float(v) / (ust_c / .72) * cizim_h >= yazi / 72 * 1.2
+                              else "" for e, v in zip(s["etiketler"], s["degerler"])]
     for s, ser in zip(seriler, pl.series):
         ser.invert_if_negative = False
         rk = (s.get("renkler") or [R["NAVY"]])[0] or R["NAVY"]
@@ -1944,6 +2064,35 @@ def grafik_ekle(sl, fig, x, y, w, h, veri_adi="", kaynak=""):
         kitap_notu(ch, veri_adi, kaynak)
 
 
+def _parlaklik(c) -> float:
+    """Rengin algılanan parlaklığı (0 koyu – 1 açık)."""
+    try:
+        c = str(c).lstrip("#")[:6]
+        r, g, b = (int(c[k:k + 2], 16) / 255 for k in (0, 2, 4))
+    except (ValueError, TypeError):
+        return 0.0
+    return .299 * r + .587 * g + .114 * b
+
+
+def _dondur(t) -> bool:
+    """Sütun içinde, 90° döndürülmüş etiket mi (konum nokta nokta verilmiş olabilir: negatifler dışarıda)."""
+    tp = t.textposition
+    icte = tp == "inside" or (isinstance(tp, (list, tuple)) and "inside" in tp)
+    return bool(icte and t.textangle in (-90, 270))
+
+
+def _etiket_rengi(t) -> str:
+    """Seri etiketlerinin rengi; nokta nokta verilmişse kırmızı (negatif) dışındaki en sık renk."""
+    c = t.textfont.color if t.textfont else None
+    if isinstance(c, str) and c:
+        return c
+    if isinstance(c, (list, tuple)):
+        dig = [x for x in c if isinstance(x, str) and x.upper() != R["RED"].upper()]
+        if dig:
+            return max(set(dig), key=dig.count)
+    return R["INK"]
+
+
 def _negatif_gruplar(seriler, yigin) -> list[tuple[str, str]]:
     """Negatifleri kırmızı tonla boyanmış seriler: [(seri adı, negatif rengi)]. Sütun dışındaki etiketleri kırmızı yapar."""
     gruplar = []
@@ -1952,18 +2101,23 @@ def _negatif_gruplar(seriler, yigin) -> list[tuple[str, str]]:
         if not neg:
             continue
         gruplar.append((s.get("ad") or "", nr))
-        if not yigin and not s.get("dondur"):
+        if not yigin:    # negatif etiketler kırmızı; sütun içindeki (döndürülmüş) etiketlerde sütunun dışında
             s["etiket_renkler"] = [R["RED"] if i in neg else None for i in range(len(s["degerler"]))]
+            if s.get("dondur"):
+                s["dis_noktalar"] = set(neg)
     return gruplar
 
 
-def _negatif_lejant(sl, x, y, w, gruplar) -> float:
-    """Grafiğin sağ üstüne negatif değer renklerinin lejantı; kullanılan yükseklik (inç)."""
+def _negatif_lejant(sl, x, y, w, gruplar, n_seri=1) -> float:
+    """Grafiğin sağ üstüne negatif değer renklerinin lejantı; kullanılan yükseklik (inç). Birden çok seri varsa
+    lejant seri adıyla yazılır (hangi serinin negatifi olduğu anlaşılsın)."""
     if not gruplar:
         return 0.0
     renkler = list(dict.fromkeys(nr for _, nr in gruplar))
+    adli = len(renkler) > 1 or n_seri > 1
     parca = [f'<span style="color:{nr}">■</span> '
-             + ("Negatif değer" if len(renkler) == 1 else f"{[g for g, r in gruplar if r == nr][0]}: negatif")
+             + (f"{[g for g, r in gruplar if r == nr][0]}: negatif" if adli and [g for g, r in gruplar if r == nr][0]
+                else "Negatif değer")
              for nr in renkler]
     metin_kutusu(sl, x, y, w, .2, "   ".join(parca), 8.5, R["INK"], hiza="r")
     return .2
@@ -2003,10 +2157,10 @@ def _grafik_ekle(sl, fig, x, y, w, h, veri_adi=""):
         kat2 = [(duz(d), duz(i)) for d, i in zip(t.x[0], t.x[1])]
         etk = [duz(e) if e is not None else "" for e in (list(t.text) if t.text is not None and not
                                                           isinstance(t.text, str) else [""] * len(kat2))]
-        yaz_r = t.textfont.color if t.textfont and isinstance(t.textfont.color, str) else R["INK"]
+        yaz_r = _etiket_rengi(t)
         seri = dict(ad=duz(t.name or "") or veri_adi, degerler=list(t.y), renkler=_renkler(t.marker.color, len(kat2)),
                     etiketler=etk, etiket_boy=_yazi_boyu(t), etiket_renk=yaz_r,
-                    dondur=(t.textposition == "inside" and t.textangle in (-90, 270)))
+                    dondur=_dondur(t))
         dy = _negatif_lejant(sl, x, y, w, _negatif_gruplar([seri], False))
         y, h = y + dy, h - dy
         return cubuk_grafigi(sl, x, y, w, h, kat2, [seri], False, False, float(lay.bargap or .2), False, None, False,
@@ -2037,22 +2191,18 @@ def _grafik_ekle(sl, fig, x, y, w, h, veri_adi=""):
                                                             isinstance(t.text, str) else [t.text] * n)]
             kk = [duz(k) for k in (t.y if yatay else t.x)]
             etk = [e if e else ek_et.get(k, "") for e, k in zip(etk, kk)]
-            renk_et = R["INK"]
-            try:
-                if t.textfont and t.textfont.color and isinstance(t.textfont.color, str):
-                    renk_et = t.textfont.color
-            except Exception:
-                pass
-            dondur = (t.textposition == "inside" and (t.textangle in (-90, 270)))
+            renk_et = _etiket_rengi(t)
+            dondur = _dondur(t)
             seriler.append(dict(ad=duz(t.name or ""), degerler=deg, renkler=_renkler(t.marker.color, n),
                                 etiketler=etk, etiket_boy=_yazi_boyu(t), etiket_renk=renk_et, dondur=dondur))
         yigin = (lay.barmode or "") == "stack"
-        dy = _negatif_lejant(sl, x, y, w, _negatif_gruplar(seriler, yigin))   # negatif değer rengi lejantı
+        dy = _negatif_lejant(sl, x, y, w, _negatif_gruplar(seriler, yigin), len(seriler))   # negatif rengi lejantı
         y, h = y + dy, h - dy
         eks = lay.xaxis if yatay else lay.yaxis
         rng = list(eks.range) if eks.range is not None else None
         ters = bool(lay.yaxis.autorange == "reversed") if yatay else False
-        lejant = len(cubuk) > 1 and lay.showlegend is not False and any(s["ad"] for s in seriler)
+        lejant = len(cubuk) > 1 and lay.showlegend is not False and any(s["ad"] for s in seriler) \
+            and any(t.showlegend is not False for t in cubuk)
         if cizgiler and yigin:   # yığılmış çubuk + çizgi: tek grafik, çizgi sağ (ikincil) eksende
             t = cizgiler[0]
             etk = list(t.text) if t.text is not None and not isinstance(t.text, str) else None
@@ -2079,6 +2229,8 @@ def _grafik_ekle(sl, fig, x, y, w, h, veri_adi=""):
                 ekler = ekler[:1] + [dict(ad="Konum (grafik yardımcı sütunu)", degerler=[i + .5 for i in range(n_kat)],
                                           konum=True)]
             lejant_ = True
+            for s_ in seriler:
+                s_["ic_uc"] = True
             ch = cubuk_grafigi(sl, x, y, w, h, kategoriler, seriler, yatay, yigin, float(lay.bargap or .3), ters,
                                None, lejant_, yazi, ekler=ekler, veri_adi=veri_adi,
                                dikey_etiket=not yatay and lay.xaxis.tickangle in (-90, 270))
@@ -2379,6 +2531,10 @@ def harita_ekle(sl, x, y, w, h, tur, degerler: dict, bicim, etiket_n=8, log=Fals
         s.name = str(ad)
     # en büyük n bölgenin adı
     if etiket_n and deg and tur == "tr":
+        yerler = []                               # yerleştirilen etiketlerin kutuları (çakışma denetimi)
+
+        def cakisir(k):
+            return any(k[0] < b[2] and b[0] < k[2] and k[1] < b[3] and b[1] < k[3] for b in yerler)
         for ad in sorted(deg, key=lambda k: -deg[k])[:etiket_n]:
             hs = pol.get(ad)
             if not hs:
@@ -2386,8 +2542,19 @@ def harita_ekle(sl, x, y, w, h, tur, degerler: dict, bicim, etiket_n=8, log=Fals
             en = max(hs, key=len)
             cx, cy = np.mean([p[0] for p in en]), np.mean([p[1] for p in en])
             ex, ey = emu(cx, cy)
-            metin_kutusu(sl, Emu(ex).inches - .5, Emu(ey).inches - .08, 1.0, .16, ad, 6.5, R["INK"], hiza="c",
-                         html=False)
+            mx, my = Emu(ex).inches, Emu(ey).inches
+            gw, gh = len(str(ad)) * 6.5 * .55 / 72 + .04, .13
+            # merkezde; çakışırsa üst, alt, sağ, sol; hiçbiri olmazsa ad yazılmaz
+            for dx, dy in ((0, 0), (0, -gh), (0, gh), (gw * .6, 0), (-gw * .6, 0), (0, -2 * gh), (0, 2 * gh)):
+                k = (mx + dx - gw / 2, my + dy - gh / 2, mx + dx + gw / 2, my + dy + gh / 2)
+                if not cakisir(k):
+                    break
+            else:
+                continue
+            yerler.append(k)
+            zemin = renk_bul(deg[ad]) if (dx, dy) == (0, 0) else "#FFFFFF"
+            yazi_r = "#FFFFFF" if _parlaklik(zemin) < .5 else R["INK"]
+            metin_kutusu(sl, mx + dx - .5, my + dy - .08, 1.0, .16, ad, 6.5, yazi_r, hiza="c", html=False)
     # renk ölçeği
     if deg:
         by = y + h - renk_h + .06
