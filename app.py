@@ -4799,7 +4799,7 @@ def sunum_sayfasi(toplu: bool = False, kisa: bool = False) -> None:
                         tek12 = il12[il12["firma"] == 1].index
                         if len(tek12):
                             ad12 = cur11[cur11["il"].isin(tek12)].set_index("il")["unvan"]
-                            not12 = ("* Tek İSO 1000 firmasının bulunduğu iller: "
+                            not12 = ("* İSO 1000 listesinde tek bir firma bulunan il ve firmalar şunlardır: "
                                      + "; ".join(f"{il_} – {ad12.get(il_, '')}" for il_ in sorted(tek12, key=trk)) + ".")
                             st.markdown(f'<div class="sub" style="margin-top:.2rem">{not12}</div>', unsafe_allow_html=True)
                             if PS is not None:
