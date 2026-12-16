@@ -4244,10 +4244,13 @@ def sunum_sayfasi(toplu: bool = False, kisa: bool = False) -> None:
                         v7.append(v_[i_])
                         rk7.append(mix("#FFFFFF", renk7[c], float(ton7[k])))
                         yz7.append(INK if ton7[k] < .6 else "#FFFFFF")
+                # negatif değerlerin etiketi kırmızı, sütunun dışında (altında)
+                neg7 = [pd.notna(x) and x < 0 for x in v7]
                 f7a = go.Figure(go.Bar(x=[dis7, ic7], y=v7, marker_color=rk7, showlegend=False, name="Üretim, yıllık değişim (%)",
-                                       text=[num(x, 1) if pd.notna(x) else "" for x in v7], textposition="inside",
-                                       insidetextanchor="start", textangle=-90, constraintext="none",
-                                       textfont=dict(size=8, color=yz7),
+                                       text=[num(x, 1) if pd.notna(x) else "" for x in v7],
+                                       textposition=["outside" if n_ else "inside" for n_ in neg7],
+                                       insidetextanchor="start", textangle=-90, constraintext="none", cliponaxis=False,
+                                       textfont=dict(size=8, color=[RED if n_ else c_ for n_, c_ in zip(neg7, yz7)]),
                                        hovertemplate="%{x}: %{y:.1f}%<extra></extra>"))
                 f7a.update_layout(height=400, bargap=.12, showlegend=False,
                                   legend=dict(orientation="h", y=1.1, x=0, font=dict(size=10, color=INK)),
@@ -4272,7 +4275,8 @@ def sunum_sayfasi(toplu: bool = False, kisa: bool = False) -> None:
                     f7b.add_bar(x=[kad(c) for c in sira7f], y=uf7[sira7f].values, name=f"{ay(p_uf7)} (%)",
                                 marker_color=OCHRE,
                                 text=[pct(v) for v in uf7[sira7f].values], textposition="outside", cliponaxis=False,
-                                textfont=dict(size=10, color=INK), hovertemplate="%{x}: %{y:.1f}%<extra></extra>")
+                                textfont=dict(size=10, color=[RED if v < 0 else INK for v in uf7[sira7f].values]),
+                                hovertemplate="%{x}: %{y:.1f}%<extra></extra>")
                     f7b.add_scatter(x=[kad(c) for c in sira7f], y=uk3.reindex(sira7f).values, mode="markers",
                                     name="Son 3 yılın ortalaması (%)",
                                     marker=dict(symbol="line-ew-open", size=34, color=NAVY, line=dict(width=3, color=NAVY)),

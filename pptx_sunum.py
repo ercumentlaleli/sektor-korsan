@@ -1252,6 +1252,26 @@ def cubuk_grafigi(sl, x, y, w, h, kategoriler, seriler, yatay=False, yigin=False
             R_ = aralik / kalan_
             alt_ = lo - (a_n * R_ if lo < 0 or a_n else 0)
             ust_ = hi + (a_p * R_ if hi > 0 or a_p else 0)
+        else:       # dikey: sütun dışındaki etiketler (döndürülmüşse uzunlukları kadar) çizim alanına sığsın
+            cizim_h = h * (.5 if kategoriler and isinstance(kategoriler[0], tuple) else .62)
+
+            def _boy(isaret):
+                en = 0.0
+                for s in seriler:
+                    dis = s.get("dis_noktalar", ())
+                    for i, (e, v) in enumerate(zip(s.get("etiketler") or [], s["degerler"])):
+                        if not e or v is None or (isinstance(v, float) and math.isnan(v)) or (float(v) < 0) != isaret:
+                            continue
+                        if s.get("dondur") and i not in dis:
+                            continue                       # sütun içinde
+                        b_ = s.get("etiket_boy", yazi)
+                        en = max(en, len(e) * b_ * .55 / 72 + .06 if s.get("dondur") else b_ / 72 * 1.4)
+                return en / max(cizim_h, .3)
+            a_n, a_p = _boy(True), _boy(False)
+            if a_n or a_p:
+                R_ = aralik / max(1 - a_n - a_p, .25)
+                alt_ = min(alt_, lo - a_n * R_) if lo < 0 else alt_
+                ust_ = max(ust_, hi + a_p * R_) if hi > 0 else ust_
         rng = [alt_, ust_]
     _aralik(ch, rng)
     ch._eksen_araligi = rng
@@ -1300,6 +1320,8 @@ def cubuk_grafigi(sl, x, y, w, h, kategoriler, seriler, yatay=False, yigin=False
             ic = set()
             for i, (v, et) in enumerate(zip(s["degerler"], s.get("etiketler") or [])):
                 try:
+                    if float(v) < 0:     # negatif: etiket sütunun dışında (kırmızı)
+                        continue
                     boy_ = abs(float(v)) / (rng[1] - rng[0]) * uzun
                 except (TypeError, ValueError):
                     continue
@@ -2081,6 +2103,21 @@ def _dondur(t) -> bool:
     return bool(icte and t.textangle in (-90, 270))
 
 
+def _nokta_etiketleri(t, n) -> dict:
+    """Grafikte nokta nokta verilmiş etiket renkleri ve konumları: kırmızı (negatif) etiket rengi ve sütun dışındaki
+    (döndürülmüş grafikte) noktalar PPTX'e de aynen aktarılır."""
+    ek = {}
+    c = t.textfont.color if t.textfont else None
+    if isinstance(c, (list, tuple)) and len(c) == n:
+        kir = [R["RED"] if isinstance(x, str) and x.upper() == R["RED"].upper() else None for x in c]
+        if any(kir):
+            ek["etiket_renkler"] = kir
+    tp = t.textposition
+    if isinstance(tp, (list, tuple)) and len(tp) == n and "inside" in tp:
+        ek["dis_noktalar"] = {i for i, p in enumerate(tp) if p == "outside"}
+    return ek
+
+
 def _etiket_rengi(t) -> str:
     """Seri etiketlerinin rengi; nokta nokta verilmişse kırmızı (negatif) dışındaki en sık renk."""
     c = t.textfont.color if t.textfont else None
@@ -2160,7 +2197,7 @@ def _grafik_ekle(sl, fig, x, y, w, h, veri_adi=""):
         yaz_r = _etiket_rengi(t)
         seri = dict(ad=duz(t.name or "") or veri_adi, degerler=list(t.y), renkler=_renkler(t.marker.color, len(kat2)),
                     etiketler=etk, etiket_boy=_yazi_boyu(t), etiket_renk=yaz_r,
-                    dondur=_dondur(t))
+                    dondur=_dondur(t), **_nokta_etiketleri(t, len(kat2)))
         dy = _negatif_lejant(sl, x, y, w, _negatif_gruplar([seri], False))
         y, h = y + dy, h - dy
         return cubuk_grafigi(sl, x, y, w, h, kat2, [seri], False, False, float(lay.bargap or .2), False, None, False,
@@ -2194,7 +2231,8 @@ def _grafik_ekle(sl, fig, x, y, w, h, veri_adi=""):
             renk_et = _etiket_rengi(t)
             dondur = _dondur(t)
             seriler.append(dict(ad=duz(t.name or ""), degerler=deg, renkler=_renkler(t.marker.color, n),
-                                etiketler=etk, etiket_boy=_yazi_boyu(t), etiket_renk=renk_et, dondur=dondur))
+                                etiketler=etk, etiket_boy=_yazi_boyu(t), etiket_renk=renk_et, dondur=dondur,
+                                **_nokta_etiketleri(t, n)))
         yigin = (lay.barmode or "") == "stack"
         dy = _negatif_lejant(sl, x, y, w, _negatif_gruplar(seriler, yigin), len(seriler))   # negatif rengi lejantı
         y, h = y + dy, h - dy
