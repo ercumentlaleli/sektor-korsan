@@ -251,12 +251,17 @@ def negatif_lejant(fig) -> None:
         if not neg:
             continue
         gruplar.append((t.name or "", nr))
-        if t.text is not None and not isinstance(t.text, str) and t.textposition == "outside":
+        yigin = (fig.layout.barmode or "") == "stack"
+        if t.text is not None and not isinstance(t.text, str) and not yigin \
+                and t.textposition in ("outside", "inside", "auto", None):
             tc = t.textfont.color
             renk = list(tc) if isinstance(tc, (list, tuple)) else [tc or INK] * len(deg)
             for i in neg:
                 renk[i] = RED
             t.textfont.color = renk
+            if t.textposition != "outside":   # sütun içindeki etiket: negatiflerde kırmızı, sütunun dışında
+                t.textposition = ["outside" if i in neg else (t.textposition or "auto") for i in range(len(deg))]
+                t.cliponaxis = False
     if not gruplar:
         return
     renkler = list(dict.fromkeys(nr for _, nr in gruplar))
@@ -269,7 +274,9 @@ def negatif_lejant(fig) -> None:
         if (fig.layout.margin.t or 0) < 30:
             fig.update_layout(margin=dict(t=30))
     for nr in renkler:
-        ad = "Negatif değer" if len(renkler) == 1 else f"{[g for g, r in gruplar if r == nr][0]}: negatif"
+        n_bar = sum(1 for t in fig.data if t.type == "bar" and getattr(t, "meta", None) != NEG_LEJANT)
+        g_ad = [g for g, r in gruplar if r == nr][0]
+        ad = f"{g_ad}: negatif" if (len(renkler) > 1 or n_bar > 1) and g_ad else "Negatif değer"
         fig.add_scatter(x=[None], y=[None], mode="markers", marker=dict(symbol="square", size=10, color=nr), name=ad,
                         meta=NEG_LEJANT, hoverinfo="skip", showlegend=True)
 
@@ -3925,8 +3932,8 @@ def sunum_sayfasi(toplu: bool = False, kisa: bool = False) -> None:
                                       paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                                       font=dict(family=FONT, size=11, color=MUTED),
                                       legend=dict(orientation="h", y=1.02, yanchor="bottom", x=0, font=dict(color=INK, size=11)),
-                                      # eksen veriye göre: en uzun sütun yüksekliğin %80'i, üst bant çizgi için
-                                      yaxis=dict(range=[0, SP10["pazar"].max() / .8], showgrid=False, zeroline=False,
+                                      # eksen veriye göre: en uzun sütun yüksekliğin %72'si, üst bant çizgi için
+                                      yaxis=dict(range=[0, SP10["pazar"].max() / .72], showgrid=False, zeroline=False,
                                                  ticks="", tickfont=dict(size=10, color=MUTED), linecolor=LINE,
                                                  showline=True, title=None, separatethousands=True),
                                       # ithalat payı çizgisi grafiğin üst bandında kalsın
@@ -5112,8 +5119,8 @@ def sunum_sayfasi(toplu: bool = False, kisa: bool = False) -> None:
                         st.plotly_chart(f5c, width="stretch", config=CFG, key="sunum_s5_kko" + KS)
                         kol5.append([("eyebrow", f"Kapasite kullanım oranı · {ay(p_kk)}"),
                                      ("sub", "son ay · son 12 ay ortalaması"), ("fig", f5c)])
-                if PS is not None:
-                    PS.satir(kol5)
+                if PS is not None:   # ücretli çalışan grafiğinde iki yanda da etiket var: biraz daha geniş
+                    PS.satir(kol5, [1.35, 1, 1][:len(kol5)])
                 def _adla(df_):
                     return df_.rename(columns={c: f"{c} {ADLAR[c][1]}" for c in df_.columns if c in ADLAR})
                 uc22 = _adla(uc[uc.index >= p_uc - 24])
@@ -5164,10 +5171,10 @@ def sunum_sayfasi(toplu: bool = False, kisa: bool = False) -> None:
                      + (f'{ve_(ileri23)} ileri bağlantısı güçlü sektörlerdir.' if ileri23 else ''))
             f23 = go.Figure()
             # aynı noktaya düşen sektörler tek etikette; sıkışık noktaların etiketi sola / alta
-            KONUM23 = {"Gıda": "top right", "Tekstil": "bottom right", "Metal dışı mineral": "middle left",
+            KONUM23 = {"Gıda": "middle right", "Tekstil": "bottom right", "Metal dışı mineral": "middle left",
                        "Elektrikli teçhizat": "bottom center", "Makine": "middle left", "Kauçuk ve plastik": "middle left",
                        "Fabrikasyon metal": "middle left", "Basım": "middle left", "Mobilya": "middle left",
-                       "Kimya": "middle left"}
+                       "Kimya": "middle left", "Kağıt": "bottom right"}
             for ad, renk, _ in GRUP23:
                 d_ = io23[io23["grup"] == ad].copy()
                 d_["k"] = d_[["g", "i"]].round(3).astype(str).agg("|".join, axis=1)
